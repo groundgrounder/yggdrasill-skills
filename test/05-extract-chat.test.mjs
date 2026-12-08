@@ -151,3 +151,37 @@ test('extract-chat.mjs：去噪、世界树抽取、冲突扫描、楼层截断�
   assert.equal(isoYgg.code, 0, isoYgg.stderr);
   assert.equal(JSON.parse(isoYgg.stdout).conflicts.length, 2);
 });
+
+test('extract-chat.mjs：通过真实符号链接路径直接调用 CLI 正常触发主入口', async t => {
+  const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ygg-canonize-sym-'));
+  t.after(() => fs.rm(tmpRoot, {recursive: true, force: true}));
+
+  const plainFile = path.join(tmpRoot, 'chat.jsonl');
+  await fs.writeFile(
+    plainFile,
+    [
+      JSON.stringify({user_name: '玩家', character_name: '测试'}),
+      JSON.stringify({message_id: 0, is_user: true, mes: '你好'}),
+      JSON.stringify({message_id: 1, is_user: false, mes: '欢迎来到软链测试。'}),
+    ].join('\n'),
+    'utf8',
+  );
+
+  // 1. 符号链接直指脚本文件
+  const fileLink = path.join(tmpRoot, 'extract-chat-link.mjs');
+  await fs.symlink(SCRIPT_PATH, fileLink);
+  const helpViaFile = await spawnNode(fileLink, ['--help'], tmpRoot);
+  assert.equal(helpViaFile.code, 0, helpViaFile.stderr);
+  assert.match(helpViaFile.stdout, /用法：node extract-chat\.mjs/u);
+
+  // 2. 符号链接指向父目录（模拟 macOS /var -> /private/var 软链路径）
+  const dirLink = path.join(tmpRoot, 'scripts-link');
+  await fs.symlink(path.dirname(SCRIPT_PATH), dirLink);
+  const extractViaDir = await spawnNode(
+    path.join(dirLink, 'extract-chat.mjs'),
+    [plainFile, '--allow-plain', '--json'],
+    tmpRoot,
+  );
+  assert.equal(extractViaDir.code, 0, extractViaDir.stderr);
+  assert.equal(JSON.parse(extractViaDir.stdout).mode, 'plain');
+});

@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // 世界树·前端 零依赖主题校验与离线预览工具。
 // 仅依赖 Node.js 内置模块（node:*），可脱离仓库独立复制到任意目录运行。
+import {realpathSync} from 'node:fs';
 import * as fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath} from 'node:url';
 
 export const MAX_THEME_CSS_BYTES = 64 * 1024;
 export const BUILTIN_THEME_IDS = Object.freeze(['modern', 'classic', 'fantasy', 'cyber']);
@@ -1812,6 +1813,15 @@ export async function runCli(argv, {stdout = process.stdout, stderr = process.st
   return 0;
 }
 
-if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
+function isMainModule() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(path.resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+  }
+}
+
+if (isMainModule()) {
   process.exitCode = await runCli(process.argv.slice(2));
 }

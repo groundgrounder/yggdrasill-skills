@@ -153,3 +153,29 @@ test('theme-tool.mjs：脱离仓库复制到 /tmp 独立运行 --help / validate
   assert.equal(badCode, 1);
   assert.match(errOut, /未知子命令/u);
 });
+
+test('theme-tool.mjs：通过真实符号链接路径直接调用 CLI 正常触发主入口', async t => {
+  const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ygg-theme-sym-'));
+  t.after(() => fs.rm(tmpRoot, {recursive: true, force: true}));
+
+  const proj = path.join(tmpRoot, 'proj');
+  await fs.mkdir(path.join(proj, '外观'), {recursive: true});
+  await fs.writeFile(
+    path.join(proj, '外观', '主题.yaml'),
+    'id: sym-ink\nname: 软链测试\ndefault: true\nbase: classic\n',
+  );
+
+  // 1. 符号链接直指脚本文件
+  const fileLink = path.join(tmpRoot, 'theme-tool-link.mjs');
+  await fs.symlink(SCRIPT_PATH, fileLink);
+  const helpViaFile = await spawnNode(fileLink, ['--help'], tmpRoot);
+  assert.equal(helpViaFile.code, 0, helpViaFile.stderr);
+  assert.match(helpViaFile.stdout, /^用法：node theme-tool\.mjs/u);
+
+  // 2. 符号链接指向父目录（模拟 macOS /var -> /private/var 软链路径）
+  const dirLink = path.join(tmpRoot, 'scripts-link');
+  await fs.symlink(path.dirname(SCRIPT_PATH), dirLink);
+  const valViaDir = await spawnNode(path.join(dirLink, 'theme-tool.mjs'), ['validate', proj, '--json'], tmpRoot);
+  assert.equal(valViaDir.code, 0, valViaDir.stderr);
+  assert.equal(JSON.parse(valViaDir.stdout).ok, true);
+});

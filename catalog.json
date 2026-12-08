@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "compatibleEngineRange": ">=0.8.1",
   "categories": [
     {
@@ -20,8 +20,8 @@
     {
       "id": "novel",
       "displayName": "小说写作",
-      "description": "与沉浸游玩平权的单入口小说写作工作流（卷章大纲、POV 无剧透写作润色、隔离子代理防吃书深校与章末记账回写、游玩转章与导出），预留给 v0.2.0 的 ygg-novel。",
-      "status": "planned",
+      "description": "与沉浸游玩平权的单入口小说写作工作流：卷章与平行支线编排、POV 无剧透写作润色、隔离子代理防吃书深校与章末记账回写、试戏与游玩转章及多格式成书导出。",
+      "status": "active",
       "optional": false
     },
     {
@@ -183,6 +183,30 @@
         "ygg play undo",
         "ygg play check",
         "ygg play export"
+      ],
+      "optional": false
+    },
+    {
+      "id": "ygg-novel",
+      "dir": "skills/ygg-novel",
+      "category": "novel",
+      "displayName": "世界树·写作",
+      "summary": "小说写作单入口：卷章与平行支线编排、POV 无剧透写作润色、隔离子代理防吃书深校与章末记账回写、从章试戏与游玩转章及 MD/TXT/EPUB 3 成书导出。",
+      "entryFile": "skills/ygg-novel/SKILL.md",
+      "hasReferences": true,
+      "hasScripts": false,
+      "requiredTools": [
+        "ygg novel init",
+        "ygg novel list",
+        "ygg novel new",
+        "ygg novel branch",
+        "ygg novel context",
+        "ygg novel check",
+        "ygg novel sync-prompt",
+        "ygg novel sync-apply",
+        "ygg novel play",
+        "ygg novel adapt",
+        "ygg novel export"
       ],
       "optional": false
     },

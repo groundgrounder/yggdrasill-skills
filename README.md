@@ -2,7 +2,7 @@
 
 **Yggdrasill（世界树）——AI 小说工作台 · 属于每个人的造梦工具**的官方 AI Agent Skills 唯一源码仓。
 
-本仓库完整保留 14 个实战原子 Skill 的细粒度红线、出口门禁与零依赖辅助脚本，按 **四大板块**经机读清单 [`catalog.json`](catalog.json) 统一归组：既服务外部 AI Coding Agent（Antigravity / Claude Code / Codex 等）轻量按需安装，也供主仓 [`groundgrounder/Yggdrasill`](https://github.com/groundgrounder/Yggdrasill) 全平台客户端的内置 Agent 在构建期锁版打包离线消费。
+本仓库完整保留 15 个实战原子 Skill 的细粒度红线、出口门禁与零依赖辅助脚本，按 **四大板块**经机读清单 [`catalog.json`](catalog.json) 统一归组：既服务外部 AI Coding Agent（Antigravity / Claude Code / Codex 等）轻量按需安装，也供主仓 [`groundgrounder/Yggdrasill`](https://github.com/groundgrounder/Yggdrasill) 全平台客户端的内置 Agent 在构建期锁版打包离线消费。
 
 - **双引擎平权**：**小说写作**与**沉浸游玩**共享同一套确定性世界书底座——既可以从一句灵感热生长开玩、把碰撞出的角色与名场面沉淀成世界书与小说，也可以为长篇世界观分层建库、反复推演分支。
 - **SillyTavern 可选适配**：角色卡迁移、外观定制、打包、五维验收与外部 `.jsonl` 聊天合流统一归入可选扩展组，不再主导世界构筑或日常游玩流程。
@@ -11,7 +11,7 @@
 
 ## 四大板块与技能总览
 
-> 机读索引见 [`catalog.json`](catalog.json)（当前版本 `0.1.0`，兼容引擎 `>=0.8.1`）；仓内共享速查见 [`skills/shared/工具与检查.md`](skills/shared/工具与检查.md) 与 [`skills/shared/写作红线.md`](skills/shared/写作红线.md)，分层总览见 [`skills/README.md`](skills/README.md)。每个 `skills/ygg-*` 目录本身均已自包含所需参考页与脚本，可脱离仓库单独安装运行。
+> 机读索引见 [`catalog.json`](catalog.json)（当前版本 `0.2.0`，兼容引擎 `>=0.8.1`）；仓内共享速查见 [`skills/shared/工具与检查.md`](skills/shared/工具与检查.md) 与 [`skills/shared/写作红线.md`](skills/shared/写作红线.md)，分层总览见 [`skills/README.md`](skills/README.md)。每个 `skills/ygg-*` 目录本身均已自包含所需参考页与脚本，可脱离仓库单独安装运行。
 
 ### 1. 世界构筑（`worldbuilding`，8 个）
 
@@ -34,9 +34,13 @@
 |---|---|---|---|
 | `ygg-play` | 世界树·游玩 | 零预设热生长沙盒、挂载世界树项目/成品卡、普通酒馆卡快转、独立记账、无损撤销与续章导出 | [`skills/ygg-play/SKILL.md`](skills/ygg-play/SKILL.md) |
 
-### 3. 小说写作（`novel`，规划中 · `planned`）
+### 3. 小说写作（`novel`，1 个）
 
-预留给 `v0.2.0` 的单入口 **`ygg-novel`**（与 `ygg-play` 对称，覆盖卷章大纲、POV 无剧透写作润色、隔离子代理防吃书深校与章末记账回写、游玩转章与多格式导出），将在主仓落地 `ygg novel` 写作引擎与 CLI 后同步发布。
+与 `ygg-play` 严格平权对称的单入口小说写作工作流：
+
+| Skill | 名称 | 职责 | 入口 |
+|---|---|---|---|
+| `ygg-novel` | 世界树·写作 | 卷章与平行支线编排、POV 无剧透写作润色、隔离子代理防吃书深校与章末记账回写、试戏/游玩转章与 MD/TXT/EPUB 3 导出 | [`skills/ygg-novel/SKILL.md`](skills/ygg-novel/SKILL.md) |
 
 ### 4. SillyTavern 适配（`sillytavern`，可选扩展组 · 5 个）
 
@@ -56,11 +60,29 @@
 
 本仓库遵循通用 Agent Skills（`SKILL.md`）格式，可通过 `npx skills add` 完整安装或按场景点选安装：
 
-### 全套安装（世界构筑 + 沉浸游玩 + SillyTavern 可选扩展）
+### 全套安装（世界构筑 + 沉浸游玩 + 小说写作 + SillyTavern 可选扩展）
 
 ```sh
 npx skills add groundgrounder/yggdrasill-skills
 ```
+
+### 仅装小说写作（单入口 `ygg-novel`）
+
+```sh
+npx skills add groundgrounder/yggdrasill-skills --skill ygg-novel
+```
+
+单个 `ygg-novel` 即可覆盖 `<项目目录>/小说/` 卷章与平行支线编排、POV 无剧透正文写作润色、隔离子代理防吃书深校与章末记账回写、试戏/游玩转章及 MD/TXT/EPUB 3 成书导出。
+
+### 写作 + 游玩双引擎（「写 ⇄ 玩」双向闭环）
+
+```sh
+npx skills add groundgrounder/yggdrasill-skills \
+  --skill ygg-novel \
+  --skill ygg-play
+```
+
+适合边写边试戏：卡文时用 `ygg novel play` 从当前章拉起沉浸试戏，碰撞出名场面后再用 `ygg novel adapt` 转成正式章节并回写世界书。
 
 ### 仅装沉浸游玩（推荐装在专属游玩目录）
 
@@ -105,7 +127,7 @@ npx skills add groundgrounder/yggdrasill-skills \
   ```sh
   npm install -g github:groundgrounder/Yggdrasill
   ```
-  安装后即可在任意创作项目目录直接调用 `ygg init`、`ygg check`、`ygg context`、`ygg if`、`ygg preview`、`ygg format`、`ygg tree`、`ygg play` 等命令；若需要执行源码打包（`ygg pack`）或参与主仓开发，可克隆 [`groundgrounder/Yggdrasill`](https://github.com/groundgrounder/Yggdrasill) 后运行 `npm ci && npm link`。
+  安装后即可在任意创作项目目录直接调用 `ygg init`、`ygg check`、`ygg context`、`ygg if`、`ygg preview`、`ygg format`、`ygg tree`、`ygg play`、`ygg novel` 等命令；若需要执行源码打包（`ygg pack`）或参与主仓开发，可克隆 [`groundgrounder/Yggdrasill`](https://github.com/groundgrounder/Yggdrasill) 后运行 `npm ci && npm link`。
 - **全平台客户端内置 Agent**：主仓全平台客户端将在构建期锁定 `yggdrasill-skills` 版本并将 `catalog.json` 与 `skills/` 打包进应用资产，供内置 Tool-Calling Agent 离线渐进式加载，无需用户额外配置命令行。
 - **主仓规范正本**：完整世界书规范与字段参考表见主仓 [`docs/README.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/README.md)。
 

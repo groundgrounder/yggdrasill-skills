@@ -1,7 +1,7 @@
 {
   "name": "yggdrasill-skills",
-  "version": "0.1.0",
-  "description": "Yggdrasill（世界树）官方 AI Agent Skills 仓库：AI 小说工作台与沉浸游玩的确定性世界构筑、交互游玩及可选 SillyTavern 适配技能集",
+  "version": "0.2.0",
+  "description": "Yggdrasill（世界树）官方 AI Agent Skills 仓库：AI 小说工作台与沉浸游玩的确定性世界构筑、小说写作、交互游玩及可选 SillyTavern 适配技能集",
   "type": "module",
   "license": "AGPL-3.0-only",
   "engines": {

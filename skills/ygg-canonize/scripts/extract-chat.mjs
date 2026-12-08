@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // 世界树·合流 零依赖聊天记录去噪抽取与世界书冲突扫描脚本。
 // 仅依赖 Node.js 内置模块（node:*），脱离仓库独立复制到任意目录仍可运行。
+import {realpathSync} from 'node:fs';
 import * as fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -599,6 +600,15 @@ export async function runCli(argv, io = process) {
   }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+function isMainModule() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(path.resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+  }
+}
+
+if (isMainModule()) {
   process.exitCode = await runCli(process.argv.slice(2));
 }

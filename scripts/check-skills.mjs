@@ -17,7 +17,7 @@ const EXPECTED_CATEGORY_IDS = ['worldbuilding', 'play', 'novel', 'sillytavern'];
 const EXPECTED_SKILL_COUNTS = {
   worldbuilding: 8,
   play: 1,
-  novel: 0,
+  novel: 1,
   sillytavern: 5,
 };
 
@@ -259,8 +259,8 @@ async function validateCatalog(absRoot, errors) {
         errors.push({rule: 'catalog-categories', file: 'catalog.json', line: 1, detail: `未授权的板块 id：${actualId}`});
       }
     }
-    if (categoryMap.get('novel')?.status !== 'planned') {
-      errors.push({rule: 'catalog-categories', file: 'catalog.json', line: 1, detail: 'novel 板块须标注 status: "planned"'});
+    if (categoryMap.get('novel')?.status !== 'active') {
+      errors.push({rule: 'catalog-categories', file: 'catalog.json', line: 1, detail: 'novel 板块须标注 status: "active"'});
     }
     if (categoryMap.get('sillytavern')?.optional !== true) {
       errors.push({rule: 'catalog-categories', file: 'catalog.json', line: 1, detail: 'sillytavern 板块须标注 optional: true'});
@@ -381,14 +381,14 @@ async function validateCatalog(absRoot, errors) {
         errors.push({rule: 'catalog-mismatch', file: 'catalog.json', line: 1, detail: `catalog.json 注册的 ${id} 在 skills/ 中不存在对应目录`});
       }
     }
-    if (catalog.version === '0.1.0') {
+    if (catalog.version === '0.2.0') {
       for (const [catId, expectedCount] of Object.entries(EXPECTED_SKILL_COUNTS)) {
         if (categoryCounts[catId] !== expectedCount) {
           errors.push({
             rule: 'catalog-count',
             file: 'catalog.json',
             line: 1,
-            detail: `v0.1.0 板块 ${catId} 应含 ${expectedCount} 项，实际 ${categoryCounts[catId]} 项`,
+            detail: `v0.2.0 板块 ${catId} 应含 ${expectedCount} 项，实际 ${categoryCounts[catId]} 项`,
           });
         }
       }

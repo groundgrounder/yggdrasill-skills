@@ -44,7 +44,7 @@ async function createMinimalValidRepo(root) {
       categories: [
         {id: 'worldbuilding', displayName: '世界构筑', description: '构筑', status: 'active', optional: false},
         {id: 'play', displayName: '沉浸游玩', description: '游玩', status: 'active', optional: false},
-        {id: 'novel', displayName: '小说写作', description: '写作', status: 'planned', optional: false},
+        {id: 'novel', displayName: '小说写作', description: '写作', status: 'active', optional: false},
         {id: 'sillytavern', displayName: 'SillyTavern 适配', description: '适配', status: 'active', optional: true},
       ],
       skills: [
@@ -69,15 +69,15 @@ async function createMinimalValidRepo(root) {
 test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', async () => {
   const result = await checkSkills(REPO_ROOT);
   assert.deepEqual(result.errors, [], `不应有任何校验错误：${JSON.stringify(result.errors)}`);
-  assert.equal(result.skillCount, 14);
-  assert.equal(result.catalogSkills, 14);
-  assert.ok(result.files.length >= 30);
+  assert.equal(result.skillCount, 15);
+  assert.equal(result.catalogSkills, 15);
+  assert.ok(result.files.length >= 34);
   assert.ok(result.linkCount > 0);
 
   // CLI --json 与默认文本输出
   const {stdout: jsonOut} = await execFileAsync(process.execPath, [CHECK_SCRIPT, '--json'], {cwd: REPO_ROOT});
   const parsed = JSON.parse(jsonOut);
-  assert.equal(parsed.skillCount, 14);
+  assert.equal(parsed.skillCount, 15);
   assert.deepEqual(parsed.errors, []);
 
   let textOut = '';
@@ -86,15 +86,18 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
     stderr: {write: () => {}},
   });
   assert.equal(code, 0);
-  assert.match(textOut, /check-skills: 14 个 Skill.*0 错误/u);
+  assert.match(textOut, /check-skills: 15 个 Skill.*0 错误/u);
 
-  // 核验 catalog.json 四板块与 14 项明细
+  // 核验 package.json 与 catalog.json 版本、四板块与 15 项明细
+  const pkg = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'package.json'), 'utf8'));
+  assert.equal(pkg.version, '0.2.0');
+
   const catalog = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'catalog.json'), 'utf8'));
   assert.equal(catalog.schemaVersion, 1);
-  assert.equal(catalog.version, '0.1.0');
+  assert.equal(catalog.version, '0.2.0');
   assert.equal(catalog.compatibleEngineRange, '>=0.8.1');
   assert.deepEqual(catalog.categories.map(c => c.id), ['worldbuilding', 'play', 'novel', 'sillytavern']);
-  assert.equal(catalog.categories.find(c => c.id === 'novel').status, 'planned');
+  assert.equal(catalog.categories.find(c => c.id === 'novel').status, 'active');
   assert.equal(catalog.categories.find(c => c.id === 'sillytavern').optional, true);
 
   const byCat = id => catalog.skills.filter(s => s.category === id).map(s => s.id);
@@ -103,13 +106,33 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
     'ygg-skeleton', 'ygg-profile', 'ygg-scenes', 'ygg-edit',
   ]);
   assert.deepEqual(byCat('play'), ['ygg-play']);
-  assert.deepEqual(byCat('novel'), []);
+  assert.deepEqual(byCat('novel'), ['ygg-novel']);
   assert.deepEqual(byCat('sillytavern'), [
     'ygg-migrate', 'ygg-theme', 'ygg-pack', 'ygg-playtest', 'ygg-canonize',
   ]);
   for (const s of catalog.skills) {
     assert.equal(s.optional, s.category === 'sillytavern');
   }
+
+  // 核验 ygg-novel 清单元数据与 11 个 ygg novel 子动作
+  const novelSkill = catalog.skills.find(s => s.id === 'ygg-novel');
+  assert.equal(novelSkill.displayName, '世界树·写作');
+  assert.equal(novelSkill.hasReferences, true);
+  assert.equal(novelSkill.hasScripts, false);
+  assert.equal(novelSkill.optional, false);
+  assert.deepEqual(novelSkill.requiredTools, [
+    'ygg novel init',
+    'ygg novel list',
+    'ygg novel new',
+    'ygg novel branch',
+    'ygg novel context',
+    'ygg novel check',
+    'ygg novel sync-prompt',
+    'ygg novel sync-apply',
+    'ygg novel play',
+    'ygg novel adapt',
+    'ygg novel export',
+  ]);
 
   // 核验 LICENSE、NOTICE、README 与 CI 工作流
   const license = await fs.readFile(path.join(REPO_ROOT, 'LICENSE'), 'utf8');
@@ -142,15 +165,66 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
     assert.match(text, /世界事件/u, `${rel} 缺少世界事件策略`);
   }
 
-  // ygg-guide 双路径分流与 SillyTavern 可选边界
+  // ygg-guide 双路径分流、写作/游玩平权与 SillyTavern 可选边界
   const guide = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-guide/SKILL.md'), 'utf8');
   assert.match(guide, /原创轻起步/u);
   assert.match(guide, /ygg-play/u);
+  assert.match(guide, /ygg-novel/u);
+  assert.match(guide, /世界树·写作/u);
+  assert.match(guide, /搭世界 ⇄ 游玩找灵感 ⇄ 小说写作/u);
   assert.match(guide, /零预设热生长/u);
   assert.match(guide, /0→4b/u);
   assert.match(guide, /SillyTavern 可选扩展组/u);
   assert.match(guide, /四项核对/u);
   assert.match(guide, /内置通用子代理/u);
+
+  // ygg-novel 结构、11 子动作、14 项 Frontmatter、子代理与第四层红线分离守卫
+  const novelSkill = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-novel/SKILL.md'), 'utf8');
+  const novelFormat = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-novel/references/novel-format.md'), 'utf8');
+  const novelWriting = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-novel/references/writing-rules.md'), 'utf8');
+  const novelSync = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-novel/references/sync-and-review-agent.md'), 'utf8');
+  const novelFm = parseFrontmatter(novelSkill);
+  assert.equal(novelFm.ok, true);
+  assert.equal(novelFm.data.name, 'ygg-novel');
+  for (const action of ['init', 'list', 'new', 'branch', 'context', 'check', 'sync-prompt', 'sync-apply', 'play', 'adapt', 'export']) {
+    assert.match(novelSkill, new RegExp(`ygg novel ${action}\\b`, 'u'), `ygg-novel/SKILL.md 缺少 ygg novel ${action}`);
+  }
+  assert.match(novelSkill, /define_subagent/u);
+  assert.match(novelSkill, /\.agents\/agents\//u);
+  assert.match(novelSkill, /--dry-run/u);
+  assert.match(novelSkill, /不受世界书第四层禁用破折号/u);
+  assert.match(novelWriting, /不受.*第四层禁用破折号/u);
+  for (const field of ['标题', '状态', '梗概', '时间', '世界线', '地点', '场景', '视角', '出场', '锚点事件', '目标事件', '叙事顺序', '来源存档', '已记账']) {
+    assert.match(novelFormat, new RegExp(`\`${field}\``, 'u'), `novel-format.md 缺少章节 Frontmatter 字段 ${field}`);
+  }
+  for (const key of ['newRoles', 'newEntries', 'dynamicEvents', 'confirmEvents']) {
+    assert.match(novelSync, new RegExp(`\`${key}\``, 'u'), `sync-and-review-agent.md 缺少提案键 ${key}`);
+  }
+  assert.match(novelSync, /--dry-run/u);
+
+  // ygg-play 双向衔接且未破坏既有实战红线
+  const playSkill = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-play/SKILL.md'), 'utf8');
+  assert.match(playSkill, /ygg-novel/u);
+  assert.match(playSkill, /ygg novel play/u);
+  assert.match(playSkill, /ygg novel adapt/u);
+  assert.match(playSkill, /ygg-bookkeeper/u);
+  assert.match(playSkill, /define_subagent/u);
+  assert.match(playSkill, /ygg play export/u);
+
+  // 共享速查页与 README / skills/README.md 同步 15 Skill 与安装套餐
+  const toolsDoc = await fs.readFile(path.join(REPO_ROOT, 'skills/shared/工具与检查.md'), 'utf8');
+  assert.match(toolsDoc, /十五个官方 Skill/u);
+  assert.match(toolsDoc, /ygg novel/u);
+  assert.match(toolsDoc, /docs\/参考\/小说\.md/u);
+  const rootReadme = await fs.readFile(path.join(REPO_ROOT, 'README.md'), 'utf8');
+  assert.match(rootReadme, /15 个/u);
+  assert.match(rootReadme, /0\.2\.0/u);
+  assert.match(rootReadme, /--skill ygg-novel/u);
+  assert.match(rootReadme, /写作 \+ 游玩双引擎/u);
+  const skillsReadme = await fs.readFile(path.join(REPO_ROOT, 'skills/README.md'), 'utf8');
+  assert.match(skillsReadme, /v0\.2\.0/u);
+  assert.match(skillsReadme, /15 个/u);
+  assert.match(skillsReadme, /ygg-novel/u);
 
   // 全仓 Markdown 零 ygg view、零 Yggdrasill Studio、零 ../docs/ 跨仓相对路径
   const mdFiles = (await checkSkills(REPO_ROOT)).files;
