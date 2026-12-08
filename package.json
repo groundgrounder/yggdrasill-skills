@@ -1,0 +1,22 @@
+{
+  "name": "yggdrasill-skills",
+  "version": "0.1.0",
+  "description": "Yggdrasill（世界树）官方 AI Agent Skills 仓库：AI 小说工作台与沉浸游玩的确定性世界构筑、交互游玩及可选 SillyTavern 适配技能集",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/groundgrounder/yggdrasill-skills.git"
+  },
+  "homepage": "https://github.com/groundgrounder/yggdrasill-skills",
+  "bugs": {
+    "url": "https://github.com/groundgrounder/yggdrasill-skills/issues"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check:skills": "node scripts/check-skills.mjs"
+  }
+}

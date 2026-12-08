@@ -1,0 +1,271 @@
+{
+  "schemaVersion": 1,
+  "version": "0.1.0",
+  "compatibleEngineRange": ">=0.8.1",
+  "categories": [
+    {
+      "id": "worldbuilding",
+      "displayName": "世界构筑",
+      "description": "服务于小说写作与沉浸游玩的确定性世界书分层构筑与维护（统筹分流、通读总账、地基声明、公共条目、逻辑骨架、分期档案、事件填景与按级修订）。",
+      "status": "active",
+      "optional": false
+    },
+    {
+      "id": "play",
+      "displayName": "沉浸游玩",
+      "description": "面向创作者与玩家的交互式游玩引擎：零预设热生长沙盒、挂载世界书或成品卡、普通酒馆卡快转、隔离子代理记账、无损撤销与续章导出。",
+      "status": "active",
+      "optional": false
+    },
+    {
+      "id": "novel",
+      "displayName": "小说写作",
+      "description": "与沉浸游玩平权的单入口小说写作工作流（卷章大纲、POV 无剧透写作润色、隔离子代理防吃书深校与章末记账回写、游玩转章与导出），预留给 v0.2.0 的 ygg-novel。",
+      "status": "planned",
+      "optional": false
+    },
+    {
+      "id": "sillytavern",
+      "displayName": "SillyTavern 适配",
+      "description": "可选扩展组：既有酒馆角色卡拆包迁移、声明式卡专属前端外观、SillyTavern 离线打包、打包卡五维离线试玩验收与外部聊天记录合流。",
+      "status": "active",
+      "optional": true
+    }
+  ],
+  "skills": [
+    {
+      "id": "ygg-guide",
+      "dir": "skills/ygg-guide",
+      "category": "worldbuilding",
+      "displayName": "世界树·统筹",
+      "summary": "只读诊断世界书项目分层与缺口，提供原创轻起步与大型/改编世界 0→4b 分层构筑双路径分流及编排推进。",
+      "entryFile": "skills/ygg-guide/SKILL.md",
+      "hasReferences": false,
+      "hasScripts": false,
+      "requiredTools": [
+        "ygg status",
+        "ygg check",
+        "ygg migrate"
+      ],
+      "optional": false
+    },
+    {
+      "id": "ygg-read",
+      "dir": "skills/ygg-read",
+      "category": "worldbuilding",
+      "displayName": "世界树·通读",
+      "summary": "第 0 层：两遍读法第一遍，对长篇来源文本或原创大纲分批抽坐标并消歧归并出五份全局总账（不动世界书）。",
+      "entryFile": "skills/ygg-read/SKILL.md",
+      "hasReferences": false,
+      "hasScripts": false,
+      "requiredTools": [],
+      "optional": false
+    },
+    {
+      "id": "ygg-foundation",
+      "dir": "skills/ygg-foundation",
+      "category": "worldbuilding",
+      "displayName": "世界树·地基",
+      "summary": "第 1 层：依据总账建立世界书第二层声明（纪年、事件分类、本局变量、等级、能力、条目库等）、世界概况、扮演准则与运行参数。",
+      "entryFile": "skills/ygg-foundation/SKILL.md",
+      "hasReferences": true,
+      "hasScripts": false,
+      "requiredTools": [
+        "ygg init",
+        "ygg check"
+      ],
+      "optional": false
+    },
+    {
+      "id": "ygg-entries",
+      "dir": "skills/ygg-entries",
+      "category": "worldbuilding",
+      "displayName": "世界树·条目",
+      "summary": "第 2 层：铺设平铺公共条目库舞台（地点、势力、技能、装备与自定义库），遵守一物一文件与系统视角红线。",
+      "entryFile": "skills/ygg-entries/SKILL.md",
+      "hasReferences": true,
+      "hasScripts": false,
+      "requiredTools": [
+        "ygg check"
+      ],
+      "optional": false
+    },
+    {
+      "id": "ygg-skeleton",
+      "dir": "skills/ygg-skeleton",
+      "category": "worldbuilding",
+      "displayName": "世界树·骨架",
+      "summary": "第 3 层：搭建全名单角色组、事件树、事件串、世界线与开局方案的逻辑骨架，严守四条机械拆分测试与核心参与者最小化。",
+      "entryFile": "skills/ygg-skeleton/SKILL.md",
+      "hasReferences": true,
+      "hasScripts": false,
+      "requiredTools": [
+        "ygg check",
+        "ygg if",
+        "ygg preview",
+        "ygg tree"
+      ],
+      "optional": false
+    },
+    {
+      "id": "ygg-profile",
+      "dir": "skills/ygg-profile",
+      "category": "worldbuilding",
+      "displayName": "世界树·档案",
+      "summary": "第 4a 层：两遍读法第二遍纵向写人，按角色与分期精写基本信息与角色印象，严守当期视角、无台词与越界红线。",
+      "entryFile": "skills/ygg-profile/SKILL.md",
+      "hasReferences": true,
+      "hasScripts": false,
+      "requiredTools": [
+        "ygg check",
+        "ygg format",
+        "ygg migrate"
+      ],
+      "optional": false
+    },
+    {
+      "id": "ygg-scenes",
+      "dir": "skills/ygg-scenes",
+      "category": "worldbuilding",
+      "displayName": "世界树·填景",
+      "summary": "第 4b 层：两遍读法第二遍横向写事，补实事件正文与角色位置、逐字摘录原台词并完成上下文预算校准。",
+      "entryFile": "skills/ygg-scenes/SKILL.md",
+      "hasReferences": true,
+      "hasScripts": false,
+      "requiredTools": [
+        "ygg check",
+        "ygg format",
+        "ygg tree",
+        "ygg context"
+      ],
+      "optional": false
+    },
+    {
+      "id": "ygg-edit",
+      "dir": "skills/ygg-edit",
+      "category": "worldbuilding",
+      "displayName": "世界树·修订",
+      "summary": "建成后的局部改动与跨层小修，按外观级（分流）、设定级、结构级、文本级定级并仅跑最小必要检查。",
+      "entryFile": "skills/ygg-edit/SKILL.md",
+      "hasReferences": true,
+      "hasScripts": false,
+      "requiredTools": [
+        "ygg check",
+        "ygg trace",
+        "ygg if",
+        "ygg preview",
+        "ygg format",
+        "ygg migrate"
+      ],
+      "optional": false
+    },
+    {
+      "id": "ygg-play",
+      "dir": "skills/ygg-play",
+      "category": "play",
+      "displayName": "世界树·游玩",
+      "summary": "交互式游玩单入口：零预设热生长沙盒、挂载世界树项目/成品卡、普通酒馆卡快转、独立记账、无损撤销与续章导出。",
+      "entryFile": "skills/ygg-play/SKILL.md",
+      "hasReferences": true,
+      "hasScripts": false,
+      "requiredTools": [
+        "ygg play inspect",
+        "ygg play sandbox-init",
+        "ygg play card-init",
+        "ygg play context",
+        "ygg play stage",
+        "ygg play keep-prompt",
+        "ygg play commit",
+        "ygg play list",
+        "ygg play status",
+        "ygg play cast",
+        "ygg play config",
+        "ygg play undo",
+        "ygg play check",
+        "ygg play export"
+      ],
+      "optional": false
+    },
+    {
+      "id": "ygg-migrate",
+      "dir": "skills/ygg-migrate",
+      "category": "sillytavern",
+      "displayName": "世界树·迁移",
+      "summary": "可选扩展：将现有 SillyTavern 角色卡（PNG/JSON）或独立世界书拆包盘点，无损映射到世界树同构全局总账。",
+      "entryFile": "skills/ygg-migrate/SKILL.md",
+      "hasReferences": true,
+      "hasScripts": true,
+      "requiredTools": [
+        "unpack-card.mjs",
+        "ygg migrate",
+        "ygg check",
+        "ygg format"
+      ],
+      "optional": true
+    },
+    {
+      "id": "ygg-theme",
+      "dir": "skills/ygg-theme",
+      "category": "sillytavern",
+      "displayName": "世界树·前端",
+      "summary": "可选扩展：为 SillyTavern 世界树角色卡定制声明式外观主题（主题.yaml + 可选 CSS），提供零依赖校验与离线暗/亮/移动端预览。",
+      "entryFile": "skills/ygg-theme/SKILL.md",
+      "hasReferences": true,
+      "hasScripts": true,
+      "requiredTools": [
+        "theme-tool.mjs",
+        "ygg pack"
+      ],
+      "optional": true
+    },
+    {
+      "id": "ygg-pack",
+      "dir": "skills/ygg-pack",
+      "category": "sillytavern",
+      "displayName": "世界树·打包",
+      "summary": "可选扩展：定稿卡面（卡面.yaml），执行 ygg pack 离线打包 SillyTavern 兼容角色卡并完成产物四项核对。",
+      "entryFile": "skills/ygg-pack/SKILL.md",
+      "hasReferences": true,
+      "hasScripts": false,
+      "requiredTools": [
+        "ygg check",
+        "ygg context",
+        "ygg pack"
+      ],
+      "optional": true
+    },
+    {
+      "id": "ygg-playtest",
+      "dir": "skills/ygg-playtest",
+      "category": "sillytavern",
+      "displayName": "世界树·验收",
+      "summary": "可选扩展：对 ygg pack 产出的真实大型打包卡执行只读离线挂载与五维反原作剧本试玩验收。",
+      "entryFile": "skills/ygg-playtest/SKILL.md",
+      "hasReferences": true,
+      "hasScripts": true,
+      "requiredTools": [
+        "mount-card.mjs"
+      ],
+      "optional": true
+    },
+    {
+      "id": "ygg-canonize",
+      "dir": "skills/ygg-canonize",
+      "category": "sillytavern",
+      "displayName": "世界树·合流",
+      "summary": "可选扩展：将外部 SillyTavern 聊天记录（.jsonl）去噪抽取、冲突消歧并经作者拍板后规范合流回正本世界书。",
+      "entryFile": "skills/ygg-canonize/SKILL.md",
+      "hasReferences": true,
+      "hasScripts": true,
+      "requiredTools": [
+        "extract-chat.mjs",
+        "ygg check",
+        "ygg format",
+        "ygg trace",
+        "ygg if",
+        "ygg preview"
+      ],
+      "optional": true
+    }
+  ]
+}
