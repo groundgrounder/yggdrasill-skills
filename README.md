@@ -1,80 +1,86 @@
 # yggdrasill-skills
 
-**Yggdrasill（世界树）——AI 小说工作台 · 属于每个人的造梦工具**的官方 AI Agent Skills 唯一源码仓。
-
-本仓库完整保留 15 个实战原子 Skill 的细粒度红线、出口门禁与零依赖辅助脚本，按 **四大板块**经机读清单 [`catalog.json`](catalog.json) 统一归组：既服务外部 AI Coding Agent（Antigravity / Claude Code / Codex 等）轻量按需安装，也供主仓 [`groundgrounder/Yggdrasill`](https://github.com/groundgrounder/Yggdrasill) 全平台客户端的内置 Agent 在构建期锁版打包离线消费。
-
-- **双引擎平权**：**小说写作**与**沉浸游玩**共享同一套确定性世界书底座——既可以从一句灵感热生长开玩、把碰撞出的角色与名场面沉淀成世界书与小说，也可以为长篇世界观分层建库、反复推演分支。
-- **SillyTavern 可选适配**：角色卡迁移、外观定制、打包、五维验收与外部 `.jsonl` 聊天合流统一归入可选扩展组，不再主导世界构筑或日常游玩流程。
-
----
-
-## 四大板块与技能总览
-
-> 机读索引见 [`catalog.json`](catalog.json)（当前版本 `0.2.0`，兼容引擎 `>=0.8.1`）；仓内共享速查见 [`skills/shared/工具与检查.md`](skills/shared/工具与检查.md) 与 [`skills/shared/写作红线.md`](skills/shared/写作红线.md)，分层总览见 [`skills/README.md`](skills/README.md)。每个 `skills/ygg-*` 目录本身均已自包含所需参考页与脚本，可脱离仓库单独安装运行。
-
-### 1. 世界构筑（`worldbuilding`，8 个）
-
-服务小说写作与沉浸游玩的确定性世界书构筑与维护，兼顾**原创轻起步**与**大型/改编世界 0→4b 完整分层构筑**：
-
-| Skill | 名称 | 职责 | 入口 |
-|---|---|---|---|
-| `ygg-guide` | 世界树·统筹 | 只读诊断项目分层与缺口，提供轻起步与分层构筑双路径分流及编排推进 | [`skills/ygg-guide/SKILL.md`](skills/ygg-guide/SKILL.md) |
-| `ygg-read` | 世界树·通读 | 第 0 层：分批抽坐标并消歧归并出五份全局总账（不动 `世界书/`） | [`skills/ygg-read/SKILL.md`](skills/ygg-read/SKILL.md) |
-| `ygg-foundation` | 世界树·地基 | 第 1 层：建立第二层声明、世界概况、扮演准则与运行参数 | [`skills/ygg-foundation/SKILL.md`](skills/ygg-foundation/SKILL.md) |
-| `ygg-entries` | 世界树·条目 | 第 2 层：铺设地点、势力、技能、装备等平铺公共条目库 | [`skills/ygg-entries/SKILL.md`](skills/ygg-entries/SKILL.md) |
-| `ygg-skeleton` | 世界树·骨架 | 第 3 层：搭全名单角色组、事件树、事件串、世界线与开局逻辑骨架 | [`skills/ygg-skeleton/SKILL.md`](skills/ygg-skeleton/SKILL.md) |
-| `ygg-profile` | 世界树·档案 | 第 4a 层：纵向写人，按角色与分期精写基本信息与角色印象 | [`skills/ygg-profile/SKILL.md`](skills/ygg-profile/SKILL.md) |
-| `ygg-scenes` | 世界树·填景 | 第 4b 层：横向写事，补实事件正文与角色位置、摘原台词并校准上下文 | [`skills/ygg-scenes/SKILL.md`](skills/ygg-scenes/SKILL.md) |
-| `ygg-edit` | 世界树·修订 | 建成后局部改动与跨层小修，按改动级别只跑最小必要检查 | [`skills/ygg-edit/SKILL.md`](skills/ygg-edit/SKILL.md) |
-
-### 2. 沉浸游玩（`play`，1 个）
-
-| Skill | 名称 | 职责 | 入口 |
-|---|---|---|---|
-| `ygg-play` | 世界树·游玩 | 零预设热生长沙盒、挂载世界树项目/成品卡、普通酒馆卡快转、独立记账、无损撤销与续章导出 | [`skills/ygg-play/SKILL.md`](skills/ygg-play/SKILL.md) |
-
-### 3. 小说写作（`novel`，1 个）
-
-与 `ygg-play` 严格平权对称的单入口小说写作工作流：
-
-| Skill | 名称 | 职责 | 入口 |
-|---|---|---|---|
-| `ygg-novel` | 世界树·写作 | 卷章与平行支线编排、POV 无剧透写作润色、隔离子代理防吃书深校与章末记账回写、试戏/游玩转章与 MD/TXT/EPUB 3 导出 | [`skills/ygg-novel/SKILL.md`](skills/ygg-novel/SKILL.md) |
-
-### 4. SillyTavern 适配（`sillytavern`，可选扩展组 · 5 个）
-
-仅在需要迁入既有酒馆角色卡、定制卡专属外观、导出 SillyTavern 兼容角色卡或回流外部 `.jsonl` 聊天记录时按需启用：
-
-| Skill | 名称 | 职责 | 内置脚本 | 入口 |
-|---|---|---|---|---|
-| `ygg-migrate` | 世界树·迁移 | 拆包既有酒馆角色卡（PNG/JSON）或独立世界书并映射到同构总账 | `scripts/unpack-card.mjs` | [`skills/ygg-migrate/SKILL.md`](skills/ygg-migrate/SKILL.md) |
-| `ygg-theme` | 世界树·前端 | 定制 `<项目目录>/外观/` 声明式卡专属主题，离线校验与暗/亮/移动端预览 | `scripts/theme-tool.mjs` | [`skills/ygg-theme/SKILL.md`](skills/ygg-theme/SKILL.md) |
-| `ygg-pack` | 世界树·打包 | 定稿 `卡面.yaml`，执行 `ygg pack` 离线打包与产物四项核对 | — | [`skills/ygg-pack/SKILL.md`](skills/ygg-pack/SKILL.md) |
-| `ygg-playtest` | 世界树·验收 | 大型打包卡只读离线挂载与五维反原作剧本试玩验收 | `scripts/mount-card.mjs` | [`skills/ygg-playtest/SKILL.md`](skills/ygg-playtest/SKILL.md) |
-| `ygg-canonize` | 世界树·合流 | 将外部 SillyTavern 聊天记录（`.jsonl`）去噪提炼并规范合流回世界书 | `scripts/extract-chat.mjs` | [`skills/ygg-canonize/SKILL.md`](skills/ygg-canonize/SKILL.md) |
-
----
-
-## 按需安装套餐
-
-本仓库遵循通用 Agent Skills（`SKILL.md`）格式，可通过 `npx skills add` 完整安装或按场景点选安装：
-
-### 全套安装（世界构筑 + 沉浸游玩 + 小说写作 + SillyTavern 可选扩展）
+Yggdrasill 官方 AI Agent 技能集，面向写作、游玩与世界书维护提供 15 个独立技能与配套离线脚本。
 
 ```sh
 npx skills add groundgrounder/yggdrasill-skills
 ```
 
-### 仅装小说写作（单入口 `ygg-novel`）
+所有技能按四大板块登记在机读清单 [`catalog.json`](catalog.json)（当前版本 `0.2.1`，兼容引擎 `>=0.8.1`）中。外部 AI Agent（如 Antigravity, Claude Code, Codex）可按需安装单个技能或整套技能；主仓 [`groundgrounder/Yggdrasill`](https://github.com/groundgrounder/Yggdrasill) 客户端在构建阶段会将锁定版本的技能资产内置进应用，供内置 Agent 离线调用，无需额外配置命令行。
+
+- **共享世界书**：写作（`ygg-novel`）与游玩（`ygg-play`）共用同一份本地世界书，既可从一句话灵感开玩并导出标准世界书，也可按分层流程搭建长篇世界观并反复推演分支。
+- **SillyTavern 可选适配**：导入已有角色卡、定制外观、离线打包、检查打包卡与导入外部 `.jsonl` 聊天记录归入可选扩展板块，不介入日常写作或游玩。
+
+---
+
+## 技能总览
+
+仓内共享速查见 [`skills/shared/工具与检查.md`](skills/shared/工具与检查.md) 与 [`skills/shared/写作红线.md`](skills/shared/写作红线.md)，完整目录与流程速览见 [`skills/README.md`](skills/README.md)。每个 `skills/ygg-*` 目录均包含自身所需的参考文档与脚本，可脱离仓库单独安装运行。
+
+### 1. 世界构筑（`worldbuilding`，8 个）
+
+从零搭建或整理作品设定，建立角色、地点与事件脉络，兼顾轻量原创起步与大型改编作品的 `0→4b` 分层构筑。
+
+| Skill | 名称 | 职责 | 入口 |
+|---|---|---|---|
+| `ygg-guide` | 创作引导 | 检查当前作品进度与缺口，引导选择合适的起步或整理步骤 | [`skills/ygg-guide/SKILL.md`](skills/ygg-guide/SKILL.md) |
+| `ygg-read` | 资料通读 | 通读长篇素材或大纲，整理人物、地点、势力与时间清单 | [`skills/ygg-read/SKILL.md`](skills/ygg-read/SKILL.md) |
+| `ygg-foundation` | 基础设定 | 建立作品纪年、规则分类、常用变量与世界概况等基础文件 | [`skills/ygg-foundation/SKILL.md`](skills/ygg-foundation/SKILL.md) |
+| `ygg-entries` | 公共条目 | 整理地点、势力、物品与能力等公共条目，保持一物一文件 | [`skills/ygg-entries/SKILL.md`](skills/ygg-entries/SKILL.md) |
+| `ygg-skeleton` | 故事骨架 | 搭建角色分组、事件因果关系、故事线与开局方案 | [`skills/ygg-skeleton/SKILL.md`](skills/ygg-skeleton/SKILL.md) |
+| `ygg-profile` | 角色档案 | 按阶段编写角色基本信息与人物关系，保持当前阶段视角一致 | [`skills/ygg-profile/SKILL.md`](skills/ygg-profile/SKILL.md) |
+| `ygg-scenes` | 事件正文 | 补充事件详细经过、人物位置与经典对白，完善场景细节 | [`skills/ygg-scenes/SKILL.md`](skills/ygg-scenes/SKILL.md) |
+| `ygg-edit` | 局部修订 | 按改动影响范围局部修改既有设定或正文，并执行必要校验 | [`skills/ygg-edit/SKILL.md`](skills/ygg-edit/SKILL.md) |
+
+### 2. 游玩（`play`，1 个）
+
+按世界设定推进互动剧情，同步更新角色位置与事件状态。
+
+| Skill | 名称 | 职责 | 入口 |
+|---|---|---|---|
+| `ygg-play` | 游玩 | 开始自由互动游玩，支持中途撤销改动、同步状态与续写章节 | [`skills/ygg-play/SKILL.md`](skills/ygg-play/SKILL.md) |
+
+### 3. 写作（`novel`，1 个）
+
+按章与故事线推进正文写作，检查设定冲突并导出成书。
+
+| Skill | 名称 | 职责 | 入口 |
+|---|---|---|---|
+| `ygg-novel` | 写作 | 编排章节与分支故事线，按当前角色视角续写、检查并导出 | [`skills/ygg-novel/SKILL.md`](skills/ygg-novel/SKILL.md) |
+
+### 4. SillyTavern 适配（`sillytavern`，可选扩展，5 个）
+
+可选扩展，用于导入已有 SillyTavern 角色卡、定制外观、打包检查与导入聊天记录。
+
+| Skill | 名称 | 职责 | 内置脚本 | 入口 |
+|---|---|---|---|---|
+| `ygg-migrate` | 角色卡迁移 | 将已有角色卡或独立世界书拆解整理为当前作品设定目录 | `scripts/unpack-card.mjs` | [`skills/ygg-migrate/SKILL.md`](skills/ygg-migrate/SKILL.md) |
+| `ygg-theme` | 外观定制 | 为导出角色卡配置界面配色与样式，并支持本地多端预览 | `scripts/theme-tool.mjs` | [`skills/ygg-theme/SKILL.md`](skills/ygg-theme/SKILL.md) |
+| `ygg-pack` | 角色卡打包 | 确认卡面信息后离线打包角色卡文件，并核对输出完整性 | — | [`skills/ygg-pack/SKILL.md`](skills/ygg-pack/SKILL.md) |
+| `ygg-playtest` | 角色卡检查 | 离线检查已打包的角色卡，验证触发条件与基础运行状态 | `scripts/mount-card.mjs` | [`skills/ygg-playtest/SKILL.md`](skills/ygg-playtest/SKILL.md) |
+| `ygg-canonize` | 导入聊天记录 | 从外部聊天记录中提取新事件与人物变化，经确认后写入设定 | `scripts/extract-chat.mjs` | [`skills/ygg-canonize/SKILL.md`](skills/ygg-canonize/SKILL.md) |
+
+---
+
+## 按需安装
+
+本仓库遵循通用 Agent Skills（`SKILL.md`）格式，可通过 `npx skills add` 全套安装或按场景挑选安装。
+
+### 全套技能
+
+```sh
+npx skills add groundgrounder/yggdrasill-skills
+```
+
+### 仅装写作
 
 ```sh
 npx skills add groundgrounder/yggdrasill-skills --skill ygg-novel
 ```
 
-单个 `ygg-novel` 即可覆盖 `<项目目录>/小说/` 卷章与平行支线编排、POV 无剧透正文写作润色、隔离子代理防吃书深校与章末记账回写、试戏/游玩转章及 MD/TXT/EPUB 3 成书导出。
+单独安装 `ygg-novel` 即可管理 `<项目目录>/小说/` 下的章节与分支故事线，按当前角色视角续写正文，调用隔离子代理检查设定冲突并同步设定，最后导出为 Markdown, TXT 或 EPUB 3 文件。
 
-### 写作 + 游玩双引擎（「写 ⇄ 玩」双向闭环）
+### 写作游玩双引擎
 
 ```sh
 npx skills add groundgrounder/yggdrasill-skills \
@@ -82,17 +88,17 @@ npx skills add groundgrounder/yggdrasill-skills \
   --skill ygg-play
 ```
 
-适合边写边试戏：卡文时用 `ygg novel play` 从当前章拉起沉浸试戏，碰撞出名场面后再用 `ygg novel adapt` 转成正式章节并回写世界书。
+同时安装 `ygg-novel` 与 `ygg-play` 可在写作与游玩间双向切换。卡文时用 `ygg novel play` 从当前章节开始游玩，推演出满意片段后再用 `ygg novel adapt` 整理为正式章节并同步回世界书。
 
-### 仅装沉浸游玩（推荐装在专属游玩目录）
+### 仅装游玩
 
 ```sh
 npx skills add groundgrounder/yggdrasill-skills --skill ygg-play
 ```
 
-单个 `ygg-play` 即可覆盖一句话零预设热生长开玩、挂载既有世界书或成品卡、普通酒馆卡快转与 `ygg play export` 续章固化。
+单独安装 `ygg-play` 即可从零设定开玩、挂载既有世界书或成品卡、快转普通 SillyTavern 角色卡，并用 `ygg play export` 导出续章世界书。
 
-### 仅装世界构筑组（小说写作与沉浸游玩共享底座）
+### 仅装世界构筑
 
 ```sh
 npx skills add groundgrounder/yggdrasill-skills \
@@ -106,9 +112,9 @@ npx skills add groundgrounder/yggdrasill-skills \
   --skill ygg-edit
 ```
 
-日常局部维护也可按需单装 `ygg-edit`。
+日常局部维护既有设定时，也可按需单独安装 `ygg-edit`。
 
-### 按需加装 SillyTavern 可选扩展组
+### SillyTavern 可选扩展
 
 ```sh
 npx skills add groundgrounder/yggdrasill-skills \
@@ -121,33 +127,33 @@ npx skills add groundgrounder/yggdrasill-skills \
 
 ---
 
-## 与主仓 `groundgrounder/Yggdrasill` 的配合
+## 主仓配合
 
-- **命令行引擎（`ygg` CLI）**：在任意终端安装主仓提供的 CLI（需 Node.js >= 20）：
+- **命令行引擎**：在任意终端安装主仓提供的 `ygg` CLI（需要 Node.js >= 20）。
   ```sh
   npm install -g github:groundgrounder/Yggdrasill
   ```
-  安装后即可在任意创作项目目录直接调用 `ygg init`、`ygg check`、`ygg context`、`ygg if`、`ygg preview`、`ygg format`、`ygg tree`、`ygg play`、`ygg novel` 等命令；若需要执行源码打包（`ygg pack`）或参与主仓开发，可克隆 [`groundgrounder/Yggdrasill`](https://github.com/groundgrounder/Yggdrasill) 后运行 `npm ci && npm link`。
-- **全平台客户端内置 Agent**：主仓全平台客户端将在构建期锁定 `yggdrasill-skills` 版本并将 `catalog.json` 与 `skills/` 打包进应用资产，供内置 Tool-Calling Agent 离线渐进式加载，无需用户额外配置命令行。
-- **主仓规范正本**：完整世界书规范与字段参考表见主仓 [`docs/README.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/README.md)。
+  安装完成后，在任意作品目录可直接调用 `ygg init`, `ygg check`, `ygg context`, `ygg if`, `ygg preview`, `ygg format`, `ygg tree`, `ygg play`, `ygg novel` 等命令。如需使用 `ygg pack` 打包角色卡或参与主仓开发，可克隆 [`groundgrounder/Yggdrasill`](https://github.com/groundgrounder/Yggdrasill) 后运行 `npm ci && npm link`。
+- **客户端内置 Agent**：主仓客户端在构建阶段锁定 `yggdrasill-skills` 版本，并将 `catalog.json` 与 `skills/` 打包为内置资产，供内置 Agent 离线按需加载，无需额外安装命令行工具。
+- **世界书规范正本**：完整世界书格式规范与字段参考表见主仓 [`docs/README.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/README.md)。
 
 ---
 
-## 本地自检与测试
+## 本地自检
 
-本仓库零第三方 npm 运行依赖，在 Node.js >= 20 环境下可直接离线执行全量校验与自包含单测：
+本仓库不依赖第三方 npm 包，在 Node.js >= 20 环境下可直接离线运行校验与测试：
 
 ```sh
 npm run check:skills
 npm test
 ```
 
-- `npm run check:skills`：校验 `catalog.json` 与 `skills/ygg-*` 1:1 一致性、全部 `SKILL.md` YAML frontmatter、全仓相对链接与锚点、禁用术语与隐私路径防泄露。
-- `npm test`：覆盖 `catalog.json` 与 `check-skills.mjs` 正反例契约测试，以及 4 个内置辅助脚本（`unpack-card.mjs`、`theme-tool.mjs`、`mount-card.mjs`、`extract-chat.mjs`）的自包含单测。
+- **目录校验**：`npm run check:skills` 校验 `catalog.json` 与 `skills/ygg-*` 的一一对应关系、全部 `SKILL.md` YAML frontmatter、全仓相对链接与锚点、禁用术语及隐私路径防泄露。
+- **单元测试**：`npm test` 覆盖 `catalog.json` 与 `check-skills.mjs` 正反例测试，以及 4 个内置辅助脚本（`unpack-card.mjs`, `theme-tool.mjs`, `mount-card.mjs`, `extract-chat.mjs`）的自包含单测。
 
 ---
 
-## 许可证与创作者作品版权声明
+## 许可声明
 
-- **开源与商业双许可**：本仓库的全部 Skills、参考文档、索引清单、脚本与测试采用 **GNU Affero General Public License v3.0（`AGPL-3.0-only`）** 授权，完整条款见 [`LICENSE`](LICENSE) 与 [`NOTICE`](NOTICE)。如需在闭源软件、闭源商业发行或闭源在线服务中使用本仓库内容，请联系版权人 `groundgrounder` 另行获取书面商业授权。
-- **创作者作品版权免责声明**：使用 Yggdrasill 工具或本仓库中任何 Skills 创作的小说正文、世界书、角色档案、事件设定、剧本、大纲及其他用户作品，其版权与许可**完全归创作者本人所有**，不受 `AGPL-3.0-only` 约束。
+- **双许可协议**：本仓库的全部技能文档、参考说明、索引清单、脚本与测试采用 **GNU Affero General Public License v3.0（`AGPL-3.0-only`）** 授权，完整条款见 [`LICENSE`](LICENSE) 与 [`NOTICE`](NOTICE)。如需在闭源软件、闭源商业发行或闭源在线服务中使用本仓库内容，请联系版权人 `groundgrounder` 另行获取书面商业授权。
+- **创作者作品版权免责声明**：使用 Yggdrasill 工具或本仓库中任何技能创作的书稿正文、世界书、角色档案、事件设定、剧本、大纲及其他用户作品，其版权与许可完全归创作者本人所有，不受 `AGPL-3.0-only` 约束。

@@ -43,8 +43,8 @@ async function createMinimalValidRepo(root) {
       compatibleEngineRange: '>=0.8.1',
       categories: [
         {id: 'worldbuilding', displayName: '世界构筑', description: '构筑', status: 'active', optional: false},
-        {id: 'play', displayName: '沉浸游玩', description: '游玩', status: 'active', optional: false},
-        {id: 'novel', displayName: '小说写作', description: '写作', status: 'active', optional: false},
+        {id: 'play', displayName: '游玩', description: '游玩', status: 'active', optional: false},
+        {id: 'novel', displayName: '写作', description: '写作', status: 'active', optional: false},
         {id: 'sillytavern', displayName: 'SillyTavern 适配', description: '适配', status: 'active', optional: true},
       ],
       skills: [
@@ -90,11 +90,11 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
 
   // 核验 package.json 与 catalog.json 版本、四板块与 15 项明细
   const pkg = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '0.2.0');
+  assert.equal(pkg.version, '0.2.1');
 
   const catalog = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'catalog.json'), 'utf8'));
   assert.equal(catalog.schemaVersion, 1);
-  assert.equal(catalog.version, '0.2.0');
+  assert.equal(catalog.version, '0.2.1');
   assert.equal(catalog.compatibleEngineRange, '>=0.8.1');
   assert.deepEqual(catalog.categories.map(c => c.id), ['worldbuilding', 'play', 'novel', 'sillytavern']);
   assert.equal(catalog.categories.find(c => c.id === 'novel').status, 'active');
@@ -116,7 +116,7 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
 
   // 核验 ygg-novel 清单元数据与 11 个 ygg novel 子动作
   const novelSkill = catalog.skills.find(s => s.id === 'ygg-novel');
-  assert.equal(novelSkill.displayName, '世界树·写作');
+  assert.equal(novelSkill.displayName, '写作');
   assert.equal(novelSkill.hasReferences, true);
   assert.equal(novelSkill.hasScripts, false);
   assert.equal(novelSkill.optional, false);
@@ -170,9 +170,9 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(guide, /原创轻起步/u);
   assert.match(guide, /ygg-play/u);
   assert.match(guide, /ygg-novel/u);
-  assert.match(guide, /世界树·写作/u);
-  assert.match(guide, /搭世界 ⇄ 游玩找灵感 ⇄ 小说写作/u);
-  assert.match(guide, /零预设热生长/u);
+  assert.match(guide, /`写作`/u);
+  assert.match(guide, /搭世界 ⇄ 游玩找灵感 ⇄ 写作/u);
+  assert.match(guide, /零预设开局/u);
   assert.match(guide, /0→4b/u);
   assert.match(guide, /SillyTavern 可选扩展组/u);
   assert.match(guide, /四项核对/u);
@@ -218,11 +218,11 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(toolsDoc, /docs\/参考\/小说\.md/u);
   const rootReadme = await fs.readFile(path.join(REPO_ROOT, 'README.md'), 'utf8');
   assert.match(rootReadme, /15 个/u);
-  assert.match(rootReadme, /0\.2\.0/u);
+  assert.match(rootReadme, /0\.2\.1/u);
   assert.match(rootReadme, /--skill ygg-novel/u);
-  assert.match(rootReadme, /写作 \+ 游玩双引擎/u);
+  assert.match(rootReadme, /写作游玩双引擎/u);
   const skillsReadme = await fs.readFile(path.join(REPO_ROOT, 'skills/README.md'), 'utf8');
-  assert.match(skillsReadme, /v0\.2\.0/u);
+  assert.match(skillsReadme, /v0\.2\.1/u);
   assert.match(skillsReadme, /15 个/u);
   assert.match(skillsReadme, /ygg-novel/u);
 

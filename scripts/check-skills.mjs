@@ -381,14 +381,14 @@ async function validateCatalog(absRoot, errors) {
         errors.push({rule: 'catalog-mismatch', file: 'catalog.json', line: 1, detail: `catalog.json 注册的 ${id} 在 skills/ 中不存在对应目录`});
       }
     }
-    if (catalog.version === '0.2.0') {
+    if (/^0\.2\.\d+$/.test(catalog.version)) {
       for (const [catId, expectedCount] of Object.entries(EXPECTED_SKILL_COUNTS)) {
         if (categoryCounts[catId] !== expectedCount) {
           errors.push({
             rule: 'catalog-count',
             file: 'catalog.json',
             line: 1,
-            detail: `v0.2.0 板块 ${catId} 应含 ${expectedCount} 项，实际 ${categoryCounts[catId]} 项`,
+            detail: `v${catalog.version} 板块 ${catId} 应含 ${expectedCount} 项，实际 ${categoryCounts[catId]} 项`,
           });
         }
       }

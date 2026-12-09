@@ -1,74 +1,81 @@
-# 世界树官方 Skills 目录
+# Yggdrasill 官方技能目录
 
-本目录存放 **Yggdrasill（世界树）** 的全部官方 AI Agent Skills（当前 `v0.2.0` 共 15 个实战原子 Skill 与 2 份仓内共享速查页），按四大板块经仓根 [`catalog.json`](../catalog.json) 统一归组。项目定位、按需安装套餐与许可说明见仓根 [`README.md`](../README.md)。
+本目录存放 Yggdrasill 的全部官方 AI Agent 技能（当前 `v0.2.1` 共 15 个技能与 2 份仓内共享速查文档），按四大板块登记在仓根 [`catalog.json`](../catalog.json) 中。项目定位、按需安装方式与许可说明见仓根 [`README.md`](../README.md)。
 
-## 四大板块与目录索引
+## 目录索引
 
-### 1. 世界构筑（8 个，服务小说写作与沉浸游玩共享底座）
+### 1. 世界构筑（8 个）
 
-| Skill | 名称 | 职责 | 文件 |
-|---|---|---|---|
-| `ygg-guide` | 世界树·统筹 | 只读诊断项目分层与缺口，提供原创轻起步与分层构筑双路径分流及编排推进 | [`ygg-guide/SKILL.md`](ygg-guide/SKILL.md) |
-| `ygg-read` | 世界树·通读 | 第 0 层：两遍读法建分卷坐标账本与五份全局总账（不动 `世界书/`） | [`ygg-read/SKILL.md`](ygg-read/SKILL.md) |
-| `ygg-foundation` | 世界树·地基 | 第 1 层：第二层声明、世界概况、扮演准则与运行参数 | [`ygg-foundation/SKILL.md`](ygg-foundation/SKILL.md) |
-| `ygg-entries` | 世界树·条目 | 第 2 层：公共条目库（地点 / 势力 / 技能 / 装备 / 自定义） | [`ygg-entries/SKILL.md`](ygg-entries/SKILL.md) |
-| `ygg-skeleton` | 世界树·骨架 | 第 3 层：角色组、事件树、事件串、世界线与开局逻辑骨架 | [`ygg-skeleton/SKILL.md`](ygg-skeleton/SKILL.md) |
-| `ygg-profile` | 世界树·档案 | 第 4a 层：纵向写人，按角色与分期精写基本信息与角色印象 | [`ygg-profile/SKILL.md`](ygg-profile/SKILL.md) |
-| `ygg-scenes` | 世界树·填景 | 第 4b 层：横向写事，补实事件正文与角色位置、摘原台词并校准上下文 | [`ygg-scenes/SKILL.md`](ygg-scenes/SKILL.md) |
-| `ygg-edit` | 世界树·修订 | 建成后局部改动与跨层小修，按改动级别只跑最小必要检查 | [`ygg-edit/SKILL.md`](ygg-edit/SKILL.md) |
-
-### 2. 沉浸游玩（1 个）
+从零搭建或整理作品设定，建立角色、地点与事件脉络。
 
 | Skill | 名称 | 职责 | 文件 |
 |---|---|---|---|
-| `ygg-play` | 世界树·游玩 | 零预设热生长沙盒、挂载世界树项目/成品卡、普通酒馆卡快转、独立记账、无损撤销与续章导出 | [`ygg-play/SKILL.md`](ygg-play/SKILL.md) |
+| `ygg-guide` | 创作引导 | 检查当前作品进度与缺口，引导选择合适的起步或整理步骤 | [`ygg-guide/SKILL.md`](ygg-guide/SKILL.md) |
+| `ygg-read` | 资料通读 | 通读长篇素材或大纲，整理人物、地点、势力与时间清单 | [`ygg-read/SKILL.md`](ygg-read/SKILL.md) |
+| `ygg-foundation` | 基础设定 | 建立作品纪年、规则分类、常用变量与世界概况等基础文件 | [`ygg-foundation/SKILL.md`](ygg-foundation/SKILL.md) |
+| `ygg-entries` | 公共条目 | 整理地点、势力、物品与能力等公共条目，保持一物一文件 | [`ygg-entries/SKILL.md`](ygg-entries/SKILL.md) |
+| `ygg-skeleton` | 故事骨架 | 搭建角色分组、事件因果关系、故事线与开局方案 | [`ygg-skeleton/SKILL.md`](ygg-skeleton/SKILL.md) |
+| `ygg-profile` | 角色档案 | 按阶段编写角色基本信息与人物关系，保持当前阶段视角一致 | [`ygg-profile/SKILL.md`](ygg-profile/SKILL.md) |
+| `ygg-scenes` | 事件正文 | 补充事件详细经过、人物位置与经典对白，完善场景细节 | [`ygg-scenes/SKILL.md`](ygg-scenes/SKILL.md) |
+| `ygg-edit` | 局部修订 | 按改动影响范围局部修改既有设定或正文，并执行必要校验 | [`ygg-edit/SKILL.md`](ygg-edit/SKILL.md) |
 
-### 3. 小说写作（1 个，与沉浸游玩平权）
+### 2. 游玩（1 个）
+
+按世界设定推进互动剧情，同步更新角色位置与事件状态。
 
 | Skill | 名称 | 职责 | 文件 |
 |---|---|---|---|
-| `ygg-novel` | 世界树·写作 | 卷章与平行支线编排、POV 无剧透写作润色、隔离子代理防吃书深校与章末记账回写、从章试戏/游玩转章与多格式成书导出 | [`ygg-novel/SKILL.md`](ygg-novel/SKILL.md) |
+| `ygg-play` | 游玩 | 开始自由互动游玩，支持中途撤销改动、同步状态与续写章节 | [`ygg-play/SKILL.md`](ygg-play/SKILL.md) |
 
-### 4. SillyTavern 适配（5 个，可选扩展组）
+### 3. 写作（1 个）
 
-仅在需要迁入既有酒馆角色卡、定制卡专属外观、导出 SillyTavern 兼容角色卡或回流外部 `.jsonl` 聊天记录时按需启用：
+按章与故事线推进正文写作，检查设定冲突并导出成书。
 
 | Skill | 名称 | 职责 | 文件 |
 |---|---|---|---|
-| `ygg-migrate` | 世界树·迁移 | 第 0 层可选：拆包现有酒馆角色卡/世界书并映射到同构全局总账 | [`ygg-migrate/SKILL.md`](ygg-migrate/SKILL.md) |
-| `ygg-theme` | 世界树·前端 | 可选：定制 `<项目目录>/外观/` 声明式卡专属主题与离线预览 | [`ygg-theme/SKILL.md`](ygg-theme/SKILL.md) |
-| `ygg-pack` | 世界树·打包 | 可选：卡面定稿与 SillyTavern 兼容离线打包及四项核对 | [`ygg-pack/SKILL.md`](ygg-pack/SKILL.md) |
-| `ygg-playtest` | 世界树·验收 | 大型打包卡推荐：只读离线挂载与五维反原作剧本试玩验收 | [`ygg-playtest/SKILL.md`](ygg-playtest/SKILL.md) |
-| `ygg-canonize` | 世界树·合流 | 可选：将外部 SillyTavern `.jsonl` 聊天记录去噪提炼并合流回正本世界书 | [`ygg-canonize/SKILL.md`](ygg-canonize/SKILL.md) |
+| `ygg-novel` | 写作 | 编排章节与分支故事线，按当前角色视角续写、检查并导出 | [`ygg-novel/SKILL.md`](ygg-novel/SKILL.md) |
 
-## 分层构筑流程速览
+### 4. SillyTavern 适配（5 个）
+
+可选扩展，用于导入已有 SillyTavern 角色卡、定制外观、打包检查与导入聊天记录。
+
+| Skill | 名称 | 职责 | 文件 |
+|---|---|---|---|
+| `ygg-migrate` | 角色卡迁移 | 将已有角色卡或独立世界书拆解整理为当前作品设定目录 | [`ygg-migrate/SKILL.md`](ygg-migrate/SKILL.md) |
+| `ygg-theme` | 外观定制 | 为导出角色卡配置界面配色与样式，并支持本地多端预览 | [`ygg-theme/SKILL.md`](ygg-theme/SKILL.md) |
+| `ygg-pack` | 角色卡打包 | 确认卡面信息后离线打包角色卡文件，并核对输出完整性 | [`ygg-pack/SKILL.md`](ygg-pack/SKILL.md) |
+| `ygg-playtest` | 角色卡检查 | 离线检查已打包的角色卡，验证触发条件与基础运行状态 | [`ygg-playtest/SKILL.md`](ygg-playtest/SKILL.md) |
+| `ygg-canonize` | 导入聊天记录 | 从外部聊天记录中提取新事件与人物变化，经确认后写入设定 | [`ygg-canonize/SKILL.md`](ygg-canonize/SKILL.md) |
+
+## 构筑流程速览
 
 ```text
-原创轻起步：直接用 世界树·游玩（ygg-play）零预设热生长边玩边长，再用 ygg play export 固化为标准世界书
-大型/改编世界分层构筑：
-  第 0 层 通读   两遍读法·第一遍：分批 Map 抽坐标，Reduce 消歧归并出五份全局总账（不动 世界书/）
-  [可选 迁移]    原卡迁入（SillyTavern）：拆包现有酒馆角色卡/世界书，产出同构全局总账
+轻量原创起步：使用 游玩（ygg-play）从零设定开玩并动态补齐设定，再用 ygg play export 导出标准世界书
+大型或改编作品分层构筑：
+  第 0 层 资料通读  两遍读法第一遍：分批提取坐标并消歧归并五份全局总账（不改 世界书/）
+  [可选 角色卡迁移] 导入已有 SillyTavern 角色卡或独立世界书，整理为同构全局总账
      ↓
-  第 1 层 地基   设定声明 + 世界概况 + 扮演准则
+  第 1 层 基础设定  设定声明 + 世界概况 + 扮演准则
      ↓
-  第 2 层 条目   公共条目库舞台（地点 / 势力 / 技能 / 装备 / 自定义）
+  第 2 层 公共条目  公共条目库（地点、势力、技能、装备、自定义）
      ↓
-  第 3 层 骨架   全名单角色组 + 事件树 + 事件串 + 开局；逻辑跑通再填肉
+  第 3 层 故事骨架  角色分组 + 事件树 + 事件串 + 开局方案，逻辑通过后再写细节
      ↓
-  第 4a 层 档案  两遍读法·第二遍：纵向写人，按坐标回查原文精写档案
-  第 4b 层 填景  两遍读法·第二遍：横向写事，按坐标回查原文补实事件、逐字摘原台词
+  第 4a 层 角色档案 两遍读法第二遍：按角色与阶段回查原文精写档案
+  第 4b 层 事件正文 两遍读法第二遍：按事件回查原文补实正文并逐字摘录原台词
      ──────────────
-  建成后   修订   局部改动与跨层小修，按改动级别只跑最小必要检查
-  双平权主线引擎   世界树·写作（ygg-novel）⇄ 世界树·游玩（ygg-play）：从章试戏 / 游玩转章 / 章末记账回写 / 成书导出
-  [可选 SillyTavern 扩展]  前端（外观定制）→ 打包（ygg pack）→ 验收（大型卡五维试玩）/ 合流（.jsonl 反哺）
+  建成后 局部修订   按改动影响范围局部修改设定或正文，仅执行必要校验
+  写作与游玩协同    写作（ygg-novel）⇄ 游玩（ygg-play）：从本章游玩、游玩改编成章、同步设定、成书导出
+  [可选 SillyTavern 适配] 外观定制 → 角色卡打包（ygg pack）→ 角色卡检查 / 导入聊天记录（.jsonl）
 ```
 
-`世界树·统筹` 的轻重双路径分流、引导/自动运行模式与隔离子代理交接口径见 [`ygg-guide/SKILL.md`](ygg-guide/SKILL.md)。
+轻量起步与分层构筑的选路规则、引导或自动运行模式以及隔离子代理交接口径见 [`ygg-guide/SKILL.md`](ygg-guide/SKILL.md)。
 
-## 仓内共享速查页与主仓规范
+## 共享速查
 
-- 完整工具口径、最小检查矩阵与 `作者资料/` 子目录速查见 [`shared/工具与检查.md`](shared/工具与检查.md)。
-- 越界清单、条件文本五槽、文本四问、事件树红线与精确词表见 [`shared/写作红线.md`](shared/写作红线.md)。
-- 每个 `ygg-*` 目录本身已内置自包含的必要参考与辅助脚本（`SKILL.md` 及各自的 `./references/`、`./scripts/`），脱离仓库单独安装时同样可独立工作。
-- 安装方式（`npx skills add groundgrounder/yggdrasill-skills` 与按板块点选，含 `--skill ygg-novel` 与写作 + 游玩双引擎套餐）及 `ygg` CLI 安装见仓根 [`README.md`](../README.md)；模型可按 `description` 自动触发，或直接以 `name`（如 `世界树·统筹`、`ygg-novel`、`ygg-play`）点名调用。
-- 世界书完整规范与字段参考正本见主仓 [`docs/README.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/README.md) 与 [`docs/参考/`](https://github.com/groundgrounder/Yggdrasill/tree/main/docs/参考)。
+- **工具速查**：完整命令行调用口径、最小检查矩阵与 `作者资料/` 标准子目录速查见 [`shared/工具与检查.md`](shared/工具与检查.md)。
+- **写作红线**：越界清单、条件文本五槽、文本四问、事件树红线与检查器精确词表见 [`shared/写作红线.md`](shared/写作红线.md)。
+- **自包含结构**：每个 `ygg-*` 目录均包含自身所需的参考文档与辅助脚本（`SKILL.md` 及各自的 `./references/` 与 `./scripts/`），脱离仓库单独安装时同样可以独立工作。
+- **安装调用**：安装方式（`npx skills add groundgrounder/yggdrasill-skills` 与按板块挑选，含 `--skill ygg-novel` 与双引擎安装）及 `ygg` CLI 安装见仓根 [`README.md`](../README.md)。模型可按 `description` 自动触发，也可按技能标识（如 `ygg-guide`, `ygg-novel`, `ygg-play`）直接调用。
+- **主仓规范**：世界书完整格式规范见主仓 [`docs/README.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/README.md)。
+- **字段参考**：各层配置与字段参考正本见主仓 [`docs/参考/`](https://github.com/groundgrounder/Yggdrasill/tree/main/docs/参考)。
