@@ -1,5 +1,5 @@
 ---
-name: 世界树·打包
+name: ygg-pack
 description: 角色卡打包：确认卡面信息后执行 ygg pack 离线打包 SillyTavern 角色卡，并核对输出完整性时使用。
 ---
 

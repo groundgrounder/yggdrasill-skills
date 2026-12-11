@@ -43,7 +43,7 @@ async function createMinimalValidRepo(root) {
       compatibleEngineRange: '>=0.8.1',
       categories: [
         {id: 'worldbuilding', displayName: '世界构筑', description: '构筑', status: 'active', optional: false},
-        {id: 'play', displayName: '游玩', description: '游玩', status: 'active', optional: false},
+        {id: 'play', displayName: '扮演', description: '扮演', status: 'active', optional: false},
         {id: 'novel', displayName: '写作', description: '写作', status: 'active', optional: false},
         {id: 'sillytavern', displayName: 'SillyTavern 适配', description: '适配', status: 'active', optional: true},
       ],
@@ -90,13 +90,14 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
 
   // 核验 package.json 与 catalog.json 版本、四板块与 15 项明细
   const pkg = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '0.2.1');
+  assert.equal(pkg.version, '0.2.2');
 
   const catalog = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'catalog.json'), 'utf8'));
   assert.equal(catalog.schemaVersion, 1);
-  assert.equal(catalog.version, '0.2.1');
+  assert.equal(catalog.version, '0.2.2');
   assert.equal(catalog.compatibleEngineRange, '>=0.8.1');
   assert.deepEqual(catalog.categories.map(c => c.id), ['worldbuilding', 'play', 'novel', 'sillytavern']);
+  assert.equal(catalog.categories.find(c => c.id === 'play').displayName, '扮演');
   assert.equal(catalog.categories.find(c => c.id === 'novel').status, 'active');
   assert.equal(catalog.categories.find(c => c.id === 'sillytavern').optional, true);
 
@@ -112,7 +113,14 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
   ]);
   for (const s of catalog.skills) {
     assert.equal(s.optional, s.category === 'sillytavern');
+    const skillMd = await fs.readFile(path.join(REPO_ROOT, s.entryFile), 'utf8');
+    const fm = parseFrontmatter(skillMd);
+    assert.equal(fm.ok, true, `${s.entryFile} frontmatter 应合法`);
+    assert.equal(fm.data.name, s.id, `${s.entryFile} frontmatter name 应严格等于 ${s.id}`);
   }
+
+  const playSkillMeta = catalog.skills.find(s => s.id === 'ygg-play');
+  assert.equal(playSkillMeta.displayName, '扮演');
 
   // 核验 ygg-novel 清单元数据与 11 个 ygg novel 子动作
   const novelSkill = catalog.skills.find(s => s.id === 'ygg-novel');
@@ -165,13 +173,13 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
     assert.match(text, /世界事件/u, `${rel} 缺少世界事件策略`);
   }
 
-  // ygg-guide 双路径分流、写作/游玩平权与 SillyTavern 可选边界
+  // ygg-guide 双路径分流、写作/扮演平权与 SillyTavern 可选边界
   const guide = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-guide/SKILL.md'), 'utf8');
   assert.match(guide, /原创轻起步/u);
   assert.match(guide, /ygg-play/u);
   assert.match(guide, /ygg-novel/u);
   assert.match(guide, /`写作`/u);
-  assert.match(guide, /搭世界 ⇄ 游玩找灵感 ⇄ 写作/u);
+  assert.match(guide, /搭世界 ⇄ 扮演找灵感 ⇄ 写作/u);
   assert.match(guide, /零预设开局/u);
   assert.match(guide, /0→4b/u);
   assert.match(guide, /SillyTavern 可选扩展组/u);
@@ -218,11 +226,11 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(toolsDoc, /docs\/参考\/小说\.md/u);
   const rootReadme = await fs.readFile(path.join(REPO_ROOT, 'README.md'), 'utf8');
   assert.match(rootReadme, /15 个/u);
-  assert.match(rootReadme, /0\.2\.1/u);
+  assert.match(rootReadme, /0\.2\.2/u);
   assert.match(rootReadme, /--skill ygg-novel/u);
-  assert.match(rootReadme, /写作游玩双引擎/u);
+  assert.match(rootReadme, /### 双引擎协同/u);
   const skillsReadme = await fs.readFile(path.join(REPO_ROOT, 'skills/README.md'), 'utf8');
-  assert.match(skillsReadme, /v0\.2\.1/u);
+  assert.match(skillsReadme, /v0\.2\.2/u);
   assert.match(skillsReadme, /15 个/u);
   assert.match(skillsReadme, /ygg-novel/u);
 
@@ -237,7 +245,7 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   }
 });
 
-test('check-skills.mjs 负例契约：精准拦截 catalog 失配、frontmatter 缺失、断链、逃逸链接、坏锚点、禁用词与隐私路径', async t => {
+test('check-skills.mjs 负例契约：精准拦截 catalog 失配、frontmatter 缺失与 name 失配、断链、逃逸链接、坏锚点、禁用词与隐私路径', async t => {
   const tmp = await makeTempDir(t);
   await createMinimalValidRepo(tmp);
 
@@ -259,6 +267,18 @@ test('check-skills.mjs 负例契约：精准拦截 catalog 失配、frontmatter 
   await fs.writeFile(path.join(tmp, 'skills', 'ygg-demo', 'SKILL.md'), '---\nname: ygg-demo\n---\n# Demo\n');
   const noDesc = await checkSkills(tmp);
   assert.ok(noDesc.errors.some(e => e.rule === 'frontmatter' && e.detail.includes('description')));
+
+  // 2b. frontmatter name 不等于目录名
+  await fs.writeFile(
+    path.join(tmp, 'skills', 'ygg-demo', 'SKILL.md'),
+    '---\nname: 世界树·示例\ndescription: 名称失配负例\n---\n# Demo\n',
+    'utf8',
+  );
+  const badName = await checkSkills(tmp);
+  assert.ok(
+    badName.errors.some(e => e.rule === 'frontmatter' && e.file === 'skills/ygg-demo/SKILL.md' && e.detail.includes('须等于目录名 ygg-demo')),
+    '应精准拦截 frontmatter name !== dirName',
+  );
 
   // 3. 断链、逃逸链接、失效锚点、禁用术语与隐私路径
   const fakePrivacy = ['/', 'Users', '/alice/secret'].join('');

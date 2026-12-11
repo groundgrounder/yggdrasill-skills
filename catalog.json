@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.2.1",
+  "version": "0.2.2",
   "compatibleEngineRange": ">=0.8.1",
   "categories": [
     {
@@ -12,7 +12,7 @@
     },
     {
       "id": "play",
-      "displayName": "游玩",
+      "displayName": "扮演",
       "description": "按世界设定推进互动剧情，同步更新角色位置与事件状态。",
       "status": "active",
       "optional": false
@@ -163,8 +163,8 @@
       "id": "ygg-play",
       "dir": "skills/ygg-play",
       "category": "play",
-      "displayName": "游玩",
-      "summary": "开始自由互动游玩，支持中途撤销改动、同步状态与续写章节。",
+      "displayName": "扮演",
+      "summary": "开始自由互动扮演，支持中途撤销改动、同步状态与续写章节。",
       "entryFile": "skills/ygg-play/SKILL.md",
       "hasReferences": true,
       "hasScripts": false,

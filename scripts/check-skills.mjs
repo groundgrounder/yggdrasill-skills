@@ -419,6 +419,8 @@ export async function checkSkills(root = DEFAULT_ROOT) {
     } else {
       if (typeof fm.data.name !== 'string' || !fm.data.name.trim()) {
         errors.push({rule: 'frontmatter', file: relEntry, line: 1, detail: 'SKILL.md frontmatter 缺少非空 name'});
+      } else if (fm.data.name.trim() !== dirName) {
+        errors.push({rule: 'frontmatter', file: relEntry, line: 1, detail: `SKILL.md frontmatter name 须等于目录名 ${dirName}`});
       }
       if (typeof fm.data.description !== 'string' || !fm.data.description.trim()) {
         errors.push({rule: 'frontmatter', file: relEntry, line: 1, detail: 'SKILL.md frontmatter 缺少非空 description'});

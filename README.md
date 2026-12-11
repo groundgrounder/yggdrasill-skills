@@ -1,15 +1,15 @@
 # yggdrasill-skills
 
-Yggdrasill 官方 AI Agent 技能集，面向写作、游玩与世界书维护提供 15 个独立技能与配套离线脚本。
+Yggdrasill 官方 AI Agent 技能集，面向写作、扮演与世界书维护提供 15 个独立技能与配套离线脚本。
 
 ```sh
 npx skills add groundgrounder/yggdrasill-skills
 ```
 
-所有技能按四大板块登记在机读清单 [`catalog.json`](catalog.json)（当前版本 `0.2.1`，兼容引擎 `>=0.8.1`）中。外部 AI Agent（如 Antigravity, Claude Code, Codex）可按需安装单个技能或整套技能；主仓 [`groundgrounder/Yggdrasill`](https://github.com/groundgrounder/Yggdrasill) 客户端在构建阶段会将锁定版本的技能资产内置进应用，供内置 Agent 离线调用，无需额外配置命令行。
+所有技能按四大板块登记在机读清单 [`catalog.json`](catalog.json)（当前版本 `0.2.2`，兼容引擎 `>=0.8.1`）中。外部 AI Agent（如 Antigravity, Claude Code, Codex）可按需安装单个技能或整套技能；主仓 [`groundgrounder/Yggdrasill`](https://github.com/groundgrounder/Yggdrasill) 客户端在构建阶段会将锁定版本的技能资产内置进应用，供内置 Agent 离线调用，无需额外配置命令行。
 
-- **共享世界书**：写作（`ygg-novel`）与游玩（`ygg-play`）共用同一份本地世界书，既可从一句话灵感开玩并导出标准世界书，也可按分层流程搭建长篇世界观并反复推演分支。
-- **SillyTavern 可选适配**：导入已有角色卡、定制外观、离线打包、检查打包卡与导入外部 `.jsonl` 聊天记录归入可选扩展板块，不介入日常写作或游玩。
+- **共享世界书**：写作（`ygg-novel`）与扮演（`ygg-play`）共用同一份本地世界书，既可从一句话灵感开始扮演并导出标准世界书，也可按分层流程搭建长篇世界观并反复推演分支。
+- **SillyTavern 可选适配**：导入已有角色卡、定制外观、离线打包、检查打包卡与导入外部 `.jsonl` 聊天记录归入可选扩展板块，不介入日常写作或扮演。
 
 ---
 
@@ -32,13 +32,13 @@ npx skills add groundgrounder/yggdrasill-skills
 | `ygg-scenes` | 事件正文 | 补充事件详细经过、人物位置与经典对白，完善场景细节 | [`skills/ygg-scenes/SKILL.md`](skills/ygg-scenes/SKILL.md) |
 | `ygg-edit` | 局部修订 | 按改动影响范围局部修改既有设定或正文，并执行必要校验 | [`skills/ygg-edit/SKILL.md`](skills/ygg-edit/SKILL.md) |
 
-### 2. 游玩（`play`，1 个）
+### 2. 扮演（`play`，1 个）
 
 按世界设定推进互动剧情，同步更新角色位置与事件状态。
 
 | Skill | 名称 | 职责 | 入口 |
 |---|---|---|---|
-| `ygg-play` | 游玩 | 开始自由互动游玩，支持中途撤销改动、同步状态与续写章节 | [`skills/ygg-play/SKILL.md`](skills/ygg-play/SKILL.md) |
+| `ygg-play` | 扮演 | 开始自由互动扮演，支持中途撤销改动、同步状态与续写章节 | [`skills/ygg-play/SKILL.md`](skills/ygg-play/SKILL.md) |
 
 ### 3. 写作（`novel`，1 个）
 
@@ -80,7 +80,7 @@ npx skills add groundgrounder/yggdrasill-skills --skill ygg-novel
 
 单独安装 `ygg-novel` 即可管理 `<项目目录>/小说/` 下的章节与分支故事线，按当前角色视角续写正文，调用隔离子代理检查设定冲突并同步设定，最后导出为 Markdown, TXT 或 EPUB 3 文件。
 
-### 写作游玩双引擎
+### 双引擎协同
 
 ```sh
 npx skills add groundgrounder/yggdrasill-skills \
@@ -88,15 +88,15 @@ npx skills add groundgrounder/yggdrasill-skills \
   --skill ygg-play
 ```
 
-同时安装 `ygg-novel` 与 `ygg-play` 可在写作与游玩间双向切换。卡文时用 `ygg novel play` 从当前章节开始游玩，推演出满意片段后再用 `ygg novel adapt` 整理为正式章节并同步回世界书。
+同时安装 `ygg-novel` 与 `ygg-play` 可在写作与扮演间双向切换。卡文时用 `ygg novel play` 从当前章节开始扮演，推演出满意片段后再用 `ygg novel adapt` 整理为正式章节并同步回世界书。
 
-### 仅装游玩
+### 仅装扮演
 
 ```sh
 npx skills add groundgrounder/yggdrasill-skills --skill ygg-play
 ```
 
-单独安装 `ygg-play` 即可从零设定开玩、挂载既有世界书或成品卡、快转普通 SillyTavern 角色卡，并用 `ygg play export` 导出续章世界书。
+单独安装 `ygg-play` 即可从零设定开始扮演、挂载既有世界书或成品卡、快转普通 SillyTavern 角色卡，并用 `ygg play export` 导出续章世界书。
 
 ### 仅装世界构筑
 

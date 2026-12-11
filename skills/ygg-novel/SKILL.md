@@ -1,6 +1,6 @@
 ---
 name: ygg-novel
-description: 写作：编排章节与分支故事线，按当前角色视角续写润色，通过隔离子代理防吃书审校与同步设定回写世界书，衔接 ygg-play 从本章游玩、游玩改编成章及导出成书。作者要求写作、建卷建章、开分支故事线、查吃书、同步设定、从本章游玩、把游玩改成章或导出全书时使用。
+description: 写作：编排章节与分支故事线，按当前角色视角续写润色，通过隔离子代理防吃书审校与同步设定回写世界书，衔接 ygg-play 从本章扮演、扮演改编成章及导出成书。作者要求写作、建卷建章、开分支故事线、查吃书、同步设定、从本章扮演、把扮演改成章或导出全书时使用。
 ---
 
 # 写作
@@ -43,10 +43,10 @@ description: 写作：编排章节与分支故事线，按当前角色视角续�
 2. 执行 `ygg novel sync-apply [项目目录] <章节相对路径> --proposal <提案JSON文件> --dry-run --json` 预演校验（内核在内存中校验红线、合法 YAML 与 `checkWorldbookCore` 0 新增错误，此时不写盘）；若报错则按 `stage` 与 `errors` 修正提案后重跑预演。
 3. **向作者展示变更摘要（4 类新增明细与拟写世界书文件清单）并获明确确认后**，去掉 `--dry-run` 执行 `ygg novel sync-apply [项目目录] <章节相对路径> --proposal <提案JSON文件> --json` 正式回写 `世界书/`，内核自动将该章 Frontmatter 置为 `已记账: true`。
 
-## 游玩协同
+## 扮演协同
 
-- **从本章游玩**：执行 `ygg novel play [项目目录] <章节相对路径> --save <saveId> [--saves-dir <目录>] [--living] [--force] [--json]`，从当前章锚点与所属故事线历史选择推导开局种子，初始化可续玩的真实 `ygg play` 存档（加 `--living` 允许在存档独立副本内动态新增设定，不改动正本世界书），再转交 `游玩`（`ygg-play`）继续互动游玩。
-- **游玩改编成章**：执行 `ygg novel adapt [项目目录] --save <saveId> [--saves-dir <目录>] [--from <起轮>] [--to <止轮>] [--out-chapter <章节相对路径>] [--prompt-only] [--json]`，自动剥离 `<命令>`, `<世界状态>`, `<think>` 与注释等系统残片，输出润色提示词及带 `来源存档` 溯源的标准章节 `.md` 草稿，再按 [写作与改编准则](references/writing-rules.md) 与全书文风润色成正式章节。
+- **从本章扮演**：执行 `ygg novel play [项目目录] <章节相对路径> --save <saveId> [--saves-dir <目录>] [--living] [--force] [--json]`，从当前章锚点与所属故事线历史选择推导开局种子，初始化可续玩的真实 `ygg play` 存档（加 `--living` 允许在存档独立副本内动态新增设定，不改动正本世界书），再转交 `扮演`（`ygg-play`）继续互动扮演。
+- **扮演改编成章**：执行 `ygg novel adapt [项目目录] --save <saveId> [--saves-dir <目录>] [--from <起轮>] [--to <止轮>] [--out-chapter <章节相对路径>] [--prompt-only] [--json]`，自动剥离 `<命令>`, `<世界状态>`, `<think>` 与注释等系统残片，输出润色提示词及带 `来源存档` 溯源的标准章节 `.md` 草稿，再按 [写作与改编准则](references/writing-rules.md) 与全书文风润色成正式章节。
 
 ## 成书导出
 

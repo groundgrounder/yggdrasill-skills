@@ -1,4 +1,4 @@
-# 沙盒开局规格
+# 零预设开局规格
 
 用 UTF-8 JSON 保存规格后执行 `ygg play sandbox-init <saveId> --spec spec.json`。未全局链接时，用 `node <世界树仓库>/cli/ygg.mjs play ...`。以下是完整顶层结构，只有 `开局时间` 必填。
 
@@ -42,8 +42,8 @@
 ```
 
 - 缺省纪年为 `纪元`、四位年份、十二月、每月三十天。月份和日期各用两位数。逐月长短可用 `每月天数` 数组声明，数组长度与 `月数` 一致。
-- `世界概况` 和 `扮演准则` 可用字符串或文本映射。初始条目与角色可留空，角色应提供唯一 `id`，地点与在场角色引用已有 ID。
-- `游玩偏好` 为可选顶层键，包含 `turnOptions`（布尔值，默认 `true`）、`turnOptionsMode`（`text` 或 `native`，默认 `text`）、`style`（含 `preset`、`custom`、`pov`、`length` 子键或简写字符串）与 `narratorPersona`（含 `enabled`、`name`、`role`、`traits`、`voice` 子键，默认关闭）；仅持久化到存档的 `session.json`，**不写入 `世界书/` 目录**，也可在开局时用 `--prefs` 覆写或在游玩中用 `ygg play config <saveId>` 随时调整。
+- `世界概况` 和 `扮演准则` 可用字符串或文本映射。初始条目与角色可留空，角色应提供不重复的 `id`，地点与在场角色引用已有 ID。
+- `游玩偏好` 为可选顶层键，包含 `turnOptions`（布尔值，默认 `true`）、`turnOptionsMode`（`text` 或 `native`，默认 `text`）、`style`（含 `preset`, `custom`, `pov`, `length` 子键或简写字符串）与 `narratorPersona`（含 `enabled`, `name`, `role`, `traits`, `voice` 子键，默认关闭）；仅保存到存档的 `session.json`，**不写入 `世界书/` 目录**，也可在开局时用 `--prefs` 覆写或在扮演中用 `ygg play config <saveId>` 随时调整。
 - 默认地点类型包括区域、城镇、建筑、场所、荒野。势力类型包括组织、家族、官方、民间。装备类型包括武器、防具、器物、消耗品。
 - 自建玩家可补充称号、性别、出生年、种族、稳定体貌和穿着习惯，也可用 `{"模式":"扮演","扮演角色组":"林恩"}` 选择已建角色。其中 `稳定体貌` 仅允许 `发色发型`、`瞳色`、`体型`、`特征` 四个子键（`特征` 为短语列表，不得自造其他键）；`自定义装备`、`自定义技能` 若无内容时必须省略对应键，不得传空数组 `[]`。
 
@@ -53,9 +53,9 @@
 
 - **字段映射**：
   - `card.name` 或核心舞台名 → `标题`；
-  - `description`、`personality`、`scenario` 与常驻世界观条目 → 拆入 `世界概况` 与 `初始角色`（人设、外貌、核心身份、行为准则与表现禁区）；
-  - `system_prompt`、`post_history_instructions` 中的有效文风与叙事要求 → `扮演准则`；
+  - `description`, `personality`, `scenario` 与常驻世界观条目 → 拆入 `世界概况` 与 `初始角色`（人设、外貌、核心身份、行为准则与表现禁区）；
+  - `system_prompt`, `post_history_instructions` 中的有效文风与叙事要求 → `扮演准则`；
   - `first_mes` 或玩家选定的 `alternate_greetings` → `开场白` 与 `初始场景`（地标、场景、在场角色）；
-  - 启用的核心 `lorebook` 条目 → 精选进入 `初始地点`、`初始势力`、`初始装备`、`初始角色`（其余次要背景留待游玩中热生长）。
-- **必须剥除的旧残片**：彻底删除 HTML 状态栏与样式脚本（`<style>`、`<div>`、`<table>`、`<details>`、`<script>`）、EJS 模板与变量调用（`<% ... %>`、`getvar`、`setvar`、`getwi`）、MVU 变量指令（`<UpdateVariable>`、`[InitVar]`、`_.set`、`stat_data`）、TavernHelper / 正则外壳以及正文末尾的状态栏模板；将 `{{user}}`、`{{char}}` 宏残片改写为自然叙事称谓或实际角色名。
+  - 启用的核心 `lorebook` 条目 → 精选进入 `初始地点`、`初始势力`、`初始装备`、`初始角色`（其余次要背景留待扮演中动态新增设定）。
+- **必须剥除的旧残片**：彻底删除 HTML 状态栏与样式脚本（`<style>`, `<div>`, `<table>`, `<details>`, `<script>`）、EJS 模板与变量调用（`<% ... %>`, `getvar`, `setvar`, `getwi`）、MVU 变量指令（`<UpdateVariable>`, `[InitVar]`, `_.set`, `stat_data`）、TavernHelper / 正则外壳以及正文末尾的状态栏模板；将 `{{user}}`, `{{char}}` 宏残片改写为自然叙事称谓或实际角色名。
 - **缺失 `开局时间` 的最小补全**：普通酒馆卡常无明确历法与日期。优先向玩家确认开局日期与扮演方式，或按时代背景拟定符合 `纪年` 格式的合理纪年与年月日交玩家确认后再执行 `sandbox-init`；严禁沿用旧卡中的变量更新块、系统视角措辞或世界树禁用术语。

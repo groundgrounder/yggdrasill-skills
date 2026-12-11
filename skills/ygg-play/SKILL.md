@@ -1,18 +1,18 @@
 ---
 name: ygg-play
-description: 游玩：开始自由互动游玩，支持零预设开局、挂载世界书或角色卡、快转普通 SillyTavern 角色卡、中途撤销改动、同步状态与导出续章。玩家要求开局、导卡游玩、继续剧情、查询存档、撤销或固化游玩进度时使用。
+description: 扮演：开始自由互动扮演，支持零预设开局、挂载世界书或角色卡、快转普通 SillyTavern 角色卡、中途撤销改动、同步状态与导出续章。玩家要求开局、导卡扮演、继续剧情、查询存档、撤销或固化扮演进度时使用。
 ---
 
-# 游玩
+# 扮演
 
 所有命令使用 `ygg play ...`。若 `ygg play` 报命令不存在，优先提示玩家运行 `npm install -g github:groundgrounder/Yggdrasill`（或询问玩家本地已克隆的仓库路径后使用 `node <世界树仓库>/cli/ygg.mjs play ...`），**严禁臆猜本地仓库路径**。固定本局的工作目录或在每条命令中指定同一个 `--saves-dir <目录>`，并确认正在使用的存档 ID。默认存档目录是当前目录下的 `saves/`，也可设 `YGG_PLAY_SAVES_DIR`。
 
 ## 零预设开局
 
-先和玩家确认世界背景、开局日期、扮演方式、开场场景及游玩偏好：
+先和玩家确认世界背景、开局日期、扮演方式、开场场景及扮演偏好：
 - **文风设定**：提供常见直观参考（如冷峻简练、轻对话感、电影感慢节奏、古风古典、克制悬疑、轻松群像，或自由描述），同时确认人称与篇幅；
 - **是否启用旁白角色**：默认关闭；开启时约定称呼、身份、性格立场与说话口吻；
-- **结尾行动选项**：告知默认开启（默认**文字形式**，可随时切换为**宿主原生提问控件**或关闭），游玩中随时可说「关闭/打开选项」或「切文字选项/切弹窗选项」切换。
+- **结尾行动选项**：告知默认开启（默认**文字形式**，可随时切换为**宿主原生提问控件**或关闭），扮演中随时可说「关闭/打开选项」或「切文字选项/切弹窗选项」切换。
 
 按 [零预设规格与普通酒馆卡快转](references/sandbox-spec.md) 写 `spec.json`（将确认好的偏好写入顶层 `游玩偏好`，或通过 `--prefs` 与 `ygg play config <saveId>` 保存），执行 `ygg play sandbox-init <saveId> --spec spec.json`。零预设开局自动开启设定动态扩展。把开场白作为故事起点，读取本局上下文后续写。
 
@@ -21,9 +21,9 @@ description: 游玩：开始自由互动游玩，支持零预设开局、挂载�
 拿到外部 `.png` 或 `.json` 角色卡、独立世界书或作品目录时，先执行 `ygg play inspect <来源>`（附带独立世界书时加 `--lorebook <世界书文件>`；世界书较大或输出截断时加 `--out <saves-dir>/.tmp/inspect-<名称>` 保存后按需读取）：
 
 - **`kind` 为 `yggdrasill-card` 或 `yggdrasill-project`**：向玩家展示可选开局方案、世界线与可扮演角色，并简短确认文风、人称与篇幅（默认沿用原卡文风，也可覆盖）、是否启用旁白角色（默认关闭；开启时约定称呼、身份、性格立场与说话口吻），同时告知结尾行动选项默认开启（默认文字形式，可随时切换为宿主原生提问控件或关闭）。经确认后执行 `ygg play card-init <saveId> --source <目录或世界树卡文件>`（可附 `--prefs <json或文件>`，或在开局后执行 `ygg play config <saveId>` 保存）。本地目录默认只读挂载；成品卡支持 JSON 和 PNG，静态解包到存档目录。要允许本局补入新条目，加入 `--living`，本地世界书与可选配置、卡面和外观将复制到存档独立目录，新增条目按目标卡的声明填写。需要覆盖卡面默认选择时，用 `--plan`, `--worldline`, `--time`, `--roleplay` 或 `--player-spec`。无卡面的世界书需要提供有效开局时间或方案。
-- **`kind` 为 `sillytavern`（普通酒馆卡快转通道）**：按 [零预设规格与普通酒馆卡快转](references/sandbox-spec.md) 清洗 HTML 状态栏、EJS、`<UpdateVariable>` 与 `{{user}}`, `{{char}}` 宏残片，将角色、世界观、开场白与核心世界书提炼为 `spec.json`，与玩家确认开局日期、扮演方式及游玩偏好（文风、人称、篇幅、是否启用旁白角色，并告知结尾行动选项默认开启，默认文字形式，可随时切换为宿主原生提问控件或关闭）后写入 `spec.json` 的 `游玩偏好`（或传 `--prefs`），执行 `ygg play sandbox-init <saveId> --spec spec.json` 直接开局游玩。事后可随时用 `ygg play export` 固化为标准世界书或角色卡；若需完整多期档案与事件树的正式重构，提示改用 `角色卡迁移`（`ygg-migrate`）。
+- **`kind` 为 `sillytavern`（普通酒馆卡快转通道）**：按 [零预设规格与普通酒馆卡快转](references/sandbox-spec.md) 清洗 HTML 状态栏、EJS、`<UpdateVariable>` 与 `{{user}}`, `{{char}}` 宏残片，将角色、世界观、开场白与核心世界书提炼为 `spec.json`，与玩家确认开局日期、扮演方式及扮演偏好（文风、人称、篇幅、是否启用旁白角色，并告知结尾行动选项默认开启，默认文字形式，可随时切换为宿主原生提问控件或关闭）后写入 `spec.json` 的 `游玩偏好`（或传 `--prefs`），执行 `ygg play sandbox-init <saveId> --spec spec.json` 直接开局扮演。事后可随时用 `ygg play export` 固化为标准世界书或角色卡；若需完整多期档案与事件树的正式重构，提示改用 `角色卡迁移`（`ygg-migrate`）。
 
-## 每轮游玩
+## 每轮扮演
 
 1. 先执行 `ygg play context <saveId>`（可传 `--input <文本>` 或临时 `--input-file <玩家输入文件>`；加 `--json` 可同时读到 `preferences`）读取本轮叙事上下文。若返回 `stage: "pending"`，说明上一轮尚未结算：后台状态同步仍在运行时先等待其完成；若上次中断或失败，先补结该 `pending`（或经玩家同意执行 `ygg play stage <saveId> --clear` 放弃草稿），再重新拉取上下文。
 2. 按 [叙事准则](references/narrative-rules.md) 写出纯剧情正文，以玩家当下所见所知为限。将正文暂存到 `<saves-dir>/.tmp/<saveId>/draft.txt`（不写入存档本体目录），再执行 `ygg play stage <saveId> --narration-file <正文文件>`（附 `--input` 或 `--input-file`）登记待结算轮次并取得固定路径。
@@ -38,13 +38,13 @@ description: 游玩：开始自由互动游玩，支持零预设开局、挂载�
    - **关闭**：输出纯净正文后直接结束本轮，不调用提问工具也不附场外选项。
    - 无论何种形式，选项**不得写入 `draft.txt` 与存档**。
 5. **后台同步返回规则**：收到后台状态同步子代理完成通知时，依然**严禁续写剧情**；提交成功时直接原样输出状态同步子代理回传的确认提示（例如「已保存 · 第 3 轮 · 甲龙历407年04月03日 · 阿斯拉王国·菲托亚领·布耶纳村 · 格雷拉特家客厅」，无细分场景或场景与地标相同时只到多层级地点链）；提交失败时在后台指示子代理按错误重试，仅在无法自行修复时在场外说明存档进度。
-6. **长局会话切换**：存档与聊天全在磁盘。连续游玩约 20–30 轮上下文变厚时，可随时压缩会话或新开会话继续同一存档 ID。
+6. **长局会话切换**：存档与聊天全在磁盘。连续扮演约 20–30 轮上下文变厚时，可随时压缩会话或新开会话继续同一存档 ID。
 
 ## 场外操作
 
 - `ygg play list` 列出存档，`ygg play status <saveId>` 查询进度；存在未结算暂存时两者都会显示挂起的 `pending` 状态。
 - `ygg play cast <saveId> [--role <角色>] [--present] [--json]` 只读查看玩家、当前在场及已出场角色的动态状态（档案期、年龄、地点链、体貌变化、能力、技能、装备与关系、好感等本局变量，不剧透未到事件）。平时正文不附状态栏；玩家场外要求查看角色信息时调用该命令展示。
-- `ygg play config <saveId> [--options on|off] [--options-mode text|native] [--style <文本>] [--style-preset <预设>] [--pov <人称>] [--length <篇幅>] [--clear-style] [--narrator on|off] [--narrator-name <称呼>] [--narrator-role <身份>] [--narrator-traits <性格立场>] [--narrator-voice <口吻>] [--clear-narrator] [--prefs <json或文件>]` 随时查看或局部修改本局游玩偏好（文风、结尾行动选项开关与展示形式 `turnOptionsMode`、旁白角色设定），仅更新 `session.json`、不改动世界书且不受 `pending` 阻塞；玩家口头提出调整时由主代理直接调用保存。
+- `ygg play config <saveId> [--options on|off] [--options-mode text|native] [--style <文本>] [--style-preset <预设>] [--pov <人称>] [--length <篇幅>] [--clear-style] [--narrator on|off] [--narrator-name <称呼>] [--narrator-role <身份>] [--narrator-traits <性格立场>] [--narrator-voice <口吻>] [--clear-narrator] [--prefs <json或文件>]` 随时查看或局部修改本局扮演偏好（文风、结尾行动选项开关与展示形式 `turnOptionsMode`、旁白角色设定），仅更新 `session.json`、不改动世界书且不受 `pending` 阻塞；玩家口头提出调整时由主代理直接调用保存。
 - `ygg play stage <saveId> --clear` 清除未结算的暂存草稿与临时目录。
 - `ygg play undo <saveId> --to <轮次>` 回到指定轮次，省略 `--to` 回退一轮。撤销会同步还原状态、聊天与对应轮次新增的设定条目，并自动清理挂起的 `pending`。
 - `ygg play check <saveId>` 检查本局世界书并运行抽样。
@@ -55,5 +55,5 @@ description: 游玩：开始自由互动游玩，支持零预设开局、挂载�
 
 ## 写作衔接（`ygg-novel`）
 
-- **从本章游玩**：当作者在写作中卡文、想现场试演某一章的角色互动或推演分支走势时，先执行 `ygg novel play [项目目录] <章节相对路径> --save <saveId> [--saves-dir <目录>] [--living] [--force]` 从章节锚点与所属故事线历史选择初始化真实游玩存档（加 `--living` 时在存档内独立副本允许动态新增条目，不改动正本世界书），随后直接按本技能的「每轮游玩」流程推进。
-- **游玩改编成章**：当玩家希望将当前存档中的精彩回合整理为正式章节时，执行 `ygg novel adapt [项目目录] --save <saveId> [--saves-dir <目录>] [--from <起轮>] [--to <止轮>] [--out-chapter <章节相对路径>]` 剥离系统残片产出带 `来源存档` 溯源的标准章节草稿，或直接转交 `写作`（`ygg-novel`）完成去对话体润色、防吃书审校与同步设定回写。
+- **从本章扮演**：当作者在写作中卡文、想现场试演某一章的角色互动或推演分支走势时，先执行 `ygg novel play [项目目录] <章节相对路径> --save <saveId> [--saves-dir <目录>] [--living] [--force]` 从章节锚点与所属故事线历史选择初始化真实扮演存档（加 `--living` 时在存档内独立副本允许动态新增条目，不改动正本世界书），随后直接按本技能的「每轮扮演」流程推进。
+- **扮演改编成章**：当玩家希望将当前存档中的精彩回合整理为正式章节时，执行 `ygg novel adapt [项目目录] --save <saveId> [--saves-dir <目录>] [--from <起轮>] [--to <止轮>] [--out-chapter <章节相对路径>]` 剥离系统残片产出带 `来源存档` 溯源的标准章节草稿，或直接转交 `写作`（`ygg-novel`）完成去对话体润色、防吃书审校与同步设定回写。

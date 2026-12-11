@@ -1,5 +1,5 @@
 ---
-name: 世界树·迁移
+name: ygg-migrate
 description: 角色卡迁移：将已有 SillyTavern 角色卡（PNG 或 JSON）或独立世界书（含 EJS, MVU, 正则卡）解包整理并映射到当前作品设定总账时使用。
 ---
 
