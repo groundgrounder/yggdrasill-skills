@@ -1,0 +1,76 @@
+# Yggdrasill 技能安装手册
+
+## 适用说明
+
+本手册面向具备终端执行与文件读写能力的 AI Agent（如 Antigravity, Claude Code, Codex, Cursor），用于协助用户安装 Yggdrasill 官方技能集与配套 `ygg` 命令行工具。整个过程仅做非破坏性检查与文件安装，开始前先按用户需求确定安装范围，再按顺序执行下列步骤。
+
+## 安装范围
+
+用户未指定范围时，默认安装**全套 15 项技能**。若用户对范围表示不确定，可先简短确认是否只需安装部分板块，再执行安装。多组场景可合并去重后一次安装。
+
+| 用户场景 | 安装组合 | 对应技能 ID（`skills/<id>/`） |
+|---|---|---|
+| 默认全套 | 全套（15 项） | `ygg-guide`, `ygg-read`, `ygg-foundation`, `ygg-entries`, `ygg-skeleton`, `ygg-profile`, `ygg-scenes`, `ygg-edit`, `ygg-play`, `ygg-novel`, `ygg-migrate`, `ygg-theme`, `ygg-pack`, `ygg-playtest`, `ygg-canonize` |
+| 只装写作 | 写作（1 项） | `ygg-novel` |
+| 只装扮演 | 扮演（1 项） | `ygg-play` |
+| 只装写作与扮演 | 写作扮演协同（2 项） | `ygg-novel`, `ygg-play` |
+| 只装世界构筑 | 世界构筑（8 项） | `ygg-guide`, `ygg-read`, `ygg-foundation`, `ygg-entries`, `ygg-skeleton`, `ygg-profile`, `ygg-scenes`, `ygg-edit`（日常局部修订可单装 `ygg-edit`） |
+| 扩展酒馆角色卡 | SillyTavern 适配（5 项） | `ygg-migrate`, `ygg-theme`, `ygg-pack`, `ygg-playtest`, `ygg-canonize` |
+
+表内 15 项技能与仓根 [`catalog.json`](catalog.json) 登记清单一致；常见自然语言需求（如「只安装写作和扮演技能」「只安装写作技能」「只安装世界构筑技能」「同时安装 SillyTavern 适配技能」）直接按上表映射到对应 `skills/ygg-*` 目录。
+
+## 命令行工具
+
+1. **核对 Node.js 版本**：先运行 `node -v`，确认当前环境满足 **Node.js >= 20**。若未安装 Node.js 或主版本号低于 20，先停止后续步骤，提示用户升级 Node.js 后再继续。
+2. **检查现有安装**：运行 `ygg --version`（或 `command -v ygg`）。若已输出正常版本号，则跳过命令行安装，直接进入技能安装步骤。
+3. **全局安装工具**：未安装 `ygg` 时，按系统环境选择对应命令安装。
+
+   ```sh
+   # 通用方式（macOS, Linux, Windows）
+   npm install -g github:groundgrounder/Yggdrasill
+
+   # NixOS 或 Nix 环境
+   nix profile add github:groundgrounder/Yggdrasill#ygg
+   ```
+
+4. **打包依赖例外**：仅当用户需要运行 `ygg pack` 打包 SillyTavern 角色卡（依赖主仓 `devDependencies` 中的 `esbuild`）时，再克隆 `https://github.com/groundgrounder/Yggdrasill`，在仓库根目录执行 `npm ci && npm link`。
+5. **只装通读例外**：若用户仅安装 `ygg-read` 且明确跳过命令行工具，可跳过本节并在核验汇报中写明未安装 `ygg`。
+
+## 技能安装
+
+### 优先方式
+
+优先使用 `npx skills add` 安装。根据用户意图决定装到当前作品目录，还是全局技能目录（命令支持时可附 `-g`）。
+
+```sh
+# 安装全套 15 项技能（默认）
+npx skills add groundgrounder/yggdrasill-skills
+
+# 按需选装（示例：写作扮演协同）
+npx skills add groundgrounder/yggdrasill-skills \
+  --skill ygg-novel \
+  --skill ygg-play
+```
+
+按需选装其他组合时，将上表对应的技能 ID 逐项追加为 `--skill <id>` 参数。
+
+### 手动回退
+
+当环境缺少 `npx skills`、交互菜单在当前终端阻塞或宿主使用自定义技能目录时，改用浅克隆加完整目录复制：
+
+1. **浅克隆临时副本**：执行 `git clone --depth 1 https://github.com/groundgrounder/yggdrasill-skills.git <临时目录>`。
+2. **复制完整技能目录**：将选中的每个 `skills/ygg-*` **完整目录**（包含 `SKILL.md` 及该目录自带的 `references/`, `scripts/` 子目录，切勿只复制单个文件）复制到下表对应的宿主技能目录。
+3. **清理临时副本**：复制完成后删除 `<临时目录>`。
+4. **忽略共享参考目录**：仓内 `skills/shared/` 仅作仓库共享参考，每个 `skills/ygg-*` 已自包含所需参考文档与脚本，无需额外复制。
+
+| 宿主环境 | 项目级技能目录 | 全局技能目录 |
+|---|---|---|
+| 通用（Antigravity, OpenCode, Codex 项目级） | `.agents/skills/` | `~/.agents/skills/` |
+| Claude Code | `.claude/skills/` | `~/.claude/skills/` |
+| Codex 全局 | — | `~/.codex/skills/` |
+
+## 安装核验
+
+1. **核验命令行工具**：运行 `ygg --version`，确认版本号输出正常（若用户仅装 `ygg-read` 且明确跳过命令行安装，则注明已跳过）。
+2. **核验技能文件**：检查目标技能目录下每个已选 `ygg-*/SKILL.md` 均已存在，并核对对应技能的 `references/`, `scripts/` 子目录已完整复制（各技能子目录清单见 [`catalog.json`](catalog.json) 中的 `hasReferences`, `hasScripts` 字段）。
+3. **回报安装结果**：向用户简明列出已安装技能清单、安装位置与 `ygg` 版本号，并附 1–2 句起手使用示例（例如用 `ygg-guide` 梳理作品进度或选择起步路径，用 `ygg-novel` 写作，用 `ygg-play` 扮演）。

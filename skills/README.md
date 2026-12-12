@@ -76,6 +76,6 @@
 - **工具速查**：完整命令行调用口径、最小检查矩阵与 `作者资料/` 标准子目录速查见 [`shared/工具与检查.md`](shared/工具与检查.md)。
 - **写作红线**：越界清单、条件文本五槽、文本四问、事件树红线与检查器精确词表见 [`shared/写作红线.md`](shared/写作红线.md)。
 - **自包含结构**：每个 `ygg-*` 目录均包含自身所需的参考文档与辅助脚本（`SKILL.md` 及各自的 `./references/` 与 `./scripts/`），脱离仓库单独安装时同样可以独立工作。
-- **安装调用**：安装方式（`npx skills add groundgrounder/yggdrasill-skills` 与按板块挑选，含 `--skill ygg-novel` 与双引擎安装）及 `ygg` CLI 安装见仓根 [`README.md`](../README.md)。模型可按 `description` 自动触发，也可按技能标识（如 `ygg-guide`, `ygg-novel`, `ygg-play`）直接调用。
+- **安装调用**：外部 AI Agent 可按仓根 [`README.md`](../README.md) 中的一句话提示词读取 [`INSTALL.md`](../INSTALL.md) 完成安装；命令行手动安装也支持 `npx skills add groundgrounder/yggdrasill-skills` 及按需 `--skill` 参数。模型可按 `description` 自动触发，也可按技能标识（如 `ygg-guide`, `ygg-novel`, `ygg-play`）直接调用。
 - **主仓规范**：世界书完整格式规范见主仓 [`docs/README.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/README.md)。
 - **字段参考**：各层配置与字段参考正本见主仓 [`docs/参考/`](https://github.com/groundgrounder/Yggdrasill/tree/main/docs/参考)。

@@ -2,11 +2,15 @@
 
 Yggdrasill 官方 AI Agent 技能集，面向写作、扮演与世界书维护提供 15 个独立技能与配套离线脚本。
 
-```sh
-npx skills add groundgrounder/yggdrasill-skills
+在 Antigravity, Claude Code, Codex, Cursor 等外部 AI Agent 中发送下面这句话，即可由 Agent 完成官方技能集与 `ygg` 命令行工具安装：
+
+```text
+请阅读 https://github.com/groundgrounder/yggdrasill-skills 中的 INSTALL.md，为我安装 Yggdrasill 官方技能与 ygg 命令行工具。
 ```
 
-所有技能按四大板块登记在机读清单 [`catalog.json`](catalog.json)（当前版本 `0.2.2`，兼容引擎 `>=0.8.1`）中。外部 AI Agent（如 Antigravity, Claude Code, Codex）可按需安装单个技能或整套技能；主仓 [`groundgrounder/Yggdrasill`](https://github.com/groundgrounder/Yggdrasill) 客户端在构建阶段会将锁定版本的技能资产内置进应用，供内置 Agent 离线调用，无需额外配置命令行。
+按需选装时，在句尾补充场景即可（如「只安装写作和扮演技能」「只安装写作技能」「只安装世界构筑技能」「同时安装 SillyTavern 适配技能」）。供 AI Agent 读取的完整步骤与手动回退说明见 [`INSTALL.md`](INSTALL.md)。
+
+所有技能按四大板块登记在机读清单 [`catalog.json`](catalog.json)（当前版本 `0.2.2`，兼容引擎 `>=0.8.1`）中。外部 AI Agent 可按需安装单个技能或整套技能；主仓 [`groundgrounder/Yggdrasill`](https://github.com/groundgrounder/Yggdrasill) 客户端在构建阶段会将锁定版本的技能资产内置进应用，供内置 Agent 离线调用，无需额外配置命令行。
 
 - **共享世界书**：写作（`ygg-novel`）与扮演（`ygg-play`）共用同一份本地世界书，既可从一句话灵感开始扮演并导出标准世界书，也可按分层流程搭建长篇世界观并反复推演分支。
 - **SillyTavern 可选适配**：导入已有角色卡、定制外观、离线打包、检查打包卡与导入外部 `.jsonl` 聊天记录归入可选扩展板块，不介入日常写作或扮演。
@@ -62,78 +66,58 @@ npx skills add groundgrounder/yggdrasill-skills
 
 ---
 
-## 按需安装
+## 安装方式
 
-本仓库遵循通用 Agent Skills（`SKILL.md`）格式，可通过 `npx skills add` 全套安装或按场景挑选安装。
+本仓库遵循通用 Agent Skills（`SKILL.md`）格式。外部 AI Agent 可直接按首屏的一句话提示词读取 [`INSTALL.md`](INSTALL.md) 完成 `ygg` 命令行工具与技能安装，未指定范围时默认安装全套 15 项技能。
 
-### 全套技能
+### 场景选装
 
-```sh
-npx skills add groundgrounder/yggdrasill-skills
-```
+| 场景 | 技能范围 | 核心用途 |
+|---|---|---|
+| 全套 | 全部 15 项 | 覆盖世界构筑、扮演、写作与 SillyTavern 适配全流程 |
+| 仅写作 | `ygg-novel` | 管理 `<作品目录>/小说/` 下的章节与分支故事线，按当前角色视角续写正文，调用隔离子代理检查设定冲突并同步设定，导出为 Markdown, TXT 或 EPUB 3 文件 |
+| 双引擎协同 | `ygg-novel`, `ygg-play` | 在写作与扮演间双向切换；卡文时用 `ygg novel play` 从当前章节开始扮演，推演出满意片段后再用 `ygg novel adapt` 整理为正式章节并同步回世界书 |
+| 仅扮演 | `ygg-play` | 从零设定开始扮演、挂载既有世界书或成品卡、快转普通 SillyTavern 角色卡，并用 `ygg play export` 导出续章世界书 |
+| 仅世界构筑 | 世界构筑 8 项 | 从零搭建或分层整理作品设定；日常局部修订既有设定时可单装 `ygg-edit` |
+| SillyTavern 适配 | 可选扩展 5 项 | 导入已有角色卡、定制外观、离线打包、检查打包卡与导入聊天记录 |
 
-### 仅装写作
+<details>
+<summary>命令行手动安装</summary>
 
-```sh
-npx skills add groundgrounder/yggdrasill-skills --skill ygg-novel
-```
+在终端手动安装需要 **Node.js >= 20**。
 
-单独安装 `ygg-novel` 即可管理 `<项目目录>/小说/` 下的章节与分支故事线，按当前角色视角续写正文，调用隔离子代理检查设定冲突并同步设定，最后导出为 Markdown, TXT 或 EPUB 3 文件。
+1. 安装 `ygg` 命令行工具：
 
-### 双引擎协同
+   ```sh
+   # 全局安装
+   npm install -g github:groundgrounder/Yggdrasill
 
-```sh
-npx skills add groundgrounder/yggdrasill-skills \
-  --skill ygg-novel \
-  --skill ygg-play
-```
+   # NixOS 或 Nix 环境
+   nix profile add github:groundgrounder/Yggdrasill#ygg
+   ```
 
-同时安装 `ygg-novel` 与 `ygg-play` 可在写作与扮演间双向切换。卡文时用 `ygg novel play` 从当前章节开始扮演，推演出满意片段后再用 `ygg novel adapt` 整理为正式章节并同步回世界书。
+   安装后可在任意作品目录调用 `ygg init`, `ygg check`, `ygg context`, `ygg if`, `ygg preview`, `ygg format`, `ygg tree`, `ygg play`, `ygg novel` 等命令。如需使用 `ygg pack` 打包 SillyTavern 角色卡（依赖 `esbuild`）或参与主仓开发，请克隆 [`groundgrounder/Yggdrasill`](https://github.com/groundgrounder/Yggdrasill) 后执行 `npm ci && npm link`。
 
-### 仅装扮演
+2. 安装官方技能：
 
-```sh
-npx skills add groundgrounder/yggdrasill-skills --skill ygg-play
-```
+   ```sh
+   # 安装全套 15 项技能
+   npx skills add groundgrounder/yggdrasill-skills
 
-单独安装 `ygg-play` 即可从零设定开始扮演、挂载既有世界书或成品卡、快转普通 SillyTavern 角色卡，并用 `ygg play export` 导出续章世界书。
+   # 按需单装写作、扮演或双引擎协同
+   npx skills add groundgrounder/yggdrasill-skills --skill ygg-novel
+   npx skills add groundgrounder/yggdrasill-skills --skill ygg-play
+   npx skills add groundgrounder/yggdrasill-skills --skill ygg-novel --skill ygg-play
+   ```
 
-### 仅装世界构筑
+3. 手动目录复制：若当前环境不使用 `npx skills` 或宿主采用自定义技能目录，按 [`INSTALL.md`](INSTALL.md) 中的手动回退步骤浅克隆仓库并复制选中的 `skills/ygg-*` 完整目录（含 `SKILL.md`, `references/`, `scripts/`）。
 
-```sh
-npx skills add groundgrounder/yggdrasill-skills \
-  --skill ygg-guide \
-  --skill ygg-read \
-  --skill ygg-foundation \
-  --skill ygg-entries \
-  --skill ygg-skeleton \
-  --skill ygg-profile \
-  --skill ygg-scenes \
-  --skill ygg-edit
-```
-
-日常局部维护既有设定时，也可按需单独安装 `ygg-edit`。
-
-### SillyTavern 可选扩展
-
-```sh
-npx skills add groundgrounder/yggdrasill-skills \
-  --skill ygg-migrate \
-  --skill ygg-theme \
-  --skill ygg-pack \
-  --skill ygg-playtest \
-  --skill ygg-canonize
-```
+</details>
 
 ---
 
 ## 主仓配合
 
-- **命令行引擎**：在任意终端安装主仓提供的 `ygg` CLI（需要 Node.js >= 20）。
-  ```sh
-  npm install -g github:groundgrounder/Yggdrasill
-  ```
-  安装完成后，在任意作品目录可直接调用 `ygg init`, `ygg check`, `ygg context`, `ygg if`, `ygg preview`, `ygg format`, `ygg tree`, `ygg play`, `ygg novel` 等命令。如需使用 `ygg pack` 打包角色卡或参与主仓开发，可克隆 [`groundgrounder/Yggdrasill`](https://github.com/groundgrounder/Yggdrasill) 后运行 `npm ci && npm link`。
 - **客户端内置 Agent**：主仓客户端在构建阶段锁定 `yggdrasill-skills` 版本，并将 `catalog.json` 与 `skills/` 打包为内置资产，供内置 Agent 离线按需加载，无需额外安装命令行工具。
 - **世界书规范正本**：完整世界书格式规范与字段参考表见主仓 [`docs/README.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/README.md)。
 
@@ -148,7 +132,7 @@ npm run check:skills
 npm test
 ```
 
-- **目录校验**：`npm run check:skills` 校验 `catalog.json` 与 `skills/ygg-*` 的一一对应关系、全部 `SKILL.md` YAML frontmatter、全仓相对链接与锚点、禁用术语及隐私路径防泄露。
+- **目录校验**：`npm run check:skills` 校验 `catalog.json` 与 `skills/ygg-*` 的一一对应关系、全部 `SKILL.md` YAML frontmatter、含 `INSTALL.md` 在内的全仓相对链接与锚点、禁用术语及隐私路径防泄露。
 - **单元测试**：`npm test` 覆盖 `catalog.json` 与 `check-skills.mjs` 正反例测试，以及 4 个内置辅助脚本（`unpack-card.mjs`, `theme-tool.mjs`, `mount-card.mjs`, `extract-chat.mjs`）的自包含单测。
 
 ---
