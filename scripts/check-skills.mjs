@@ -428,12 +428,15 @@ export async function checkSkills(root = DEFAULT_ROOT) {
     }
   }
 
-  // Collect Markdown files (README.md + skills/**/*.md)
+  // Collect Markdown files (README.md + optional INSTALL.md + skills/**/*.md)
   const mdCandidates = [];
   if (await isRegularFile(path.join(absRoot, 'README.md'))) {
     mdCandidates.push('README.md');
   } else {
     errors.push({rule: 'readme-missing', file: 'README.md', line: 1, detail: '缺少仓库根目录 README.md'});
+  }
+  if (await isRegularFile(path.join(absRoot, 'INSTALL.md'))) {
+    mdCandidates.push('INSTALL.md');
   }
   mdCandidates.push(...await walkFiles(absRoot, 'skills', (_rel, name) => name.endsWith('.md')));
   const files = [...new Set(mdCandidates)].sort(compareCodePoint);

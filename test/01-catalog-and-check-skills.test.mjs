@@ -72,6 +72,7 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
   assert.equal(result.skillCount, 15);
   assert.equal(result.catalogSkills, 15);
   assert.ok(result.files.length >= 34);
+  assert.ok(result.files.includes('INSTALL.md'), 'checkSkills 应自动收录仓根 INSTALL.md');
   assert.ok(result.linkCount > 0);
 
   // CLI --json 与默认文本输出
@@ -156,6 +157,24 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
   assert.match(ciYml, /node-version:\s*\[20,\s*22\]/u);
   assert.match(ciYml, /npm run check:skills/u);
   assert.match(ciYml, /npm test/u);
+
+  // 核验仓根 INSTALL.md 完整覆盖环境要求、安装命令、15 项技能 ID 与完整目录回退提醒
+  const installDoc = await fs.readFile(path.join(REPO_ROOT, 'INSTALL.md'), 'utf8');
+  assert.ok(installDoc.includes('Node.js >= 20'), 'INSTALL.md 应标明 Node.js >= 20 环境要求');
+  assert.ok(
+    installDoc.includes('npm install -g github:groundgrounder/Yggdrasill'),
+    'INSTALL.md 应包含 ygg CLI 安装命令',
+  );
+  assert.ok(
+    installDoc.includes('npx skills add groundgrounder/yggdrasill-skills'),
+    'INSTALL.md 应包含 npx skills add 命令',
+  );
+  for (const s of catalog.skills) {
+    assert.ok(installDoc.includes(s.id), `INSTALL.md 应列出技能 ${s.id}`);
+  }
+  assert.ok(installDoc.includes('references/'), 'INSTALL.md 应提醒完整复制 references/ 目录');
+  assert.ok(installDoc.includes('scripts/'), 'INSTALL.md 应提醒完整复制 scripts/ 目录');
+  assert.match(installDoc, /完整目录/u, 'INSTALL.md 应提醒完整复制技能目录而非单文件');
 });
 
 test('核心实战红线、双路径分流、口径校准与 0 退役指引残留守卫', async () => {
@@ -228,11 +247,19 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(rootReadme, /15 个/u);
   assert.match(rootReadme, /0\.2\.2/u);
   assert.match(rootReadme, /--skill ygg-novel/u);
-  assert.match(rootReadme, /### 双引擎协同/u);
+  assert.match(rootReadme, /\[`INSTALL\.md`\]\(INSTALL\.md\)/u);
+  assert.ok(
+    rootReadme.includes('请阅读 https://github.com/groundgrounder/yggdrasill-skills 中的 INSTALL.md，为我安装 Yggdrasill 官方技能与 ygg 命令行工具。'),
+    'README.md 应包含标准 Agent 一句话安装提示词',
+  );
+  assert.match(rootReadme, /双引擎协同/u);
+  assert.match(rootReadme, /ygg novel play/u);
+  assert.match(rootReadme, /ygg novel adapt/u);
   const skillsReadme = await fs.readFile(path.join(REPO_ROOT, 'skills/README.md'), 'utf8');
   assert.match(skillsReadme, /v0\.2\.2/u);
   assert.match(skillsReadme, /15 个/u);
   assert.match(skillsReadme, /ygg-novel/u);
+  assert.match(skillsReadme, /\(\.\.\/INSTALL\.md\)/u);
 
   // 全仓 Markdown 零 ygg view、零 Yggdrasill Studio、零 ../docs/ 跨仓相对路径
   const mdFiles = (await checkSkills(REPO_ROOT)).files;
@@ -319,4 +346,29 @@ test('check-skills.mjs 负例契约：精准拦截 catalog 失配、frontmatter 
   });
   assert.equal(failCode, 1);
   assert.match(stderr, /共 \d+ 个错误/u);
+
+  // 4. 仓根存在 INSTALL.md 时纳入校验，精准拦截断链、禁用术语与隐私路径
+  const tmpInstall = await makeTempDir(t, 'ygg-skills-install-neg-');
+  await createMinimalValidRepo(tmpInstall);
+  const cleanBase = await checkSkills(tmpInstall);
+  assert.deepEqual(cleanBase.errors, []);
+  assert.equal(cleanBase.files.includes('INSTALL.md'), false, '无 INSTALL.md 的极简测试仓不受影响');
+
+  await fs.writeFile(
+    path.join(tmpInstall, 'INSTALL.md'),
+    [
+      '# 安装手册',
+      '',
+      '断链 [missing](skills/ygg-demo/not-exist.md)',
+      '禁用术语：请核对原著设定。',
+      `隐私路径：${fakePrivacy}`,
+    ].join('\n'),
+    'utf8',
+  );
+  const installNeg = await checkSkills(tmpInstall);
+  assert.equal(installNeg.files.includes('INSTALL.md'), true, '存在 INSTALL.md 时应自动加入扫描列表');
+  const installRules = new Set(installNeg.errors.filter(e => e.file === 'INSTALL.md').map(e => e.rule));
+  assert.ok(installRules.has('broken-link'), '应拦截 INSTALL.md 中的失效相对链接');
+  assert.ok(installRules.has('banned-term'), '应拦截 INSTALL.md 中的禁用术语');
+  assert.ok(installRules.has('privacy-path'), '应拦截 INSTALL.md 中的宿主机隐私路径');
 });
