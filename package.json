@@ -1,6 +1,6 @@
 {
   "name": "yggdrasill-skills",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Yggdrasill 官方 AI Agent 技能集，服务世界构筑、扮演、写作与可选 SillyTavern 适配。",
   "type": "module",
   "license": "AGPL-3.0-only",
