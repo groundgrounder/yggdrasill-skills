@@ -66,6 +66,38 @@ async function createMinimalValidRepo(root) {
   );
 }
 
+async function addNovelSkill(root, compatibleEngineRange) {
+  const catalogPath = path.join(root, 'catalog.json');
+  const catalog = JSON.parse(await fs.readFile(catalogPath, 'utf8'));
+  catalog.compatibleEngineRange = compatibleEngineRange;
+  catalog.skills.push({
+    id: 'ygg-novel',
+    dir: 'skills/ygg-novel',
+    category: 'novel',
+    displayName: '写作',
+    summary: '示例写作摘要',
+    entryFile: 'skills/ygg-novel/SKILL.md',
+    hasReferences: false,
+    hasScripts: false,
+    requiredTools: [],
+    optional: false,
+  });
+  await fs.writeFile(catalogPath, `${JSON.stringify(catalog, null, 2)}\n`, 'utf8');
+  await fs.mkdir(path.join(root, 'skills', 'ygg-novel'), {recursive: true});
+  await fs.writeFile(
+    path.join(root, 'skills', 'ygg-novel', 'SKILL.md'),
+    '---\nname: ygg-novel\ndescription: 示例写作技能\n---\n\n# 写作\n',
+    'utf8',
+  );
+}
+
+async function setEngineRange(root, compatibleEngineRange) {
+  const catalogPath = path.join(root, 'catalog.json');
+  const catalog = JSON.parse(await fs.readFile(catalogPath, 'utf8'));
+  catalog.compatibleEngineRange = compatibleEngineRange;
+  await fs.writeFile(catalogPath, `${JSON.stringify(catalog, null, 2)}\n`, 'utf8');
+}
+
 test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', async () => {
   const result = await checkSkills(REPO_ROOT);
   assert.deepEqual(result.errors, [], `不应有任何校验错误：${JSON.stringify(result.errors)}`);
@@ -91,12 +123,12 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
 
   // 核验 package.json 与 catalog.json 版本、四板块与 15 项明细
   const pkg = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '0.2.2');
+  assert.equal(pkg.version, '0.2.3');
 
   const catalog = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'catalog.json'), 'utf8'));
   assert.equal(catalog.schemaVersion, 1);
-  assert.equal(catalog.version, '0.2.2');
-  assert.equal(catalog.compatibleEngineRange, '>=0.8.1');
+  assert.equal(catalog.version, '0.2.3');
+  assert.equal(catalog.compatibleEngineRange, '>=1.0.3');
   assert.deepEqual(catalog.categories.map(c => c.id), ['worldbuilding', 'play', 'novel', 'sillytavern']);
   assert.equal(catalog.categories.find(c => c.id === 'play').displayName, '扮演');
   assert.equal(catalog.categories.find(c => c.id === 'novel').status, 'active');
@@ -175,6 +207,13 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
   assert.ok(installDoc.includes('references/'), 'INSTALL.md 应提醒完整复制 references/ 目录');
   assert.ok(installDoc.includes('scripts/'), 'INSTALL.md 应提醒完整复制 scripts/ 目录');
   assert.match(installDoc, /完整目录/u, 'INSTALL.md 应提醒完整复制技能目录而非单文件');
+  assert.match(installDoc, /compatibleEngineRange/u, 'INSTALL.md 应引导与 catalog.json 的兼容引擎范围比对');
+  assert.ok(installDoc.includes('>=1.0.3'), 'INSTALL.md 应写明引擎下限 1.0.3');
+  assert.match(installDoc, /不得跳过/u, 'INSTALL.md 应禁止旧版 ygg 跳过安装');
+  assert.match(installDoc, /nix profile upgrade/u, 'INSTALL.md 应给出 Nix 旧版升级命令');
+  assert.match(installDoc, /npm ci && npm link/u, 'INSTALL.md 应给出 npm link 本地源更新路径');
+  assert.match(installDoc, /ygg novel --help/u, 'INSTALL.md 应按范围核验 ygg novel 子命令');
+  assert.match(installDoc, /ygg play --help/u, 'INSTALL.md 应按范围核验 ygg play 子命令');
 });
 
 test('核心实战红线、双路径分流、口径校准与 0 退役指引残留守卫', async () => {
@@ -237,6 +276,21 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(playSkill, /ygg-bookkeeper/u);
   assert.match(playSkill, /define_subagent/u);
   assert.match(playSkill, /ygg play export/u);
+  assert.match(playSkill, /对外口径/u, 'ygg-play/SKILL.md 应声明对外口径约束');
+  for (const term of ['「扮演」', '「扮演偏好」', '「保存」', '「第 N 轮」']) {
+    assert.ok(playSkill.includes(term), `ygg-play/SKILL.md 对外口径应包含 ${term}`);
+  }
+  assert.ok(playSkill.includes('`游玩偏好`'), 'ygg-play/SKILL.md 应保留 spec.json 兼容键 `游玩偏好`');
+  assert.match(playSkill, /兼容键名/u, 'ygg-play/SKILL.md 应标注 `游玩偏好` 仅为 spec.json 兼容键名');
+  assert.match(playSkill, /`message`/u, 'ygg-play/SKILL.md 应要求输出子代理回传的 message');
+  assert.match(playSkill, /已保存 · 第 N 轮 · …/u, 'ygg-play/SKILL.md 应要求把旧词规范化为第 N 轮');
+  const playBookkeeper = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-play/references/bookkeeper-agent.md'), 'utf8');
+  for (const field of ['`floor`', '`当前时间`', '`当前地点链`', '`当前地点.场景`', '`message`']) {
+    assert.ok(playBookkeeper.includes(field), `bookkeeper-agent.md 应基于结构化字段 ${field} 拼装确认提示`);
+  }
+  assert.ok(playBookkeeper.includes('已保存 · 第 <floor> 轮'), 'bookkeeper-agent.md 应拼装「已保存 · 第 <floor> 轮」');
+  assert.match(playBookkeeper, /不得原样转发/u, 'bookkeeper-agent.md 应禁止原样转发 CLI 旧版回执');
+  assert.ok(playBookkeeper.includes('`落档回执`'), 'bookkeeper-agent.md 应以旧版字段说明需要替换的对象');
 
   // 共享速查页与 README / skills/README.md 同步 15 Skill 与安装套餐
   const toolsDoc = await fs.readFile(path.join(REPO_ROOT, 'skills/shared/工具与检查.md'), 'utf8');
@@ -245,7 +299,8 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(toolsDoc, /docs\/参考\/小说\.md/u);
   const rootReadme = await fs.readFile(path.join(REPO_ROOT, 'README.md'), 'utf8');
   assert.match(rootReadme, /15 个/u);
-  assert.match(rootReadme, /0\.2\.2/u);
+  assert.match(rootReadme, /0\.2\.3/u);
+  assert.match(rootReadme, />=1\.0\.3/u);
   assert.match(rootReadme, /--skill ygg-novel/u);
   assert.match(rootReadme, /\[`INSTALL\.md`\]\(INSTALL\.md\)/u);
   assert.ok(
@@ -256,7 +311,7 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(rootReadme, /ygg novel play/u);
   assert.match(rootReadme, /ygg novel adapt/u);
   const skillsReadme = await fs.readFile(path.join(REPO_ROOT, 'skills/README.md'), 'utf8');
-  assert.match(skillsReadme, /v0\.2\.2/u);
+  assert.match(skillsReadme, /v0\.2\.3/u);
   assert.match(skillsReadme, /15 个/u);
   assert.match(skillsReadme, /ygg-novel/u);
   assert.match(skillsReadme, /\(\.\.\/INSTALL\.md\)/u);
@@ -371,4 +426,43 @@ test('check-skills.mjs 负例契约：精准拦截 catalog 失配、frontmatter 
   assert.ok(installRules.has('broken-link'), '应拦截 INSTALL.md 中的失效相对链接');
   assert.ok(installRules.has('banned-term'), '应拦截 INSTALL.md 中的禁用术语');
   assert.ok(installRules.has('privacy-path'), '应拦截 INSTALL.md 中的宿主机隐私路径');
+});
+
+test('check-skills.mjs 负例契约：catalog 引擎下限与 package.json 版本失配精准拦截', async t => {
+  // 注册 ygg-novel 但兼容下限仍为 0.8.1
+  const rangeTmp = await makeTempDir(t, 'ygg-skills-engine-neg-');
+  await createMinimalValidRepo(rangeTmp);
+  await addNovelSkill(rangeTmp, '>=0.8.1');
+  const lowRange = await checkSkills(rangeTmp);
+  assert.ok(
+    lowRange.errors.some(e => e.rule === 'catalog-engine-range' && e.file === 'catalog.json'),
+    '注册 ygg-novel 且 compatibleEngineRange 为 >=0.8.1 时应命中 catalog-engine-range',
+  );
+
+  // 无法按语义版本下限解析的写法同样拦截
+  await setEngineRange(rangeTmp, '>=1.0');
+  const badRange = await checkSkills(rangeTmp);
+  assert.ok(
+    badRange.errors.some(e => e.rule === 'catalog-engine-range'),
+    'compatibleEngineRange 无法解析时应命中 catalog-engine-range',
+  );
+
+  // 合法下限放行
+  await setEngineRange(rangeTmp, '>=1.0.3');
+  assert.deepEqual((await checkSkills(rangeTmp)).errors, []);
+
+  // package.json 版本与 catalog.json 版本失配
+  const versionTmp = await makeTempDir(t, 'ygg-skills-version-neg-');
+  await createMinimalValidRepo(versionTmp);
+  const demoPackagePath = path.join(versionTmp, 'package.json');
+  await fs.writeFile(demoPackagePath, `${JSON.stringify({name: 'ygg-skills-demo', version: '9.9.9'}, null, 2)}\n`, 'utf8');
+  const versionBad = await checkSkills(versionTmp);
+  assert.ok(
+    versionBad.errors.some(e => e.rule === 'catalog-version-mismatch' && e.file === 'package.json'),
+    'package.json 版本与 catalog.json 版本失配时应命中 catalog-version-mismatch',
+  );
+
+  // 版本一致时放行
+  await fs.writeFile(demoPackagePath, `${JSON.stringify({name: 'ygg-skills-demo', version: '0.2.0-test'}, null, 2)}\n`, 'utf8');
+  assert.deepEqual((await checkSkills(versionTmp)).errors, []);
 });

@@ -23,6 +23,13 @@ const EXPECTED_SKILL_COUNTS = {
 
 const compareCodePoint = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const toPosix = p => p.split(path.sep).join('/');
+const ENGINE_RANGE_RE = /^>=\s*(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z.-]+)?$/;
+const parseEngineLowerBound = range => {
+  if (typeof range !== 'string') return null;
+  const match = range.trim().match(ENGINE_RANGE_RE);
+  if (!match) return null;
+  return {major: Number(match[1]), minor: Number(match[2]), patch: Number(match[3])};
+};
 const safeDecode = value => {
   try {
     return decodeURIComponent(value);
@@ -219,6 +226,44 @@ async function validateCatalog(absRoot, errors) {
   }
   if (typeof catalog.compatibleEngineRange !== 'string' || !catalog.compatibleEngineRange.trim()) {
     errors.push({rule: 'catalog-schema', file: 'catalog.json', line: 1, detail: 'compatibleEngineRange 须为非空字符串'});
+  }
+
+  const packageJsonPath = path.join(absRoot, 'package.json');
+  if (await isRegularFile(packageJsonPath)) {
+    let packageVersion;
+    try {
+      const pkg = JSON.parse(await fs.readFile(packageJsonPath, 'utf8'));
+      packageVersion = typeof pkg?.version === 'string' ? pkg.version.trim() : null;
+    } catch (err) {
+      packageVersion = undefined;
+      errors.push({
+        rule: 'catalog-version-mismatch',
+        file: 'package.json',
+        line: 1,
+        detail: `package.json 不是合法 JSON：${err.message}`,
+      });
+    }
+    if (packageVersion !== undefined && packageVersion !== catalog.version) {
+      errors.push({
+        rule: 'catalog-version-mismatch',
+        file: 'package.json',
+        line: 1,
+        detail: `package.json version(${packageVersion ?? '缺失'}) 与 catalog.json version(${String(catalog.version)}) 不一致`,
+      });
+    }
+  }
+
+  const registersNovel = Array.isArray(catalog.skills) && catalog.skills.some(item => item?.id === 'ygg-novel');
+  if (registersNovel) {
+    const engineFloor = parseEngineLowerBound(catalog.compatibleEngineRange);
+    if (!engineFloor || engineFloor.major < 1) {
+      errors.push({
+        rule: 'catalog-engine-range',
+        file: 'catalog.json',
+        line: 1,
+        detail: `注册 ygg-novel 时 compatibleEngineRange 须满足语义版本下限 >=1.0.0，当前为 "${String(catalog.compatibleEngineRange)}"`,
+      });
+    }
   }
 
   // Validate categories
