@@ -22,16 +22,19 @@
 ## 命令行工具
 
 1. **核对 Node.js 版本**：先运行 `node -v`，确认当前环境满足 **Node.js >= 20**。若未安装 Node.js 或主版本号低于 20，先停止后续步骤，提示用户升级 Node.js 后再继续。
-2. **检查现有安装**：运行 `ygg --version`（或 `command -v ygg`）。若已输出正常版本号，则跳过命令行安装，直接进入技能安装步骤。
-3. **全局安装工具**：未安装 `ygg` 时，按系统环境选择对应命令安装。
+2. **检查现有版本**：运行 `ygg --version`，正常输出形如 `yggdrasill 1.0.3`。解析其中的语义版本号，并与仓根 [`catalog.json`](catalog.json) 中的 `compatibleEngineRange`（当前为 **`>=1.0.3`**）比对：仅当命令可用且已安装版本号 >= `1.0.3` 时，才跳过命令行安装，直接进入技能安装步骤；若未安装 `ygg`、命令执行失败，或已安装版本低于 `1.0.3`（例如旧版 `0.8.1` 缺少 `ygg novel` 子命令），不得跳过，必须执行下一步安装或升级。
+3. **安装升级工具**：按系统环境选择对应命令；首次安装与旧版覆盖升级使用同一命令。
 
    ```sh
    # 通用方式（macOS, Linux, Windows）
    npm install -g github:groundgrounder/Yggdrasill
 
-   # NixOS 或 Nix 环境
+   # NixOS 或 Nix 环境（首次安装）
    nix profile add github:groundgrounder/Yggdrasill#ygg
    ```
+
+   - 旧版来自本地克隆仓库的 `npm link` 时，先在原仓库拉取最新 `main` 后执行 `npm ci && npm link`，或执行上述 npm 全局安装命令覆盖。
+   - NixOS 或 Nix 环境已装旧版时，执行 `nix profile upgrade` 升级对应条目，或通过 `nix profile list` 查明旧条目后移除重装。
 
 4. **打包依赖例外**：仅当用户需要运行 `ygg pack` 打包 SillyTavern 角色卡（依赖主仓 `devDependencies` 中的 `esbuild`）时，再克隆 `https://github.com/groundgrounder/Yggdrasill`，在仓库根目录执行 `npm ci && npm link`。
 5. **只装通读例外**：若用户仅安装 `ygg-read` 且明确跳过命令行工具，可跳过本节并在核验汇报中写明未安装 `ygg`。
@@ -71,6 +74,6 @@ npx skills add groundgrounder/yggdrasill-skills \
 
 ## 安装核验
 
-1. **核验命令行工具**：运行 `ygg --version`，确认版本号输出正常（若用户仅装 `ygg-read` 且明确跳过命令行安装，则注明已跳过）。
+1. **核验命令行工具**：运行 `ygg --version`，确认输出正常且版本号 **>= `1.0.3`**，满足 [`catalog.json`](catalog.json) 的 `compatibleEngineRange`。安装范围包含 `ygg-novel` 时，额外运行 `ygg novel --help` 并确认退出码为 `0`；包含 `ygg-play` 时，额外运行 `ygg play --help` 并确认退出码为 `0`。仅装 `ygg-read` 且明确跳过命令行安装时，在此注明已跳过。
 2. **核验技能文件**：检查目标技能目录下每个已选 `ygg-*/SKILL.md` 均已存在，并核对对应技能的 `references/`, `scripts/` 子目录已完整复制（各技能子目录清单见 [`catalog.json`](catalog.json) 中的 `hasReferences`, `hasScripts` 字段）。
-3. **回报安装结果**：向用户简明列出已安装技能清单、安装位置与 `ygg` 版本号，并附 1–2 句起手使用示例（例如用 `ygg-guide` 梳理作品进度或选择起步路径，用 `ygg-novel` 写作，用 `ygg-play` 扮演）。
+3. **回报安装结果**：向用户简明列出已安装技能清单、安装位置与 `ygg` 版本号，并附 1–2 句起手使用示例（例如用 `ygg-guide` 梳理作品进度或选择起步路径，用 `ygg-novel` 写作，用 `ygg-play` 扮演）。若本次执行了旧版升级，顺带注明由旧版本升至新版本。
