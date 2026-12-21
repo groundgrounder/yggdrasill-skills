@@ -1,6 +1,6 @@
-# 零预设开局规格
+# 零预设开局规格与参数速查
 
-用 UTF-8 JSON 保存规格后执行 `ygg play sandbox-init <saveId> --spec spec.json`。未全局链接时，用 `node <世界树仓库>/cli/ygg.mjs play ...`。以下是完整顶层结构，只有 `开局时间` 必填。
+用 UTF-8 JSON 保存规格后执行 `ygg play sandbox-init <saveId> --spec spec.json`（未入 `PATH` 时用 `node <世界树仓库>/cli/ygg.mjs play ...`）。以下顶层结构中仅 `开局时间` 必填。
 
 ```json
 {
@@ -32,7 +32,7 @@
     "自定义技能": [{"名称": "账目核对", "说明": "善于沿日期与船名复核往来记录。"}]
   },
   "初始场景": {"地标": "事务所", "场景": "二楼窗边", "在场": []},
-  "游玩偏好": {
+  "扮演偏好": {
     "turnOptions": true,
     "turnOptionsMode": "text",
     "style": {"preset": "克制悬疑", "custom": "对话简洁，重视环境细节", "pov": "第二人称", "length": "约 1000 字"},
@@ -41,21 +41,23 @@
 }
 ```
 
-- 缺省纪年为 `纪元`、四位年份、十二月、每月三十天。月份和日期各用两位数。逐月长短可用 `每月天数` 数组声明，数组长度与 `月数` 一致。
-- `世界概况` 和 `扮演准则` 可用字符串或文本映射。初始条目与角色可留空，角色应提供不重复的 `id`，地点与在场角色引用已有 ID。
-- `游玩偏好` 为可选顶层键，包含 `turnOptions`（布尔值，默认 `true`）、`turnOptionsMode`（`text` 或 `native`，默认 `text`）、`style`（含 `preset`, `custom`, `pov`, `length` 子键或简写字符串）与 `narratorPersona`（含 `enabled`, `name`, `role`, `traits`, `voice` 子键，默认关闭）；仅保存到存档的 `session.json`，**不写入 `世界书/` 目录**，也可在开局时用 `--prefs` 覆写或在扮演中用 `ygg play config <saveId>` 随时调整。
-- 默认地点类型包括区域、城镇、建筑、场所、荒野。势力类型包括组织、家族、官方、民间。装备类型包括武器、防具、器物、消耗品。
-- 自建玩家可补充称号、性别、出生年、种族、稳定体貌和穿着习惯，也可用 `{"模式":"扮演","扮演角色组":"林恩"}` 选择已建角色。其中 `稳定体貌` 仅允许 `发色发型`、`瞳色`、`体型`、`特征` 四个子键（`特征` 为短语列表，不得自造其他键）；`自定义装备`、`自定义技能` 若无内容时必须省略对应键，不得传空数组 `[]`。
+- **纪年与基础字段**：缺省为 `纪元`、4 位年份、12 月、每月 30 天（月日两位数，逐月长短可用与 `月数` 等长的数组）。`世界概况` 与 `扮演准则` 可用字符串或映射；地点类型默认含区域/城镇/建筑/场所/荒野，势力含组织/家族/官方/民间，装备含武器/防具/器物/消耗品。
+- **`扮演偏好` 键兼容性**：首选顶层键 `扮演偏好`，仅写入 `session.json` 而不写入 `世界书/`；兼容 `1.0.3` 旧引擎时可用同义键 `游玩偏好`，或直接改用 `--prefs <json或文件>` 与 `ygg play config <saveId>` 绕过键名差异。
+- **自建玩家约束**：`稳定体貌` 仅允许 `发色发型`、`瞳色`、`体型`、`特征` 四键；无 `自定义装备` 或 `自定义技能` 时直接省略对应键（避免传空数组 `[]`）；也可填 `{"模式":"扮演","扮演角色组":"林恩"}`。
 
-## 从普通 SillyTavern 角色卡快速提炼规格
+## `card-init` 与 `config` 常用参数速查
 
-当 `ygg play inspect <来源>` 返回 `kind: "sillytavern"` 时，按以下口径把拆包内容（`cardCore` / `greetings` / `lorebook` 或 `--out` 目录文件）提炼为可直接开局的 `spec.json`：
+完整参数以 `ygg play card-init --help` / `ygg play config --help` 为准。
 
-- **字段映射**：
-  - `card.name` 或核心舞台名 → `标题`；
-  - `description`, `personality`, `scenario` 与常驻世界观条目 → 拆入 `世界概况` 与 `初始角色`（人设、外貌、核心身份、行为准则与表现禁区）；
-  - `system_prompt`, `post_history_instructions` 中的有效文风与叙事要求 → `扮演准则`；
-  - `first_mes` 或玩家选定的 `alternate_greetings` → `开场白` 与 `初始场景`（地标、场景、在场角色）；
-  - 启用的核心 `lorebook` 条目 → 精选进入 `初始地点`、`初始势力`、`初始装备`、`初始角色`（其余次要背景留待扮演中动态新增设定）。
-- **必须剥除的旧残片**：彻底删除 HTML 状态栏与样式脚本（`<style>`, `<div>`, `<table>`, `<details>`, `<script>`）、EJS 模板与变量调用（`<% ... %>`, `getvar`, `setvar`, `getwi`）、MVU 变量指令（`<UpdateVariable>`, `[InitVar]`, `_.set`, `stat_data`）、TavernHelper / 正则外壳以及正文末尾的状态栏模板；将 `{{user}}`, `{{char}}` 宏残片改写为自然叙事称谓或实际角色名。
-- **缺失 `开局时间` 的最小补全**：普通酒馆卡常无明确历法与日期。优先向玩家确认开局日期与扮演方式，或按时代背景拟定符合 `纪年` 格式的合理纪年与年月日交玩家确认后再执行 `sandbox-init`；严禁沿用旧卡中的变量更新块、系统视角措辞或世界树禁用术语。
+| 命令 | 常用参数 |
+|---|---|
+| `ygg play card-init <saveId> --source <来源>` | `--plan <ID>`, `--worldline <ID>`, `--time <纪年>`, `--roleplay <角色组ID>` 或 `--player-spec <json>`, `--prefs <json或文件>`, `--living`（复制独立副本允许动态补条目）, `--force` |
+| `ygg play config <saveId>` | `--options on\|off`, `--options-mode text\|native`, `--style <文本>`, `--style-preset <预设>`, `--pov <人称>`, `--length <篇幅>`, `--clear-style`, `--narrator on\|off`, `--narrator-name <称呼>`, `--narrator-role <身份>`, `--narrator-traits <性格立场>`, `--narrator-voice <口吻>`, `--clear-narrator`, `--prefs <json或文件>` |
+
+## 从普通 SillyTavern 角色卡快转规格
+
+`ygg play inspect <来源>` 返回 `kind: "sillytavern"` 时，将拆包内容（`cardCore` / `greetings` / `lorebook` 或 `--out` 目录）提炼为 `spec.json`：
+
+- **字段映射**：`card.name` → `标题`；`description`/`personality`/`scenario`/常驻世界观 → `世界概况` 与 `初始角色`；`system_prompt`/`post_history_instructions` 有效文风 → `扮演准则`；`first_mes` 或选定 `alternate_greetings` → `开场白` 与 `初始场景`；核心启用 `lorebook` → 初始地点/势力/装备/角色（其余留待扮演中动态扩展）。
+- **残片剥离**：彻底移除 HTML 状态栏与脚本（`<style>`, `<div>`, `<table>`, `<details>`, `<script>`）、EJS（`<% ... %>`, `getvar`, `setvar`, `getwi`）、MVU（`<UpdateVariable>`, `[InitVar]`, `_.set`, `stat_data`）、TavernHelper 与正则外壳；将 `{{user}}`/`{{char}}` 改为自然称谓或实际角色名。
+- **日期补全**：优先与玩家确认开局日期与扮演方式，或拟定符合 `纪年` 的年月日经确认后再执行 `sandbox-init`。
