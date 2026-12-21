@@ -76,9 +76,11 @@ css: |
   assert.equal(validateThemeCss('@import "x.css";').ok, false);
   assert.equal(validateThemeCss('.ygg-panel { background: url(https://example.com/a.png); }').ok, false);
 
-  // 离线预览零外链
+  // 离线预览零外链且已更新标题
   const html = renderPreviewHtml([validated], {mode: 'dark'});
   assert.match(html, /data-ygg-theme="ink-scroll"/u);
+  assert.match(html, /Yggdrasill 外观离线预览/u);
+  assert.doesNotMatch(html, /世界树·前端/u);
   assert.doesNotMatch(html, /https?:\/\//iu);
 });
 

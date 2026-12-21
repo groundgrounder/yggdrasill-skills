@@ -146,10 +146,18 @@ test('extract-chat.mjs：去噪、世界树抽取、冲突扫描、楼层截断�
   const isoHelp = await spawnNode(isoScript, ['--help'], isoDir);
   assert.equal(isoHelp.code, 0, isoHelp.stderr);
   assert.match(isoHelp.stdout, /用法：node extract-chat\.mjs/u);
+  assert.match(isoHelp.stdout, /轮次/u);
+  assert.doesNotMatch(isoHelp.stdout, /楼层|末楼/u);
 
   const isoYgg = await spawnNode(isoScript, [yggFile, '--worldbook', wbDir, '--from', '1', '--to', '2', '--json'], isoDir);
   assert.equal(isoYgg.code, 0, isoYgg.stderr);
   assert.equal(JSON.parse(isoYgg.stdout).conflicts.length, 2);
+
+  // 人类可读输出改用“轮次”
+  const isoText = await spawnNode(isoScript, [yggFile, '--worldbook', wbDir], isoDir);
+  assert.equal(isoText.code, 0, isoText.stderr);
+  assert.match(isoText.stdout, /轮次统计：总计 4 轮，世界树记录 1 轮/u);
+  assert.doesNotMatch(isoText.stdout, /楼层|第 \d+ 楼|\d+ 楼/u);
 });
 
 test('extract-chat.mjs：通过真实符号链接路径直接调用 CLI 正常触发主入口', async t => {

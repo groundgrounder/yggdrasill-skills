@@ -5,6 +5,10 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const BANNED_TERMS = ['原著', '完整检查', '孤立事件'];
+const LEGACY_SKILL_NAME_RE = /世界树·/u;
+const LEGACY_PLAY_PREFS_TERMS = ['<本局游玩偏好>', '## 游玩叙事与本局偏好'];
+const MAX_SKILL_LINES = 120;
+const MAX_SKILL_LINE_CHARS = 320;
 const PRIVACY_CHECKS = [
   {label: ['/', 'home', '/'].join(''), test: line => line.includes(['/', 'home', '/'].join(''))},
   {label: ['/', 'Users', '/'].join(''), test: line => line.includes(['/', 'Users', '/'].join(''))},
@@ -202,7 +206,7 @@ async function validateCatalog(absRoot, errors) {
     rawText = await fs.readFile(catalogPath, 'utf8');
   } catch {
     errors.push({rule: 'catalog-missing', file: 'catalog.json', line: 1, detail: '缺少根目录 catalog.json'});
-    return {skillDirs: [], catalogSkills: 0};
+    return {skillDirs: [], catalogSkills: 0, version: null, compatibleEngineRange: null};
   }
   scanPrivacyText('catalog.json', rawText, errors);
 
@@ -211,12 +215,12 @@ async function validateCatalog(absRoot, errors) {
     catalog = JSON.parse(rawText);
   } catch (err) {
     errors.push({rule: 'catalog-json', file: 'catalog.json', line: 1, detail: `catalog.json 不是合法 JSON：${err.message}`});
-    return {skillDirs: [], catalogSkills: 0};
+    return {skillDirs: [], catalogSkills: 0, version: null, compatibleEngineRange: null};
   }
 
   if (!catalog || typeof catalog !== 'object' || Array.isArray(catalog)) {
     errors.push({rule: 'catalog-schema', file: 'catalog.json', line: 1, detail: 'catalog.json 顶层须为 JSON 对象'});
-    return {skillDirs: [], catalogSkills: 0};
+    return {skillDirs: [], catalogSkills: 0, version: null, compatibleEngineRange: null};
   }
   if (catalog.schemaVersion !== 1) {
     errors.push({rule: 'catalog-schema', file: 'catalog.json', line: 1, detail: 'schemaVersion 须为数字 1'});
@@ -440,16 +444,124 @@ async function validateCatalog(absRoot, errors) {
     }
   }
 
-  return {skillDirs: actualSkillDirs, catalogSkills: catalogSkillIds.size};
+  return {
+    skillDirs: actualSkillDirs,
+    catalogSkills: catalogSkillIds.size,
+    version: typeof catalog.version === 'string' ? catalog.version.trim() : null,
+    compatibleEngineRange: typeof catalog.compatibleEngineRange === 'string' ? catalog.compatibleEngineRange.trim() : null,
+  };
+}
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function extractRelativeLinkTargets(text) {
+  const targets = [];
+  let fence = null;
+  for (const line of text.split(/\r?\n/)) {
+    const state = updateFence(line, fence);
+    fence = state.nextFence;
+    if (state.inFence || state.toggled) continue;
+    const linkLine = line.replace(/`[^`]*`/g, '');
+    for (const match of linkLine.matchAll(/!?\[[^\]]*\]\(([^)\r\n]+)\)/g)) {
+      const cleaned = match[1].trim()
+        .replace(/^<(.+)>$/, '$1')
+        .replace(/\s+(?:"[^"]*"|'[^']*')\s*$/, '')
+        .trim();
+      if (!cleaned || /^(?:https?:|mailto:|tel:|data:|javascript:)/i.test(cleaned)) continue;
+      const hashIdx = cleaned.indexOf('#');
+      const rawFile = hashIdx === -1 ? cleaned : cleaned.slice(0, hashIdx);
+      if (rawFile) targets.push(safeDecode(rawFile));
+    }
+  }
+  return targets;
+}
+
+function checkSkillBloat(relEntry, text, errors) {
+  const lines = text.split(/\r?\n/);
+  const effectiveLines = lines.length > 0 && lines.at(-1) === '' ? lines.slice(0, -1) : lines;
+  if (effectiveLines.length > MAX_SKILL_LINES) {
+    errors.push({
+      rule: 'skill-bloat',
+      file: relEntry,
+      line: 1,
+      detail: `SKILL.md 行数 ${effectiveLines.length} 超过上限 ${MAX_SKILL_LINES}`,
+    });
+  }
+  let fence = null;
+  for (let i = 0; i < effectiveLines.length; i++) {
+    const line = effectiveLines[i];
+    const state = updateFence(line, fence);
+    fence = state.nextFence;
+    if (state.inFence || state.toggled) continue;
+    if (line.trim().startsWith('|')) continue;
+    if (line.length > MAX_SKILL_LINE_CHARS) {
+      errors.push({
+        rule: 'skill-bloat',
+        file: relEntry,
+        line: i + 1,
+        detail: `非表格/非代码块单行长度 ${line.length} 超过上限 ${MAX_SKILL_LINE_CHARS} 字符`,
+      });
+    }
+  }
+}
+
+function checkDocVersions(absRoot, fileTexts, catalogVersion, engineRange, errors) {
+  if (catalogVersion) {
+    const versionTargets = [
+      {file: 'README.md', re: /当前版本\s*`?v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)`?/u},
+      {file: 'skills/README.md', re: /当前\s*`?v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)`?/u},
+    ];
+    for (const target of versionTargets) {
+      const text = fileTexts.get(target.file);
+      if (!text) continue;
+      const match = text.match(target.re);
+      if (!match) {
+        errors.push({
+          rule: 'doc-version-mismatch',
+          file: target.file,
+          line: 1,
+          detail: `未找到技能集版本声明，应与 catalog.json version(${catalogVersion}) 一致`,
+        });
+      } else if (match[1] !== catalogVersion) {
+        errors.push({
+          rule: 'doc-version-mismatch',
+          file: target.file,
+          line: 1,
+          detail: `标注的技能集版本(${match[1]}) 与 catalog.json version(${catalogVersion}) 不一致`,
+        });
+      }
+    }
+  }
+  if (engineRange) {
+    const engineRe = new RegExp(escapeRegExp(engineRange), 'u');
+    const rangeChecks = [
+      {file: 'README.md', label: '兼容引擎'},
+      {file: 'INSTALL.md', label: '引擎下限'},
+    ];
+    for (const check of rangeChecks) {
+      const text = fileTexts.get(check.file);
+      if (!text) continue;
+      if (!engineRe.test(text)) {
+        errors.push({
+          rule: 'doc-version-mismatch',
+          file: check.file,
+          line: 1,
+          detail: `${check.label} 未匹配 catalog.json compatibleEngineRange(${engineRange})`,
+        });
+      }
+    }
+  }
 }
 
 export async function checkSkills(root = DEFAULT_ROOT) {
   const absRoot = path.resolve(root);
   const errors = [];
 
-  const {skillDirs, catalogSkills} = await validateCatalog(absRoot, errors);
+  const {skillDirs, catalogSkills, version: catalogVersion, compatibleEngineRange} = await validateCatalog(absRoot, errors);
 
-  // Validate SKILL.md YAML frontmatter for every skills/ygg-* directory
+  // Validate SKILL.md YAML frontmatter, bloat guard & orphan references for every skills/ygg-* directory
   for (const dirName of skillDirs) {
     const relEntry = `skills/${dirName}/SKILL.md`;
     const absEntry = path.join(absRoot, relEntry);
@@ -469,6 +581,24 @@ export async function checkSkills(root = DEFAULT_ROOT) {
       }
       if (typeof fm.data.description !== 'string' || !fm.data.description.trim()) {
         errors.push({rule: 'frontmatter', file: relEntry, line: 1, detail: 'SKILL.md frontmatter 缺少非空 description'});
+      }
+    }
+    checkSkillBloat(relEntry, text, errors);
+
+    const refFiles = await walkFiles(absRoot, `skills/${dirName}/references`, (_rel, name) => name.endsWith('.md'));
+    if (refFiles.length > 0) {
+      const linkedAbs = new Set(
+        extractRelativeLinkTargets(text).map(target => path.resolve(path.dirname(absEntry), target)),
+      );
+      for (const relRef of refFiles) {
+        if (!linkedAbs.has(path.join(absRoot, relRef))) {
+          errors.push({
+            rule: 'orphan-reference',
+            file: relRef,
+            line: 1,
+            detail: `参考文档未被 ${relEntry} 相对链接引用`,
+          });
+        }
       }
     }
   }
@@ -509,11 +639,24 @@ export async function checkSkills(root = DEFAULT_ROOT) {
   for (const relFile of files) {
     const absFile = path.join(absRoot, relFile);
     const lines = fileTexts.get(relFile).split(/\r?\n/);
+    const checkPlayLegacy = relFile.startsWith('skills/ygg-play/')
+      || relFile.startsWith('skills/ygg-novel/')
+      || relFile.startsWith('skills/shared/');
     let fence = null;
 
     for (let index = 0; index < lines.length; index++) {
       const lineNo = index + 1;
       const line = lines[index];
+      if (LEGACY_SKILL_NAME_RE.test(line)) {
+        errors.push({rule: 'legacy-term', file: relFile, line: lineNo, detail: '残留旧技能名前缀“世界树·”'});
+      }
+      if (checkPlayLegacy) {
+        for (const legacy of LEGACY_PLAY_PREFS_TERMS) {
+          if (line.includes(legacy)) {
+            errors.push({rule: 'legacy-term', file: relFile, line: lineNo, detail: `残留过期引用“${legacy}”`});
+          }
+        }
+      }
       const state = updateFence(line, fence);
       fence = state.nextFence;
       if (state.inFence || state.toggled) continue;
@@ -574,13 +717,26 @@ export async function checkSkills(root = DEFAULT_ROOT) {
     }
   }
 
-  // Also scan bundled scripts & metadata files for privacy path leaks
-  const extraFiles = [
-    ...await walkFiles(absRoot, 'skills', (_rel, name) => name.endsWith('.mjs')),
+  // Validate doc version & engine range alignment with catalog.json
+  checkDocVersions(absRoot, fileTexts, catalogVersion, compatibleEngineRange, errors);
+
+  // Also scan bundled scripts & metadata files for privacy path leaks and legacy terms
+  const scriptFiles = await walkFiles(absRoot, 'skills', (_rel, name) => name.endsWith('.mjs'));
+  for (const rel of scriptFiles) {
+    const text = await fs.readFile(path.join(absRoot, rel), 'utf8');
+    scanPrivacyText(rel, text, errors);
+    const lines = text.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      if (LEGACY_SKILL_NAME_RE.test(lines[i])) {
+        errors.push({rule: 'legacy-term', file: rel, line: i + 1, detail: '残留旧技能名前缀“世界树·”'});
+      }
+    }
+  }
+  const metadataFiles = [
     ...(await isRegularFile(path.join(absRoot, 'NOTICE')) ? ['NOTICE'] : []),
     ...(await isRegularFile(path.join(absRoot, 'package.json')) ? ['package.json'] : []),
   ];
-  for (const rel of extraFiles) {
+  for (const rel of metadataFiles) {
     const text = await fs.readFile(path.join(absRoot, rel), 'utf8');
     scanPrivacyText(rel, text, errors);
   }

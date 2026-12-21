@@ -22,7 +22,7 @@ async function createMinimalValidRepo(root) {
   await fs.mkdir(path.join(root, 'skills', 'ygg-demo', 'references'), {recursive: true});
   await fs.writeFile(
     path.join(root, 'README.md'),
-    '# Demo\n\n见 [Demo Skill](skills/ygg-demo/SKILL.md#示例节)。\n',
+    '# Demo\n\n当前版本 `0.2.0-test`，兼容引擎 `>=0.8.1`。见 [Demo Skill](skills/ygg-demo/SKILL.md#示例节)。\n',
     'utf8',
   );
   await fs.writeFile(
@@ -96,6 +96,13 @@ async function setEngineRange(root, compatibleEngineRange) {
   const catalog = JSON.parse(await fs.readFile(catalogPath, 'utf8'));
   catalog.compatibleEngineRange = compatibleEngineRange;
   await fs.writeFile(catalogPath, `${JSON.stringify(catalog, null, 2)}\n`, 'utf8');
+  const readmePath = path.join(root, 'README.md');
+  const readme = await fs.readFile(readmePath, 'utf8');
+  await fs.writeFile(
+    readmePath,
+    readme.replace(/兼容引擎\s*`[^`]+`/u, `兼容引擎 \`${compatibleEngineRange}\``),
+    'utf8',
+  );
 }
 
 test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', async () => {
@@ -103,7 +110,7 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
   assert.deepEqual(result.errors, [], `不应有任何校验错误：${JSON.stringify(result.errors)}`);
   assert.equal(result.skillCount, 15);
   assert.equal(result.catalogSkills, 15);
-  assert.ok(result.files.length >= 34);
+  assert.ok(result.files.length >= 38);
   assert.ok(result.files.includes('INSTALL.md'), 'checkSkills 应自动收录仓根 INSTALL.md');
   assert.ok(result.linkCount > 0);
 
@@ -123,11 +130,11 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
 
   // 核验 package.json 与 catalog.json 版本、四板块与 15 项明细
   const pkg = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '0.2.3');
+  assert.equal(pkg.version, '0.2.4');
 
   const catalog = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'catalog.json'), 'utf8'));
   assert.equal(catalog.schemaVersion, 1);
-  assert.equal(catalog.version, '0.2.3');
+  assert.equal(catalog.version, '0.2.4');
   assert.equal(catalog.compatibleEngineRange, '>=1.0.3');
   assert.deepEqual(catalog.categories.map(c => c.id), ['worldbuilding', 'play', 'novel', 'sillytavern']);
   assert.equal(catalog.categories.find(c => c.id === 'play').displayName, '扮演');
@@ -151,6 +158,9 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
     assert.equal(fm.ok, true, `${s.entryFile} frontmatter 应合法`);
     assert.equal(fm.data.name, s.id, `${s.entryFile} frontmatter name 应严格等于 ${s.id}`);
   }
+
+  const readSkillMeta = catalog.skills.find(s => s.id === 'ygg-read');
+  assert.equal(readSkillMeta.hasReferences, true, 'ygg-read 应声明 hasReferences: true');
 
   const playSkillMeta = catalog.skills.find(s => s.id === 'ygg-play');
   assert.equal(playSkillMeta.displayName, '扮演');
@@ -220,6 +230,7 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   // 4 条机械拆分测试 + 核心参与者最小化 + 世界事件策略完整保留
   for (const rel of [
     'skills/ygg-read/SKILL.md',
+    'skills/ygg-read/references/通读与事件拆解规范.md',
     'skills/ygg-migrate/SKILL.md',
     'skills/ygg-skeleton/SKILL.md',
     'skills/shared/写作红线.md',
@@ -236,7 +247,6 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(guide, /原创轻起步/u);
   assert.match(guide, /ygg-play/u);
   assert.match(guide, /ygg-novel/u);
-  assert.match(guide, /`写作`/u);
   assert.match(guide, /搭世界 ⇄ 扮演找灵感 ⇄ 写作/u);
   assert.match(guide, /零预设开局/u);
   assert.match(guide, /0→4b/u);
@@ -268,38 +278,44 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   }
   assert.match(novelSync, /--dry-run/u);
 
-  // ygg-play 双向衔接且未破坏既有实战红线
+  // ygg-play 新底座契约、双宿主对照、动态伏笔纪律与兼容说明
   const playSkill = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-play/SKILL.md'), 'utf8');
+  const playNarrative = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-play/references/narrative-rules.md'), 'utf8');
+  const playBookkeeper = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-play/references/bookkeeper-agent.md'), 'utf8');
+  const playSandbox = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-play/references/sandbox-spec.md'), 'utf8');
   assert.match(playSkill, /ygg-novel/u);
   assert.match(playSkill, /ygg novel play/u);
   assert.match(playSkill, /ygg novel adapt/u);
   assert.match(playSkill, /ygg-bookkeeper/u);
+  assert.match(playSkill, /run_isolated_subcall/u);
   assert.match(playSkill, /define_subagent/u);
   assert.match(playSkill, /ygg play export/u);
-  assert.match(playSkill, /对外口径/u, 'ygg-play/SKILL.md 应声明对外口径约束');
   for (const term of ['「扮演」', '「扮演偏好」', '「保存」', '「第 N 轮」']) {
-    assert.ok(playSkill.includes(term), `ygg-play/SKILL.md 对外口径应包含 ${term}`);
+    assert.ok(playSkill.includes(term), `ygg-play/SKILL.md 应统一使用 ${term}`);
   }
-  assert.ok(playSkill.includes('`游玩偏好`'), 'ygg-play/SKILL.md 应保留 spec.json 兼容键 `游玩偏好`');
-  assert.match(playSkill, /兼容键名/u, 'ygg-play/SKILL.md 应标注 `游玩偏好` 仅为 spec.json 兼容键名');
   assert.match(playSkill, /`message`/u, 'ygg-play/SKILL.md 应要求输出子代理回传的 message');
-  assert.match(playSkill, /已保存 · 第 N 轮 · …/u, 'ygg-play/SKILL.md 应要求把旧词规范化为第 N 轮');
-  const playBookkeeper = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-play/references/bookkeeper-agent.md'), 'utf8');
+  assert.match(playSkill, /已保存 · 第 N 轮/u, 'ygg-play/SKILL.md 应使用已保存 · 第 N 轮');
+  assert.match(playNarrative, /扮演叙事与本局偏好/u);
+  assert.match(playNarrative, /镜头切口收束/u);
+  assert.match(playNarrative, /动态伏笔/u);
+  assert.match(playNarrative, /旁白角色/u);
   for (const field of ['`floor`', '`当前时间`', '`当前地点链`', '`当前地点.场景`', '`message`']) {
     assert.ok(playBookkeeper.includes(field), `bookkeeper-agent.md 应基于结构化字段 ${field} 拼装确认提示`);
   }
   assert.ok(playBookkeeper.includes('已保存 · 第 <floor> 轮'), 'bookkeeper-agent.md 应拼装「已保存 · 第 <floor> 轮」');
-  assert.match(playBookkeeper, /不得原样转发/u, 'bookkeeper-agent.md 应禁止原样转发 CLI 旧版回执');
-  assert.ok(playBookkeeper.includes('`落档回执`'), 'bookkeeper-agent.md 应以旧版字段说明需要替换的对象');
+  assert.match(playBookkeeper, /动态伏笔建档与更新纪律/u);
+  assert.ok(playBookkeeper.includes('`落档回执`'), 'bookkeeper-agent.md 应保留旧版 1.0.3 回执兜底说明');
+  assert.match(playSandbox, /"扮演偏好":/u, 'sandbox-spec.md 示例应使用首选键 扮演偏好');
+  assert.match(playSandbox, /`游玩偏好`/u, 'sandbox-spec.md 应说明兼容旧键 游玩偏好');
 
-  // 共享速查页与 README / skills/README.md 同步 15 Skill 与安装套餐
+  // 共享速查页与 README / skills/README.md 同步 15 Skill 与 0.2.4
   const toolsDoc = await fs.readFile(path.join(REPO_ROOT, 'skills/shared/工具与检查.md'), 'utf8');
   assert.match(toolsDoc, /十五个官方 Skill/u);
   assert.match(toolsDoc, /ygg novel/u);
   assert.match(toolsDoc, /docs\/参考\/小说\.md/u);
   const rootReadme = await fs.readFile(path.join(REPO_ROOT, 'README.md'), 'utf8');
   assert.match(rootReadme, /15 个/u);
-  assert.match(rootReadme, /0\.2\.3/u);
+  assert.match(rootReadme, /0\.2\.4/u);
   assert.match(rootReadme, />=1\.0\.3/u);
   assert.match(rootReadme, /--skill ygg-novel/u);
   assert.match(rootReadme, /\[`INSTALL\.md`\]\(INSTALL\.md\)/u);
@@ -311,12 +327,12 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(rootReadme, /ygg novel play/u);
   assert.match(rootReadme, /ygg novel adapt/u);
   const skillsReadme = await fs.readFile(path.join(REPO_ROOT, 'skills/README.md'), 'utf8');
-  assert.match(skillsReadme, /v0\.2\.3/u);
+  assert.match(skillsReadme, /v0\.2\.4/u);
   assert.match(skillsReadme, /15 个/u);
   assert.match(skillsReadme, /ygg-novel/u);
   assert.match(skillsReadme, /\(\.\.\/INSTALL\.md\)/u);
 
-  // 全仓 Markdown 零 ygg view、零 Yggdrasill Studio、零 ../docs/ 跨仓相对路径
+  // 全仓 Markdown 零 ygg view、零 Yggdrasill Studio、零 ../docs/ 跨仓相对路径；技能目录内零 ../ 跨目录链接与零宿主专名
   const mdFiles = (await checkSkills(REPO_ROOT)).files;
   for (const rel of mdFiles) {
     const text = await fs.readFile(path.join(REPO_ROOT, rel), 'utf8');
@@ -324,6 +340,10 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
     assert.doesNotMatch(text, /Yggdrasill Studio/u, `${rel} 不得残留 0.x Yggdrasill Studio`);
     assert.doesNotMatch(text, /\(\.\.\/(?:\.\.\/)?docs\//u, `${rel} 不得残留跨仓相对链接 ../docs/`);
     assert.doesNotMatch(text, /\(\.\.\/(?:\.\.\/)?view\//u, `${rel} 不得残留跨仓相对链接 ../view/`);
+    if (/^skills\/ygg-[^/]+\//u.test(rel)) {
+      assert.doesNotMatch(text, /\(\.\.\//u, `${rel} 须完全自包含，不含 ../ 跨目录相对链接`);
+      assert.doesNotMatch(text, /\b(?:Antigravity|Codex)\b/u, `${rel} 不得硬编码外部宿主专名`);
+    }
   }
 });
 
@@ -465,4 +485,86 @@ test('check-skills.mjs 负例契约：catalog 引擎下限与 package.json 版�
   // 版本一致时放行
   await fs.writeFile(demoPackagePath, `${JSON.stringify({name: 'ygg-skills-demo', version: '0.2.0-test'}, null, 2)}\n`, 'utf8');
   assert.deepEqual((await checkSkills(versionTmp)).errors, []);
+});
+
+test('check-skills.mjs 新增 4 项门禁负例：orphan-reference、doc-version-mismatch、skill-bloat、legacy-term', async t => {
+  // 1. orphan-reference：存在未被 SKILL.md 引用的 references/*.md
+  const orphanTmp = await makeTempDir(t, 'ygg-skills-orphan-');
+  await createMinimalValidRepo(orphanTmp);
+  await fs.writeFile(
+    path.join(orphanTmp, 'skills', 'ygg-demo', 'references', 'unused.md'),
+    '# 孤立参考\n',
+    'utf8',
+  );
+  const orphanRes = await checkSkills(orphanTmp);
+  assert.ok(
+    orphanRes.errors.some(e => e.rule === 'orphan-reference' && e.file === 'skills/ygg-demo/references/unused.md'),
+    '应拦截未被 SKILL.md 引用的参考文件',
+  );
+
+  // 2. doc-version-mismatch：README.md / skills/README.md 版本或引擎下限不一致
+  const docVerTmp = await makeTempDir(t, 'ygg-skills-docver-');
+  await createMinimalValidRepo(docVerTmp);
+  await fs.writeFile(
+    path.join(docVerTmp, 'README.md'),
+    '# Demo\n\n当前版本 `0.9.9`，兼容引擎 `>=9.0.0`。见 [Demo Skill](skills/ygg-demo/SKILL.md#示例节)。\n',
+    'utf8',
+  );
+  await fs.writeFile(
+    path.join(docVerTmp, 'skills', 'README.md'),
+    '# Skills\n\n当前 `v0.9.9` 共 1 个技能。\n',
+    'utf8',
+  );
+  await fs.writeFile(
+    path.join(docVerTmp, 'INSTALL.md'),
+    '# Install\n\n要求引擎 >=9.0.0。\n',
+    'utf8',
+  );
+  const docVerRes = await checkSkills(docVerTmp);
+  const docVerFiles = new Set(docVerRes.errors.filter(e => e.rule === 'doc-version-mismatch').map(e => e.file));
+  assert.ok(docVerFiles.has('README.md'), '应拦截 README.md 版本或引擎下限不一致');
+  assert.ok(docVerFiles.has('skills/README.md'), '应拦截 skills/README.md 版本不一致');
+  assert.ok(docVerFiles.has('INSTALL.md'), '应拦截 INSTALL.md 引擎下限不一致');
+
+  // 3. skill-bloat：超 120 行或超 320 字符非表格/非代码块行
+  const bloatTmp = await makeTempDir(t, 'ygg-skills-bloat-');
+  await createMinimalValidRepo(bloatTmp);
+  const longLine = '字'.repeat(325);
+  const manyLines = Array.from({length: 120}, (_, i) => `行 ${i + 1}`).join('\n');
+  await fs.writeFile(
+    path.join(bloatTmp, 'skills', 'ygg-demo', 'SKILL.md'),
+    `---\nname: ygg-demo\ndescription: 臃肿测试\n---\n\n# Demo\n\n## 示例节\n\n${longLine}\n\n${manyLines}\n\n参考 [附录](references/guide.md#规则)。\n`,
+    'utf8',
+  );
+  const bloatRes = await checkSkills(bloatTmp);
+  const bloatDetails = bloatRes.errors.filter(e => e.rule === 'skill-bloat').map(e => e.detail);
+  assert.ok(bloatDetails.some(d => d.includes('行数')), '应拦截超 120 行的 SKILL.md');
+  assert.ok(bloatDetails.some(d => d.includes('320')), '应拦截超 320 字符的非表格/非代码块行');
+
+  // 4. legacy-term：拦截 世界树· 旧名（md 与 mjs）及 <本局游玩偏好> / ## 游玩叙事与本局偏好
+  const legacyTmp = await makeTempDir(t, 'ygg-skills-legacy-');
+  await createMinimalValidRepo(legacyTmp);
+  await fs.mkdir(path.join(legacyTmp, 'skills', 'ygg-demo', 'scripts'), {recursive: true});
+  await fs.writeFile(
+    path.join(legacyTmp, 'skills', 'ygg-demo', 'scripts', 'demo.mjs'),
+    '// 世界树·示例 旧注释\nexport const ok = true;\n',
+    'utf8',
+  );
+  await fs.mkdir(path.join(legacyTmp, 'skills', 'ygg-play'), {recursive: true});
+  await fs.writeFile(
+    path.join(legacyTmp, 'skills', 'ygg-play', 'SKILL.md'),
+    '---\nname: ygg-play\ndescription: 扮演负例\n---\n\n旧标签 <本局游玩偏好> 与旧标题 ## 游玩叙事与本局偏好。\n',
+    'utf8',
+  );
+  const legacyRes = await checkSkills(legacyTmp);
+  const legacyErrors = legacyRes.errors.filter(e => e.rule === 'legacy-term');
+  assert.ok(legacyErrors.some(e => e.file === 'skills/ygg-demo/scripts/demo.mjs'), '应拦截 mjs 脚本中的 世界树·');
+  assert.ok(
+    legacyErrors.some(e => e.file === 'skills/ygg-play/SKILL.md' && e.detail.includes('<本局游玩偏好>')),
+    '应拦截 ygg-play 中的 <本局游玩偏好>',
+  );
+  assert.ok(
+    legacyErrors.some(e => e.file === 'skills/ygg-play/SKILL.md' && e.detail.includes('## 游玩叙事与本局偏好')),
+    '应拦截 ygg-play 中的 ## 游玩叙事与本局偏好',
+  );
 });
