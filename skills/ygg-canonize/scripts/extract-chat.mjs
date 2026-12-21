@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 世界树·合流 零依赖聊天记录去噪抽取与世界书冲突扫描脚本。
+// ygg-canonize 零依赖聊天记录去噪抽取与世界书冲突扫描脚本。
 // 仅依赖 Node.js 内置模块（node:*），脱离仓库独立复制到任意目录仍可运行。
 import {realpathSync} from 'node:fs';
 import * as fs from 'node:fs/promises';
@@ -14,8 +14,8 @@ const USAGE = `用法：node extract-chat.mjs <chat.jsonl> [选项]
 
 选项：
   --worldbook <世界书目录>    扫描已有世界书索引，检查撞 ID / 别名冲突并输出旧存档兼容预告
-  --from <N>                 起始楼层号（含，默认 0）
-  --to <N>                   结束楼层号（含，默认至末楼）
+  --from <N>                 起始轮次号（含，默认 0）
+  --to <N>                   结束轮次号（含，默认至末轮）
   --allow-plain              经作者明确确认后，允许将非世界树普通聊天记录降级为纯文本抽取
   --json                     以结构化脱敏 JSON 输出结果（不含宿主机绝对路径）
   --out <文件路径>            将输出结果写入指定文件（缺省输出到标准输出）
@@ -351,7 +351,7 @@ export function extractChatJsonl(jsonlText, options = {}) {
 
   if (!Number.isSafeInteger(fromFloor) || fromFloor < 0
     || (toFloor !== undefined && (!Number.isSafeInteger(toFloor) || toFloor < fromFloor))) {
-    throw new RangeError('聊天楼层范围不合法：--from 与 --to 须为非负整数且 --to >= --from');
+    throw new RangeError('聊天轮次范围不合法：--from 与 --to 须为非负整数且 --to >= --from');
   }
 
   const lines = jsonlText.split(/\r?\n/u);
@@ -421,7 +421,7 @@ export function extractChatJsonl(jsonlText, options = {}) {
       ok: false,
       code: 'canonize.plain_blocked',
       mode: 'blocked',
-      message: '未检测到世界树楼层记录（普通聊天记录默认拦截）。请先征得作者明确同意按纯文本降级，再传入 --allow-plain 重试。',
+      message: '未检测到世界树轮次记录（普通聊天记录默认拦截）。请先征得作者明确同意按纯文本降级，再传入 --allow-plain 重试。',
       isYggdrasillChat: false,
       floorCount,
       yggFloorCount: 0,
@@ -518,7 +518,7 @@ function parseArgs(argv) {
 function formatHumanReport(result) {
   const lines = [
     `模式：${result.mode === 'yggdrasill' ? '世界树聊天记录' : '纯文本降级（--allow-plain）'}`,
-    `楼层统计：总计 ${result.floorCount} 楼，世界树记录 ${result.yggFloorCount} 楼，清洗后有效对话 ${result.turns.length} 条`,
+    `轮次统计：总计 ${result.floorCount} 轮，世界树记录 ${result.yggFloorCount} 轮，清洗后有效对话 ${result.turns.length} 条`,
   ];
   if (result.stateSummary) {
     const s = result.stateSummary;

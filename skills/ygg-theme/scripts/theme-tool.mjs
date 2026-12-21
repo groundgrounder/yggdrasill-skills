@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 世界树·前端 零依赖主题校验与离线预览工具。
+// ygg-theme 零依赖主题校验与离线预览工具。
 // 仅依赖 Node.js 内置模块（node:*），可脱离仓库独立复制到任意目录运行。
 import {realpathSync} from 'node:fs';
 import * as fs from 'node:fs/promises';
@@ -1482,7 +1482,7 @@ ${BASE_UI_CSS}
 </head>
 <body>
 <header class="preview-bar">
-  <span class="preview-title">世界树·前端 离线预览</span>
+  <span class="preview-title">Yggdrasill 外观离线预览</span>
   <div class="preview-group">
     <select id="ctrl-theme" aria-label="选择主题">${optionsHtml}</select>
   </div>
