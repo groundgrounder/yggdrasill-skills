@@ -28,7 +28,7 @@ description: 扮演：零预设开局、挂载世界书或角色卡、快转酒�
 ## 每轮扮演
 
 1. **取上下文**：`ygg play context <saveId> [--input <文本> | --input-file <文件>] --json` 读取上下文与 `preferences`。遇 `stage: "pending"` 先等后台记账完成，或经玩家同意 `ygg play stage <saveId> --clear` 后重取。
-2. **写纯正文并暂存**：按 [叙事准则](references/narrative-rules.md) 仅以玩家所见所知续写纯正文，无论 `turnOptions` 开关均停在现场镜头切口（不抛选项、不提问或集体定格收尾）。命令行宿主写 `<saves-dir>/.tmp/<saveId>/draft.txt` 后执行 `ygg play stage <saveId> --narration-file <文件>`。
+2. **写纯正文并暂存**：按 [叙事准则](references/narrative-rules.md) 仅以玩家所见所知续写纯正文，无论 `turnOptions` 开关均停在现场镜头切口（不抛选项、不提问或集体定格收尾）。命令行宿主写 `<saves-dir>/.tmp/<saveId>/draft.txt` 后执行 `ygg play stage <saveId> --narration-file <正文文件> --input <玩家输入>`（多行或含特殊字符改用 `--input-file <文件>`；仅无玩家发言的开场轮可省略）。
 3. **隔离记账**：候选事件、未到剧情与动态伏笔只交给后台侧。用宿主**内置通用子代理**（或 `run_isolated_subcall`），不建 `.agents/agents/` 文件、不调 `define_subagent`。将 [后台记账说明](references/bookkeeper-agent.md)、工作目录、存档 ID、存档目录与 `stage` 返回路径交给它。支持异步的宿主后台派发并继承当前模型；仅同步宿主同步完成；无子代理宿主场外告知后串行兜底。
 4. **先发正文再收尾**：原样发出纯正文（选项绝不入 `draft.txt` 与存档），再按 `turnOptions` / `turnOptionsMode` 结束：
    - `text`（默认）：正文外 `---` 后附 2–4 条不同方向极简编号参考，注明可回复编号或自由输入并结束。
@@ -37,7 +37,7 @@ description: 扮演：零预设开局、挂载世界书或角色卡、快转酒�
 5. **回传确认**：后台返回时只输出 `message`（`（已保存 · 第 N 轮 · 时间 · 地点链[ · 场景]）`），不续写；遇旧词先规范化。失败先后台重试，无法自修才场外说明。
 6. **长局切换**：连续 20–30 轮上下文变厚时，可压缩或新开会话沿用同一存档 ID。
 
-**完成标准**：纯正文送达，选项与确认提示严格隔离在正文外，本轮已保存。
+**完成标准**：纯正文送达，玩家本轮输入已随 `stage` 落盘无遗漏，选项与确认提示严格隔离在正文外，本轮已保存。
 
 ## 创作规范与预设共创
 
