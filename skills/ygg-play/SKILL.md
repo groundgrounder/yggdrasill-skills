@@ -18,7 +18,7 @@ description: 扮演：零预设开局、挂载世界书或角色卡、快转酒�
 
 ## 开局与挂载
 
-- **零预设开局**：确认背景、开局日期、扮演方式、场景与扮演偏好（文风/人称/篇幅；旁白角色默认关闭，开启时定称呼/身份/立场/口吻；结尾选项默认开启为文字形式，可切原生控件或关闭）。按 [零预设规格与快转指南](references/sandbox-spec.md) 写 `spec.json`（首选键 `扮演偏好`），执行 `ygg play sandbox-init <saveId> --spec spec.json`（自动开动态扩展）。
+- **零预设开局**：确认背景、开局日期、扮演方式、场景与五类扮演偏好：文本规范（跟随作品默认/关闭/`内置默认`/自定义预设）、文风（跟随作品默认/不限定/6 套内置或自定义预设+人称/篇幅）、旁白角色（关闭/`客观史官`/`场外吐槽役`/自定义预设或内联四字段）、动态新增设定（`--living`）、结尾行动选项（`text`/`native`/关闭）。按 [零预设规格与快转指南](references/sandbox-spec.md) 写 `spec.json`（首选键 `扮演偏好`），执行 `ygg play sandbox-init <saveId> --spec spec.json`（自动开动态扩展）。
 - **挂载既有作品或角色卡**：先运行 `ygg play inspect <来源>`（附独立世界书加 `--lorebook`；输出大加 `--out`）。
   - `yggdrasill-card` / `yggdrasill-project`：展示方案、世界线与角色并确认偏好，执行 `ygg play card-init <saveId> --source <来源>`（默认只读；动态补条目加 `--living`；覆写见参考页）。
   - `sillytavern`：按 [参考页](references/sandbox-spec.md) 清洗 HTML/EJS/MVU/宏残片并提炼为 `spec.json`，确认日期、扮演方式与偏好后执行 `sandbox-init`；需正式多期重构时转交 `ygg-migrate`。
@@ -39,8 +39,18 @@ description: 扮演：零预设开局、挂载世界书或角色卡、快转酒�
 
 **完成标准**：纯正文送达，选项与确认提示严格隔离在正文外，本轮已保存。
 
+## 创作规范与预设共创
+
+支持把文本规范、文风与旁白角色保存为 `<作品目录>/规范/` 下的纯 Markdown 预设，并与 `世界书/` 平级隔离（详见 [规格与速查](references/sandbox-spec.md)）：
+
+1. **查看或导出底稿**：`ygg norms list [项目目录] [--category <文本规范|文风|旁白>]` 查看现有预设与默认绑定；`ygg norms show [项目目录] <类别> <名称> --raw` 导出完整底稿（内置 `内置默认`、6 套文风与 2 套旁白示范只读）。
+2. **共创并保存预设**：与玩家对话打磨规则后，执行 `ygg norms save [项目目录] <类别> <预设名> --file <文件> [--force]` 存入 `<作品目录>/规范/{文本规范,文风,旁白}/<预设名>.md`。
+3. **询问绑定范围**：明确询问玩家是绑定为全作品共用默认（`ygg norms use [项目目录] [--text-norms ...] [--style ...]`），还是仅作用于当前存档（`ygg play config <saveId> --text-norms / --style-preset / --narrator-preset`）。
+
+客户端内置 Agent 直接读写工作区 `规范/` 预设文件并与扮演设置协作，无需命令行。
+
 ## 场外操作与导出衔接
 
-- 常用命令：`list`、`status`、`cast [--role] [--present] [--json]`、`undo --to <轮次>`、`check`、`stage --clear`、`config`（参数见 [参考页](references/sandbox-spec.md) 与 `--help`；仅改 `session.json`）。
+- 常用命令：`list`、`status`、`cast [--role] [--present] [--json]`、`undo --to <轮次>`、`check`、`stage --clear`、`ygg norms` 及扩展 `config`（含 `--text-norms`/`--style-mode`/`--narrator-preset`/`--living`，参数见 [参考页](references/sandbox-spec.md) 与 `--help`；`config` 仅改 `session.json`）。
 - 导出续章：`ygg play export <saveId> --out <新项目目录>`（可选 `--plan-id`, `--adopt-player`, `--promote-events`, `--pack`），汇报路径、摘要与警告。
 - 写作衔接：`ygg novel play [项目目录] <章节> --save <saveId> [--living]`；`ygg novel adapt [项目目录] --save <saveId> [--from] [--to]` 或转交 `ygg-novel`。

@@ -33,16 +33,18 @@
   },
   "初始场景": {"地标": "事务所", "场景": "二楼窗边", "在场": []},
   "扮演偏好": {
+    "textNorms": "inherit",
+    "textNormsCustom": "",
     "turnOptions": true,
     "turnOptionsMode": "text",
-    "style": {"preset": "克制悬疑", "custom": "对话简洁，重视环境细节", "pov": "第二人称", "length": "约 1000 字"},
-    "narratorPersona": {"enabled": false, "name": "", "role": "", "traits": "", "voice": ""}
+    "style": {"mode": "custom", "preset": "克制悬疑", "custom": "对话简洁，重视环境细节", "pov": "第二人称", "length": "约 1000 字"},
+    "narratorPersona": {"enabled": false, "preset": "", "name": "", "role": "", "traits": "", "voice": ""}
   }
 }
 ```
 
 - **纪年与基础字段**：缺省为 `纪元`、4 位年份、12 月、每月 30 天（月日两位数，逐月长短可用与 `月数` 等长的数组）。`世界概况` 与 `扮演准则` 可用字符串或映射；地点类型默认含区域/城镇/建筑/场所/荒野，势力含组织/家族/官方/民间，装备含武器/防具/器物/消耗品。
-- **`扮演偏好` 键兼容性**：首选顶层键 `扮演偏好`，仅写入 `session.json` 而不写入 `世界书/`；兼容 `1.0.3` 旧引擎时可用同义键 `游玩偏好`，或直接改用 `--prefs <json或文件>` 与 `ygg play config <saveId>` 绕过键名差异。
+- **`扮演偏好` 键兼容性**：首选顶层键 `扮演偏好`，仅写入 `session.json` 而不写入 `世界书/`；新字段 `textNorms`（缺省 `"inherit"`，跟随 `规范/配置.yaml`）、`style.mode`（`"inherit"` / `"off"` / `"custom"`）与 `narratorPersona.preset` 对缺字段旧存档自动平滑兼容，未配置 `规范/` 时行为与既有存档一致。兼容 `1.0.3` 旧引擎时可用同义键 `游玩偏好`，或直接改用 `--prefs <json或文件>` 与 `ygg play config <saveId>` 绕过键名差异。
 - **自建玩家约束**：`稳定体貌` 仅允许 `发色发型`、`瞳色`、`体型`、`特征` 四键；无 `自定义装备` 或 `自定义技能` 时直接省略对应键（避免传空数组 `[]`）；也可填 `{"模式":"扮演","扮演角色组":"林恩"}`。
 
 ## `card-init` 与 `config` 常用参数速查
@@ -52,7 +54,34 @@
 | 命令 | 常用参数 |
 |---|---|
 | `ygg play card-init <saveId> --source <来源>` | `--plan <ID>`, `--worldline <ID>`, `--time <纪年>`, `--roleplay <角色组ID>` 或 `--player-spec <json>`, `--prefs <json或文件>`, `--living`（复制独立副本允许动态补条目）, `--force` |
-| `ygg play config <saveId>` | `--options on\|off`, `--options-mode text\|native`, `--style <文本>`, `--style-preset <预设>`, `--pov <人称>`, `--length <篇幅>`, `--clear-style`, `--narrator on\|off`, `--narrator-name <称呼>`, `--narrator-role <身份>`, `--narrator-traits <性格立场>`, `--narrator-voice <口吻>`, `--clear-narrator`, `--prefs <json或文件>` |
+| `ygg play config <saveId>` | `--text-norms <inherit\|off\|builtin\|预设名>`, `--text-norms-custom <文本>`, `--clear-text-norms`, `--options on\|off`, `--options-mode text\|native`, `--style-mode inherit\|off\|custom`, `--style <文本>`, `--style-preset <预设>`, `--pov <人称>`, `--length <篇幅>`, `--clear-style`, `--narrator on\|off`, `--narrator-preset <预设>`, `--narrator-name <称呼>`, `--narrator-role <身份>`, `--narrator-traits <性格立场>`, `--narrator-voice <口吻>`, `--clear-narrator`, `--living on\|off`, `--prefs <json或文件>` |
+
+> 提示：`ygg play config` 仅原子更新 `session.json`，不受未结算 `pending` 阻塞。`--living on` 仅在存档拥有独立 `世界书/` 副本时允许；外挂只读世界书传 `--living on` 会返回退出码 `2`（`stage: "preferences"`），需动态扩写请改用 `card-init --living`。`--clear-text-norms` / `--clear-style` / `--clear-narrator` 均与对应字段参数及 `--prefs` 内同名非空键互斥。
+
+## `<作品目录>/规范/` 多预设池、三级继承与 `ygg norms` 速查
+
+`规范/` 与 `世界书/`、`小说/` 平级存放，不计入 `世界书/` 哈希，也不打入酒馆角色卡包（66 文件运行指纹不变）：
+
+```text
+<作品目录>/规范/
+├── 配置.yaml              # 作品共用默认：{ 文本规范: 关闭|内置默认|<预设名>, 文风: 不限定|<预设名> }
+├── 文本规范/<预设名>.md   # 可选 Frontmatter: 标题 / 简介
+├── 文风/<预设名>.md       # 可选 Frontmatter: 标题 / 简介 / 人称 / 篇幅
+└── 旁白/<预设名>.md       # 可选 Frontmatter: 称呼 / 身份 / 性格立场 / 口吻
+```
+
+- **9 套内置只读预设**：文本规范 1 套（`内置默认`）；文风 6 套（`冷峻简练`、`轻对话感`、`电影感慢节奏`、`古风古典`、`克制悬疑`、`轻松群像`）；旁白示范 2 套（`客观史官`、`场外吐槽役`）。
+- **三级继承**：`规范/配置.yaml` 为作品共用默认；扮演存档 `session.json` 的 `textNorms: "inherit"` / `style.mode: "inherit"` 跟随作品默认，设为具体预设名、`off` 或 `custom` 时按本存档独立覆写（写作侧同理为 `支线.yaml` → `书目.yaml` → `规范/配置.yaml`）。
+
+| 命令 | 精确用法 |
+|---|---|
+| `list` | `ygg norms list [项目目录] [--category <文本规范\|文风\|旁白>] [--json]` |
+| `show` | `ygg norms show [项目目录] <分类> <预设名> [--raw] [--json]`（`--raw` 导出可编辑底稿） |
+| `save` | `ygg norms save [项目目录] <分类> <预设名> (--file <文件> \| --content <文本>) [--title <标题>] [--summary <简介>] [--force] [--json]` |
+| `delete` | `ygg norms delete [项目目录] <分类> <预设名> [--json]`（只读内置不可删；删被绑定项会自动重置默认） |
+| `use` | `ygg norms use [项目目录] [--text-norms <关闭\|内置默认\|预设名>] [--style <不限定\|预设名>] [--json]` |
+
+> 约束：分类参数亦接受 `text-norms` / `style` / `narrator`；禁止使用保留词（`关闭`、`off`、`inherit`、`跟随作品默认`、`不限定`、`builtin`、`内置默认`、`none`、`follow`）作为自定义预设名；拒绝符号链接与路径穿越。`ygg norms` 需最新主仓 `main`（或后续 `>=1.2.0`）。
 
 ## 从普通 SillyTavern 角色卡快转规格
 

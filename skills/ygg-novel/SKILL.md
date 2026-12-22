@@ -24,11 +24,22 @@ description: 写作：编排章节与分支故事线、按视角续写润色、�
 - 盘点：`ygg novel list [项目目录] [--branch <支线ID>] [--json]`
 - 建章：`ygg novel new [项目目录] --title <标题> [--volume <卷目录>] [--branch <支线ID>] [--chapter-dir <章目录>] [--time <纪年>] [--location <地标ID>] [--pov <角色组ID>] [--present <ID,ID>] [--json]`
 - 建支线：`ygg novel branch [项目目录] <支线ID> --title <支线名> [--worldline <ID>] [--time <纪年>] [--premise <前提>] [--choice <事件ID>:<分支ID或未发生>]... [--json]`
+- 规范配置：`ygg novel config [项目目录] [--branch <支线ID>] [--text-norms <跟随作品默认|关闭|内置默认|预设名>] [--style-preset <跟随作品默认|不限定|预设名>] [--style <补充说明>] [--clear-style] [--json]`
+
+## 创作规范与文风共创
+
+`规范/` 与 `世界书/`、`小说/` 平级存放，零污染哈希；绑定按 `支线.yaml` → `书目.yaml` → `规范/配置.yaml` 三级继承（详见 [目录规范](references/novel-format.md) 与 [写作准则](references/writing-rules.md)）：
+
+1. **查看或导出底稿**：`ygg norms list [项目目录] [--category <文本规范|文风>]` 与 `ygg norms show [项目目录] <类别> <名称> --raw`。
+2. **共创并保存预设**：与作者对话打磨规则后，执行 `ygg norms save [项目目录] <类别> <预设名> --file <文件> [--force]` 存入 `<作品目录>/规范/{文本规范,文风}/<预设名>.md`。
+3. **按作者选择绑定**：绑定为全作品共用默认（`ygg norms use [项目目录] [--text-norms ...] [--style ...]`），或仅绑定书目/指定故事线（`ygg novel config [--branch]`）。
+
+客户端内置 Agent 直接读写工作区 `规范/` 预设文件并与书目/故事线设置协作，无需命令行。
 
 ## 按视角写作
 
 1. **先取上下文**：运行 `ygg novel context [项目目录] <章节相对路径> --json`，核对 `anchor`、`excludedFutureEventCount` 与 `warnings`。
-2. **撰写纯文学正文**：按 [写作与改编准则](references/writing-rules.md) 忠实时间锚点、视角认知边界与支线 `历史选择`，保留作者节拍注释 `<!-- ... -->`（字数统计与导出自动剥离）。**长篇文学正文不受世界书第四层禁用破折号（`——`）或套话词表束缚**，仅回写 `世界书/` 时遵守第四层红线。
+2. **撰写纯文学正文**：按 [写作与改编准则](references/writing-rules.md) 忠实时间锚点、视角认知边界与支线 `历史选择`，保留作者节拍注释 `<!-- ... -->`（字数统计与导出自动剥离）。**长篇文学正文默认不受世界书第四层禁用破折号（`——`）或套话词表束缚**；当作者主动启用 `文本规范` 预设（如 `内置默认` 或自定义）时，正文遵守生效预设，回写 `世界书/` 时始终遵守第四层红线。
 
 **完成标准**：纯正文已保存，未夹带系统标签/JSON/元说明，未泄露未来事件或非当前视角内心。
 

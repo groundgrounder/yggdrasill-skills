@@ -130,11 +130,11 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
 
   // 核验 package.json 与 catalog.json 版本、四板块与 16 项明细
   const pkg = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '0.3.0');
+  assert.equal(pkg.version, '0.3.1');
 
   const catalog = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'catalog.json'), 'utf8'));
   assert.equal(catalog.schemaVersion, 1);
-  assert.equal(catalog.version, '0.3.0');
+  assert.equal(catalog.version, '0.3.1');
   assert.equal(catalog.compatibleEngineRange, '>=1.0.3');
   assert.deepEqual(catalog.categories.map(c => c.id), ['worldbuilding', 'play', 'novel', 'sillytavern']);
   assert.equal(catalog.categories.find(c => c.id === 'play').displayName, '扮演');
@@ -178,8 +178,29 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
 
   const playSkillMeta = catalog.skills.find(s => s.id === 'ygg-play');
   assert.equal(playSkillMeta.displayName, '扮演');
+  assert.deepEqual(playSkillMeta.requiredTools, [
+    'ygg play inspect',
+    'ygg play sandbox-init',
+    'ygg play card-init',
+    'ygg play context',
+    'ygg play stage',
+    'ygg play keep-prompt',
+    'ygg play commit',
+    'ygg play list',
+    'ygg play status',
+    'ygg play cast',
+    'ygg play config',
+    'ygg play undo',
+    'ygg play check',
+    'ygg play export',
+    'ygg norms list',
+    'ygg norms show',
+    'ygg norms save',
+    'ygg norms delete',
+    'ygg norms use',
+  ]);
 
-  // 核验 ygg-novel 清单元数据与 11 个 ygg novel 子动作
+  // 核验 ygg-novel 清单元数据与 12 个 ygg novel 子动作 + 5 个 ygg norms 子动作
   const novelSkill = catalog.skills.find(s => s.id === 'ygg-novel');
   assert.equal(novelSkill.displayName, '写作');
   assert.equal(novelSkill.hasReferences, true);
@@ -197,6 +218,12 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
     'ygg novel play',
     'ygg novel adapt',
     'ygg novel export',
+    'ygg novel config',
+    'ygg norms list',
+    'ygg norms show',
+    'ygg norms save',
+    'ygg norms delete',
+    'ygg norms use',
   ]);
 
   // 核验 LICENSE、NOTICE、README 与 CI 工作流
@@ -240,6 +267,9 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
   assert.match(installDoc, /ygg play --help/u, 'INSTALL.md 应按范围核验 ygg play 子命令');
   assert.match(installDoc, /ygg map --help/u, 'INSTALL.md 应按范围核验 ygg map 子命令');
   assert.match(installDoc, /1\.1\.0/u, 'INSTALL.md 应注明 ygg map 需 Yggdrasill >= 1.1.0');
+  assert.match(installDoc, /ygg norms/u, 'INSTALL.md 应注明 ygg norms 需求');
+  assert.match(installDoc, /ygg novel config/u, 'INSTALL.md 应注明 ygg novel config 需求');
+  assert.match(installDoc, /1\.2\.0/u, 'INSTALL.md 应注明 ygg norms / ygg novel config 需最新主仓或 >=1.2.0');
 });
 
 test('核心实战红线、双路径分流、口径校准与 0 退役指引残留守卫', async () => {
@@ -270,7 +300,7 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(guide, /四项核对/u);
   assert.match(guide, /内置通用子代理/u);
 
-  // ygg-novel 结构、11 子动作、14 项 Frontmatter、子代理与第四层红线分离守卫
+  // ygg-novel 结构、12 子动作、14 项 Frontmatter、多预设共创、三级继承、子代理与第四层红线分离守卫
   const novelSkill = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-novel/SKILL.md'), 'utf8');
   const novelFormat = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-novel/references/novel-format.md'), 'utf8');
   const novelWriting = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-novel/references/writing-rules.md'), 'utf8');
@@ -278,14 +308,27 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   const novelFm = parseFrontmatter(novelSkill);
   assert.equal(novelFm.ok, true);
   assert.equal(novelFm.data.name, 'ygg-novel');
-  for (const action of ['init', 'list', 'new', 'branch', 'context', 'check', 'sync-prompt', 'sync-apply', 'play', 'adapt', 'export']) {
+  for (const action of ['init', 'list', 'new', 'branch', 'context', 'check', 'sync-prompt', 'sync-apply', 'play', 'adapt', 'export', 'config']) {
     assert.match(novelSkill, new RegExp(`ygg novel ${action}\\b`, 'u'), `ygg-novel/SKILL.md 缺少 ygg novel ${action}`);
   }
+  for (const flag of ['--branch', '--text-norms', '--style-preset', '--style', '--clear-style']) {
+    assert.ok(novelSkill.includes(flag), `ygg-novel/SKILL.md 缺少 ygg novel config 参数 ${flag}`);
+  }
+  for (const normsAction of ['list', 'show', 'save', 'use']) {
+    assert.match(novelSkill, new RegExp(`ygg norms ${normsAction}\\b`, 'u'), `ygg-novel/SKILL.md 缺少 ygg norms ${normsAction}`);
+  }
+  assert.match(novelSkill, /创作规范与文风共创/u);
+  assert.match(novelSkill, /支线\.yaml.*书目\.yaml.*规范\/配置\.yaml/u);
   assert.match(novelSkill, /define_subagent/u);
   assert.match(novelSkill, /\.agents\/agents\//u);
   assert.match(novelSkill, /--dry-run/u);
   assert.match(novelSkill, /不受世界书第四层禁用破折号/u);
   assert.match(novelWriting, /不受.*第四层禁用破折号/u);
+  assert.match(novelFormat, /规范\//u);
+  assert.match(novelFormat, /66 文件/u);
+  for (const field of ['文本规范', '文风预设', '默认文风']) {
+    assert.match(novelFormat, new RegExp(`\`${field}\``, 'u'), `novel-format.md 缺少元数据字段 ${field}`);
+  }
   for (const field of ['标题', '状态', '梗概', '时间', '世界线', '地点', '场景', '视角', '出场', '锚点事件', '目标事件', '叙事顺序', '来源存档', '已记账']) {
     assert.match(novelFormat, new RegExp(`\`${field}\``, 'u'), `novel-format.md 缺少章节 Frontmatter 字段 ${field}`);
   }
@@ -293,8 +336,11 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
     assert.match(novelSync, new RegExp(`\`${key}\``, 'u'), `sync-and-review-agent.md 缺少提案键 ${key}`);
   }
   assert.match(novelSync, /--dry-run/u);
+  assert.match(novelWriting, /支线\.yaml.*书目\.yaml.*规范\/配置\.yaml/u);
+  assert.match(novelWriting, /ygg novel adapt/u);
+  assert.match(novelWriting, /ygg norms save/u);
 
-  // ygg-play 新底座契约、双宿主对照、动态伏笔纪律与兼容说明
+  // ygg-play 新底座契约、多预设共创、双宿主对照、动态伏笔纪律与兼容说明
   const playSkill = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-play/SKILL.md'), 'utf8');
   const playNarrative = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-play/references/narrative-rules.md'), 'utf8');
   const playBookkeeper = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-play/references/bookkeeper-agent.md'), 'utf8');
@@ -306,6 +352,14 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(playSkill, /run_isolated_subcall/u);
   assert.match(playSkill, /define_subagent/u);
   assert.match(playSkill, /ygg play export/u);
+  assert.match(playSkill, /创作规范与预设共创/u);
+  for (const normsAction of ['list', 'show', 'save', 'use']) {
+    assert.match(playSkill, new RegExp(`ygg norms ${normsAction}\\b`, 'u'), `ygg-play/SKILL.md 缺少 ygg norms ${normsAction}`);
+  }
+  assert.match(playSkill, /内置默认/u);
+  assert.match(playSkill, /客观史官/u);
+  assert.match(playSkill, /场外吐槽役/u);
+  assert.match(playSkill, /--living/u);
   for (const term of ['「扮演」', '「扮演偏好」', '「保存」', '「第 N 轮」']) {
     assert.ok(playSkill.includes(term), `ygg-play/SKILL.md 应统一使用 ${term}`);
   }
@@ -315,6 +369,9 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(playNarrative, /镜头切口收束/u);
   assert.match(playNarrative, /动态伏笔/u);
   assert.match(playNarrative, /旁白角色/u);
+  assert.match(playNarrative, /内置默认/u);
+  assert.match(playNarrative, /客观史官/u);
+  assert.match(playNarrative, /场外吐槽役/u);
   for (const field of ['`floor`', '`当前时间`', '`当前地点链`', '`当前地点.场景`', '`message`']) {
     assert.ok(playBookkeeper.includes(field), `bookkeeper-agent.md 应基于结构化字段 ${field} 拼装确认提示`);
   }
@@ -323,19 +380,40 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.ok(playBookkeeper.includes('`落档回执`'), 'bookkeeper-agent.md 应保留旧版 1.0.3 回执兜底说明');
   assert.match(playSandbox, /"扮演偏好":/u, 'sandbox-spec.md 示例应使用首选键 扮演偏好');
   assert.match(playSandbox, /`游玩偏好`/u, 'sandbox-spec.md 应说明兼容旧键 游玩偏好');
+  assert.match(playSandbox, /"textNorms":/u, 'sandbox-spec.md 示例应包含 textNorms');
+  assert.match(playSandbox, /"mode": "custom"/u, 'sandbox-spec.md 示例应包含 style.mode');
+  assert.match(playSandbox, /"preset": ""/u, 'sandbox-spec.md 示例应包含 narratorPersona.preset');
+  for (const flag of ['--text-norms', '--text-norms-custom', '--clear-text-norms', '--style-mode', '--narrator-preset', '--living']) {
+    assert.ok(playSandbox.includes(flag), `sandbox-spec.md 应列出 ygg play config 参数 ${flag}`);
+  }
+  for (const normsAction of ['list', 'show', 'save', 'delete', 'use']) {
+    assert.match(playSandbox, new RegExp(`ygg norms ${normsAction}\\b`, 'u'), `sandbox-spec.md 应列出 ygg norms ${normsAction}`);
+  }
+  for (const presetName of ['内置默认', '冷峻简练', '轻对话感', '电影感慢节奏', '古风古典', '克制悬疑', '轻松群像', '客观史官', '场外吐槽役']) {
+    assert.ok(playSandbox.includes(presetName), `sandbox-spec.md 应列出内置预设名 ${presetName}`);
+  }
+  assert.match(playSandbox, /外挂只读世界书/u, 'sandbox-spec.md 应提示外挂只读世界书不可开 --living on');
+  assert.match(playSandbox, /66 文件/u, 'sandbox-spec.md 应说明不改变 66 文件运行指纹');
 
-  // 共享速查页与 README / skills/README.md 同步 16 Skill 与 0.3.0
+  // 共享速查页与 README / skills/README.md 同步 16 Skill 与 0.3.1
   const toolsDoc = await fs.readFile(path.join(REPO_ROOT, 'skills/shared/工具与检查.md'), 'utf8');
   assert.match(toolsDoc, /十六个官方 Skill/u);
   assert.match(toolsDoc, /ygg map/u);
   assert.match(toolsDoc, /ygg novel/u);
+  assert.match(toolsDoc, /12 个子动作/u);
+  assert.match(toolsDoc, /`config`/u);
+  assert.match(toolsDoc, /创作规范与多预设/u);
+  assert.match(toolsDoc, /ygg norms/u);
   assert.match(toolsDoc, /docs\/参考\/小说\.md/u);
   const redlinesDoc = await fs.readFile(path.join(REPO_ROOT, 'skills/shared/写作红线.md'), 'utf8');
   assert.match(redlinesDoc, /十六个官方 Skill/u);
   const rootReadme = await fs.readFile(path.join(REPO_ROOT, 'README.md'), 'utf8');
   assert.match(rootReadme, /16 个/u);
-  assert.match(rootReadme, /0\.3\.0/u);
+  assert.match(rootReadme, /0\.3\.1/u);
   assert.match(rootReadme, />=1\.0\.3/u);
+  assert.match(rootReadme, /ygg norms/u);
+  assert.match(rootReadme, /ygg novel config/u);
+  assert.match(rootReadme, /1\.2\.0/u);
   assert.match(rootReadme, /--skill ygg-novel/u);
   assert.match(rootReadme, /--skill ygg-map/u);
   assert.match(rootReadme, /\[`INSTALL\.md`\]\(INSTALL\.md\)/u);
@@ -347,7 +425,7 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(rootReadme, /ygg novel play/u);
   assert.match(rootReadme, /ygg novel adapt/u);
   const skillsReadme = await fs.readFile(path.join(REPO_ROOT, 'skills/README.md'), 'utf8');
-  assert.match(skillsReadme, /v0\.3\.0/u);
+  assert.match(skillsReadme, /v0\.3\.1/u);
   assert.match(skillsReadme, /16 个/u);
   assert.match(skillsReadme, /ygg-map/u);
   assert.match(skillsReadme, /ygg-novel/u);
@@ -657,16 +735,16 @@ test('check-skills.mjs 负例契约：optional 误标与 0.3.x 板块计数失�
   await createMinimalValidRepo(countTmp);
   const countCatalogPath = path.join(countTmp, 'catalog.json');
   const countCatalog = JSON.parse(await fs.readFile(countCatalogPath, 'utf8'));
-  countCatalog.version = '0.3.0';
+  countCatalog.version = '0.3.1';
   await fs.writeFile(countCatalogPath, `${JSON.stringify(countCatalog, null, 2)}\n`, 'utf8');
   await fs.writeFile(
     path.join(countTmp, 'README.md'),
-    '# Demo\n\n当前版本 `0.3.0`，兼容引擎 `>=0.8.1`。见 [Demo Skill](skills/ygg-demo/SKILL.md#示例节)。\n',
+    '# Demo\n\n当前版本 `0.3.1`，兼容引擎 `>=0.8.1`。见 [Demo Skill](skills/ygg-demo/SKILL.md#示例节)。\n',
     'utf8',
   );
   const countRes = await checkSkills(countTmp);
   assert.ok(
     countRes.errors.some(e => e.rule === 'catalog-count' && e.detail.includes('worldbuilding') && e.detail.includes('9')),
-    '0.3.0 板块计数失配应命中 catalog-count',
+    '0.3.1 板块计数失配应命中 catalog-count',
   );
 });

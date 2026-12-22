@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.3.0",
+  "version": "0.3.1",
   "compatibleEngineRange": ">=1.0.3",
   "categories": [
     {
@@ -201,7 +201,12 @@
         "ygg play config",
         "ygg play undo",
         "ygg play check",
-        "ygg play export"
+        "ygg play export",
+        "ygg norms list",
+        "ygg norms show",
+        "ygg norms save",
+        "ygg norms delete",
+        "ygg norms use"
       ],
       "optional": false
     },
@@ -225,7 +230,13 @@
         "ygg novel sync-apply",
         "ygg novel play",
         "ygg novel adapt",
-        "ygg novel export"
+        "ygg novel export",
+        "ygg novel config",
+        "ygg norms list",
+        "ygg norms show",
+        "ygg norms save",
+        "ygg norms delete",
+        "ygg norms use"
       ],
       "optional": false
     },
