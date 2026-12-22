@@ -130,11 +130,11 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
 
   // 核验 package.json 与 catalog.json 版本、四板块与 16 项明细
   const pkg = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '0.3.1');
+  assert.equal(pkg.version, '0.3.2');
 
   const catalog = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'catalog.json'), 'utf8'));
   assert.equal(catalog.schemaVersion, 1);
-  assert.equal(catalog.version, '0.3.1');
+  assert.equal(catalog.version, '0.3.2');
   assert.equal(catalog.compatibleEngineRange, '>=1.0.3');
   assert.deepEqual(catalog.categories.map(c => c.id), ['worldbuilding', 'play', 'novel', 'sillytavern']);
   assert.equal(catalog.categories.find(c => c.id === 'play').displayName, '扮演');
@@ -395,7 +395,28 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(playSandbox, /外挂只读世界书/u, 'sandbox-spec.md 应提示外挂只读世界书不可开 --living on');
   assert.match(playSandbox, /66 文件/u, 'sandbox-spec.md 应说明不改变 66 文件运行指纹');
 
-  // 共享速查页与 README / skills/README.md 同步 16 Skill 与 0.3.1
+  // ygg-play 实玩回归守卫：stage 传 --input / --input-file、体积预算、记账防呆、防复读与建档要点
+  const playLines = playSkill.split(/\r?\n/);
+  const effectivePlayLines = playLines.length > 0 && playLines.at(-1) === '' ? playLines.slice(0, -1) : playLines;
+  assert.ok(playSkill.length <= 3800, `ygg-play/SKILL.md 正文超 3800 字（当前 ${playSkill.length}）`);
+  assert.ok(effectivePlayLines.length <= 75, `ygg-play/SKILL.md 行数超 75（当前 ${effectivePlayLines.length}）`);
+  assert.ok(effectivePlayLines.every(line => line.length <= 320), 'ygg-play/SKILL.md 不应有超过 320 字符的行');
+  assert.match(playSkill, /ygg play stage <saveId> --narration-file [^\n]*--input\b[^\n]*--input-file\b/u, 'ygg-play/SKILL.md 的 stage 指令须包含 --input 与 --input-file');
+  assert.match(playSkill, /开场轮/u, 'ygg-play/SKILL.md 须说明仅无玩家发言的开场轮可省略输入');
+  assert.match(playSkill, /输入已随 `stage` 落盘/u, 'ygg-play/SKILL.md 须在完成标准核验输入落盘');
+  assert.match(playBookkeeper, /空壳事件/u, 'bookkeeper-agent.md 须防空壳事件');
+  assert.match(playBookkeeper, /不填角色名/u, 'bookkeeper-agent.md 须禁将角色名写入关键词');
+  assert.match(playBookkeeper, /实际参与者/u, 'bookkeeper-agent.md 须指明角色归属由实际参与者承载');
+  assert.match(playBookkeeper, /`世界扩展`/u, 'bookkeeper-agent.md 须提醒经世界扩展建档重要新人物');
+  assert.match(playBookkeeper, /2–6 字核心物象短名/u, 'bookkeeper-agent.md 须要求伏笔短 ID');
+  assert.match(playBookkeeper, /固定同行队友/u, 'bookkeeper-agent.md 须禁止无脑挂靠固定同行队友');
+  assert.match(playBookkeeper, /跨日\/换场时空一致/u, 'bookkeeper-agent.md 须约束跨日时空一致');
+  assert.match(playNarrative, /意象轮换/u, 'narrative-rules.md 须含意象轮换防复读锚点');
+  assert.match(playSandbox, /初始角色建档要点/u, 'sandbox-spec.md 须含初始角色建档要点');
+  assert.match(playSandbox, /600 字/u, 'sandbox-spec.md 须含角色印象 600 字预算');
+  assert.match(playSandbox, /数字等级/u, 'sandbox-spec.md 须提醒避免写入冲突的数字等级');
+
+  // 共享速查页与 README / skills/README.md 同步 16 Skill 与 0.3.2
   const toolsDoc = await fs.readFile(path.join(REPO_ROOT, 'skills/shared/工具与检查.md'), 'utf8');
   assert.match(toolsDoc, /十六个官方 Skill/u);
   assert.match(toolsDoc, /ygg map/u);
@@ -409,7 +430,7 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(redlinesDoc, /十六个官方 Skill/u);
   const rootReadme = await fs.readFile(path.join(REPO_ROOT, 'README.md'), 'utf8');
   assert.match(rootReadme, /16 个/u);
-  assert.match(rootReadme, /0\.3\.1/u);
+  assert.match(rootReadme, /0\.3\.2/u);
   assert.match(rootReadme, />=1\.0\.3/u);
   assert.match(rootReadme, /ygg norms/u);
   assert.match(rootReadme, /ygg novel config/u);
@@ -425,7 +446,7 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(rootReadme, /ygg novel play/u);
   assert.match(rootReadme, /ygg novel adapt/u);
   const skillsReadme = await fs.readFile(path.join(REPO_ROOT, 'skills/README.md'), 'utf8');
-  assert.match(skillsReadme, /v0\.3\.1/u);
+  assert.match(skillsReadme, /v0\.3\.2/u);
   assert.match(skillsReadme, /16 个/u);
   assert.match(skillsReadme, /ygg-map/u);
   assert.match(skillsReadme, /ygg-novel/u);
