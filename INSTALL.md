@@ -6,18 +6,18 @@
 
 ## 安装范围
 
-用户未指定范围时，默认安装**全套 15 项技能**。若用户对范围表示不确定，可先简短确认是否只需安装部分板块，再执行安装。多组场景可合并去重后一次安装。
+用户未指定范围时，默认安装**全套 16 项技能**。若用户对范围表示不确定，可先简短确认是否只需安装部分板块，再执行安装。多组场景可合并去重后一次安装。
 
 | 用户场景 | 安装组合 | 对应技能 ID（`skills/<id>/`） |
 |---|---|---|
-| 默认全套 | 全套（15 项） | `ygg-guide`, `ygg-read`, `ygg-foundation`, `ygg-entries`, `ygg-skeleton`, `ygg-profile`, `ygg-scenes`, `ygg-edit`, `ygg-play`, `ygg-novel`, `ygg-migrate`, `ygg-theme`, `ygg-pack`, `ygg-playtest`, `ygg-canonize` |
+| 默认全套 | 全套（16 项） | `ygg-guide`, `ygg-read`, `ygg-foundation`, `ygg-entries`, `ygg-skeleton`, `ygg-profile`, `ygg-scenes`, `ygg-edit`, `ygg-map`, `ygg-play`, `ygg-novel`, `ygg-migrate`, `ygg-theme`, `ygg-pack`, `ygg-playtest`, `ygg-canonize` |
 | 只装写作 | 写作（1 项） | `ygg-novel` |
 | 只装扮演 | 扮演（1 项） | `ygg-play` |
 | 只装写作与扮演 | 写作扮演协同（2 项） | `ygg-novel`, `ygg-play` |
-| 只装世界构筑 | 世界构筑（8 项） | `ygg-guide`, `ygg-read`, `ygg-foundation`, `ygg-entries`, `ygg-skeleton`, `ygg-profile`, `ygg-scenes`, `ygg-edit`（日常局部修订可单装 `ygg-edit`） |
+| 只装世界构筑 | 世界构筑（9 项） | `ygg-guide`, `ygg-read`, `ygg-foundation`, `ygg-entries`, `ygg-skeleton`, `ygg-profile`, `ygg-scenes`, `ygg-edit`, `ygg-map`（日常局部修订可单装 `ygg-edit`，空间测距与底图可单装 `ygg-map`） |
 | 扩展酒馆角色卡 | SillyTavern 适配（5 项） | `ygg-migrate`, `ygg-theme`, `ygg-pack`, `ygg-playtest`, `ygg-canonize` |
 
-表内 15 项技能与仓根 [`catalog.json`](catalog.json) 登记清单一致；常见自然语言需求（如「只安装写作和扮演技能」「只安装写作技能」「只安装世界构筑技能」「同时安装 SillyTavern 适配技能」）直接按上表映射到对应 `skills/ygg-*` 目录。
+表内 16 项技能与仓根 [`catalog.json`](catalog.json) 登记清单一致；常见自然语言需求（如「只安装写作和扮演技能」「只安装写作技能」「只安装世界构筑技能」「只安装空间地图技能」「同时安装 SillyTavern 适配技能」）直接按上表映射到对应 `skills/ygg-*` 目录。
 
 ## 命令行工具
 
@@ -46,7 +46,7 @@
 优先使用 `npx skills add` 安装。根据用户意图决定装到当前作品目录，还是全局技能目录（命令支持时可附 `-g`）。
 
 ```sh
-# 安装全套 15 项技能（默认）
+# 安装全套 16 项技能（默认）
 npx skills add groundgrounder/yggdrasill-skills
 
 # 按需选装（示例：写作扮演协同）
@@ -74,6 +74,6 @@ npx skills add groundgrounder/yggdrasill-skills \
 
 ## 安装核验
 
-1. **核验命令行工具**：运行 `ygg --version`，确认输出正常且版本号 **>= `1.0.3`**，满足 [`catalog.json`](catalog.json) 的 `compatibleEngineRange`。安装范围包含 `ygg-novel` 时，额外运行 `ygg novel --help` 并确认退出码为 `0`；包含 `ygg-play` 时，额外运行 `ygg play --help` 并确认退出码为 `0`。仅装 `ygg-read` 且明确跳过命令行安装时，在此注明已跳过。
+1. **核验命令行工具**：运行 `ygg --version`，确认输出正常且版本号 **>= `1.0.3`**，满足 [`catalog.json`](catalog.json) 的 `compatibleEngineRange`。安装范围包含 `ygg-novel` 时，额外运行 `ygg novel --help` 并确认退出码为 `0`；包含 `ygg-play` 时，额外运行 `ygg play --help` 并确认退出码为 `0`；包含 `ygg-map` 时，额外运行 `ygg map --help` 并确认退出码为 `0`（`ygg map` 子命令需 `Yggdrasill >= 1.1.0` 或最新主仓 `main`，若当前环境为 `1.0.3` 且缺少 `ygg map`，请升级主仓或安装最新 `main`）。仅装 `ygg-read` 且明确跳过命令行安装时，在此注明已跳过。
 2. **核验技能文件**：检查目标技能目录下每个已选 `ygg-*/SKILL.md` 均已存在，并核对对应技能的 `references/`, `scripts/` 子目录已完整复制（各技能子目录清单见 [`catalog.json`](catalog.json) 中的 `hasReferences`, `hasScripts` 字段）。
 3. **回报安装结果**：向用户简明列出已安装技能清单、安装位置与 `ygg` 版本号，并附 1–2 句起手使用示例（例如用 `ygg-guide` 梳理作品进度或选择起步路径，用 `ygg-novel` 写作，用 `ygg-play` 扮演）。若本次执行了旧版升级，顺带注明由旧版本升至新版本。

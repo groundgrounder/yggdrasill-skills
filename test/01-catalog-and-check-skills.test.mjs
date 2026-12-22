@@ -108,16 +108,16 @@ async function setEngineRange(root, compatibleEngineRange) {
 test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', async () => {
   const result = await checkSkills(REPO_ROOT);
   assert.deepEqual(result.errors, [], `不应有任何校验错误：${JSON.stringify(result.errors)}`);
-  assert.equal(result.skillCount, 15);
-  assert.equal(result.catalogSkills, 15);
-  assert.ok(result.files.length >= 38);
+  assert.equal(result.skillCount, 16);
+  assert.equal(result.catalogSkills, 16);
+  assert.ok(result.files.length >= 40);
   assert.ok(result.files.includes('INSTALL.md'), 'checkSkills 应自动收录仓根 INSTALL.md');
   assert.ok(result.linkCount > 0);
 
   // CLI --json 与默认文本输出
   const {stdout: jsonOut} = await execFileAsync(process.execPath, [CHECK_SCRIPT, '--json'], {cwd: REPO_ROOT});
   const parsed = JSON.parse(jsonOut);
-  assert.equal(parsed.skillCount, 15);
+  assert.equal(parsed.skillCount, 16);
   assert.deepEqual(parsed.errors, []);
 
   let textOut = '';
@@ -126,15 +126,15 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
     stderr: {write: () => {}},
   });
   assert.equal(code, 0);
-  assert.match(textOut, /check-skills: 15 个 Skill.*0 错误/u);
+  assert.match(textOut, /check-skills: 16 个 Skill.*0 错误/u);
 
-  // 核验 package.json 与 catalog.json 版本、四板块与 15 项明细
+  // 核验 package.json 与 catalog.json 版本、四板块与 16 项明细
   const pkg = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '0.2.4');
+  assert.equal(pkg.version, '0.3.0');
 
   const catalog = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'catalog.json'), 'utf8'));
   assert.equal(catalog.schemaVersion, 1);
-  assert.equal(catalog.version, '0.2.4');
+  assert.equal(catalog.version, '0.3.0');
   assert.equal(catalog.compatibleEngineRange, '>=1.0.3');
   assert.deepEqual(catalog.categories.map(c => c.id), ['worldbuilding', 'play', 'novel', 'sillytavern']);
   assert.equal(catalog.categories.find(c => c.id === 'play').displayName, '扮演');
@@ -144,7 +144,7 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
   const byCat = id => catalog.skills.filter(s => s.category === id).map(s => s.id);
   assert.deepEqual(byCat('worldbuilding'), [
     'ygg-guide', 'ygg-read', 'ygg-foundation', 'ygg-entries',
-    'ygg-skeleton', 'ygg-profile', 'ygg-scenes', 'ygg-edit',
+    'ygg-skeleton', 'ygg-profile', 'ygg-scenes', 'ygg-edit', 'ygg-map',
   ]);
   assert.deepEqual(byCat('play'), ['ygg-play']);
   assert.deepEqual(byCat('novel'), ['ygg-novel']);
@@ -152,12 +152,26 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
     'ygg-migrate', 'ygg-theme', 'ygg-pack', 'ygg-playtest', 'ygg-canonize',
   ]);
   for (const s of catalog.skills) {
-    assert.equal(s.optional, s.category === 'sillytavern');
+    assert.equal(s.optional, s.category === 'sillytavern' || s.id === 'ygg-map');
     const skillMd = await fs.readFile(path.join(REPO_ROOT, s.entryFile), 'utf8');
     const fm = parseFrontmatter(skillMd);
     assert.equal(fm.ok, true, `${s.entryFile} frontmatter 应合法`);
     assert.equal(fm.data.name, s.id, `${s.entryFile} frontmatter name 应严格等于 ${s.id}`);
   }
+
+  const mapSkillMeta = catalog.skills.find(s => s.id === 'ygg-map');
+  assert.equal(mapSkillMeta.displayName, '空间地图');
+  assert.equal(mapSkillMeta.hasReferences, true);
+  assert.equal(mapSkillMeta.hasScripts, false);
+  assert.equal(mapSkillMeta.optional, true);
+  assert.deepEqual(mapSkillMeta.requiredTools, [
+    'ygg map tree',
+    'ygg map distance',
+    'ygg map slice',
+    'ygg map canvas',
+    'ygg map validate-svg',
+    'ygg check',
+  ]);
 
   const readSkillMeta = catalog.skills.find(s => s.id === 'ygg-read');
   assert.equal(readSkillMeta.hasReferences, true, 'ygg-read 应声明 hasReferences: true');
@@ -200,7 +214,7 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
   assert.match(ciYml, /npm run check:skills/u);
   assert.match(ciYml, /npm test/u);
 
-  // 核验仓根 INSTALL.md 完整覆盖环境要求、安装命令、15 项技能 ID 与完整目录回退提醒
+  // 核验仓根 INSTALL.md 完整覆盖环境要求、安装命令、16 项技能 ID 与完整目录回退提醒
   const installDoc = await fs.readFile(path.join(REPO_ROOT, 'INSTALL.md'), 'utf8');
   assert.ok(installDoc.includes('Node.js >= 20'), 'INSTALL.md 应标明 Node.js >= 20 环境要求');
   assert.ok(
@@ -224,6 +238,8 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
   assert.match(installDoc, /npm ci && npm link/u, 'INSTALL.md 应给出 npm link 本地源更新路径');
   assert.match(installDoc, /ygg novel --help/u, 'INSTALL.md 应按范围核验 ygg novel 子命令');
   assert.match(installDoc, /ygg play --help/u, 'INSTALL.md 应按范围核验 ygg play 子命令');
+  assert.match(installDoc, /ygg map --help/u, 'INSTALL.md 应按范围核验 ygg map 子命令');
+  assert.match(installDoc, /1\.1\.0/u, 'INSTALL.md 应注明 ygg map 需 Yggdrasill >= 1.1.0');
 });
 
 test('核心实战红线、双路径分流、口径校准与 0 退役指引残留守卫', async () => {
@@ -308,16 +324,20 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(playSandbox, /"扮演偏好":/u, 'sandbox-spec.md 示例应使用首选键 扮演偏好');
   assert.match(playSandbox, /`游玩偏好`/u, 'sandbox-spec.md 应说明兼容旧键 游玩偏好');
 
-  // 共享速查页与 README / skills/README.md 同步 15 Skill 与 0.2.4
+  // 共享速查页与 README / skills/README.md 同步 16 Skill 与 0.3.0
   const toolsDoc = await fs.readFile(path.join(REPO_ROOT, 'skills/shared/工具与检查.md'), 'utf8');
-  assert.match(toolsDoc, /十五个官方 Skill/u);
+  assert.match(toolsDoc, /十六个官方 Skill/u);
+  assert.match(toolsDoc, /ygg map/u);
   assert.match(toolsDoc, /ygg novel/u);
   assert.match(toolsDoc, /docs\/参考\/小说\.md/u);
+  const redlinesDoc = await fs.readFile(path.join(REPO_ROOT, 'skills/shared/写作红线.md'), 'utf8');
+  assert.match(redlinesDoc, /十六个官方 Skill/u);
   const rootReadme = await fs.readFile(path.join(REPO_ROOT, 'README.md'), 'utf8');
-  assert.match(rootReadme, /15 个/u);
-  assert.match(rootReadme, /0\.2\.4/u);
+  assert.match(rootReadme, /16 个/u);
+  assert.match(rootReadme, /0\.3\.0/u);
   assert.match(rootReadme, />=1\.0\.3/u);
   assert.match(rootReadme, /--skill ygg-novel/u);
+  assert.match(rootReadme, /--skill ygg-map/u);
   assert.match(rootReadme, /\[`INSTALL\.md`\]\(INSTALL\.md\)/u);
   assert.ok(
     rootReadme.includes('请阅读 https://github.com/groundgrounder/yggdrasill-skills 中的 INSTALL.md，为我安装 Yggdrasill 官方技能与 ygg 命令行工具。'),
@@ -327,10 +347,59 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(rootReadme, /ygg novel play/u);
   assert.match(rootReadme, /ygg novel adapt/u);
   const skillsReadme = await fs.readFile(path.join(REPO_ROOT, 'skills/README.md'), 'utf8');
-  assert.match(skillsReadme, /v0\.2\.4/u);
-  assert.match(skillsReadme, /15 个/u);
+  assert.match(skillsReadme, /v0\.3\.0/u);
+  assert.match(skillsReadme, /16 个/u);
+  assert.match(skillsReadme, /ygg-map/u);
   assert.match(skillsReadme, /ygg-novel/u);
   assert.match(skillsReadme, /\(\.\.\/INSTALL\.md\)/u);
+
+  // ygg-map 契约与既有世界构筑技能联动断言
+  const mapSkill = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-map/SKILL.md'), 'utf8');
+  const mapRef = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-map/references/空间与底图规范.md'), 'utf8');
+  const mapFm = parseFrontmatter(mapSkill);
+  assert.equal(mapFm.ok, true);
+  assert.equal(mapFm.data.name, 'ygg-map');
+  assert.ok(mapFm.data.description.length <= 75, 'ygg-map description 须 <= 75 字符');
+  const mapLines = mapSkill.split(/\r?\n/);
+  const mapEffLines = mapLines.at(-1) === '' ? mapLines.slice(0, -1) : mapLines;
+  assert.ok(mapEffLines.length <= 100, `ygg-map SKILL.md 行数 ${mapEffLines.length} 须 <= 100`);
+  const mapBody = mapLines.slice(mapFm.endLine).join('\n').trim();
+  assert.ok(mapBody.length <= 3200, `ygg-map SKILL.md 正文字符 ${mapBody.length} 须 <= 3200`);
+  for (const sub of ['tree', 'distance', 'slice', 'canvas', 'validate-svg']) {
+    assert.match(mapSkill, new RegExp(`ygg map ${sub}\\b`, 'u'), `ygg-map SKILL.md 缺少 ygg map ${sub}`);
+    assert.match(mapRef, new RegExp(`ygg map ${sub}\\b`, 'u'), `空间与底图规范.md 缺少 ygg map ${sub}`);
+  }
+  for (const toolName of ['ygg_map_tree', 'ygg_map_distance', 'ygg_map_slice', 'ygg_map_canvas', 'ygg_map_save_svg_basemap', 'ygg_check']) {
+    assert.ok(mapSkill.includes(toolName), `ygg-map SKILL.md 缺少内置工具 ${toolName}`);
+    assert.ok(mapRef.includes(toolName), `空间与底图规范.md 缺少内置工具 ${toolName}`);
+  }
+  for (const cssVar of [
+    'var(--ygg-paper)',
+    'var(--ygg-land)',
+    'var(--ygg-water)',
+    'var(--ygg-ink)',
+    'var(--ygg-ink-muted)',
+    'var(--ygg-accent)',
+    'var(--ygg-border)',
+  ]) {
+    assert.ok(mapSkill.includes(cssVar), `ygg-map SKILL.md 缺少语义变量 ${cssVar}`);
+    assert.ok(mapRef.includes(cssVar), `空间与底图规范.md 缺少语义变量 ${cssVar}`);
+  }
+  assert.match(mapRef, /foreignObject/u, '空间与底图规范.md 应说明禁用 foreignObject');
+  assert.match(mapRef, /script/u, '空间与底图规范.md 应说明禁用 script');
+  assert.match(mapSkill, /指北针/u, 'ygg-map SKILL.md 应提示不重复绘制指北针');
+  assert.match(mapSkill, /比例尺/u, 'ygg-map SKILL.md 应提示不重复绘制比例尺');
+  assert.match(mapSkill, /1\.1\.0/u, 'ygg-map SKILL.md 应注明 ygg map 需 >= 1.1.0');
+  for (const linkedRel of [
+    'skills/ygg-foundation/SKILL.md',
+    'skills/ygg-foundation/references/声明与写作要点.md',
+    'skills/ygg-entries/SKILL.md',
+    'skills/ygg-entries/references/条目与红线.md',
+    'skills/ygg-guide/SKILL.md',
+  ]) {
+    const linkedText = await fs.readFile(path.join(REPO_ROOT, linkedRel), 'utf8');
+    assert.ok(linkedText.includes('ygg-map'), `${linkedRel} 应补入 ygg-map 指引`);
+  }
 
   // 全仓 Markdown 零 ygg view、零 Yggdrasill Studio、零 ../docs/ 跨仓相对路径；技能目录内零 ../ 跨目录链接与零宿主专名
   const mdFiles = (await checkSkills(REPO_ROOT)).files;
@@ -566,5 +635,38 @@ test('check-skills.mjs 新增 4 项门禁负例：orphan-reference、doc-version
   assert.ok(
     legacyErrors.some(e => e.file === 'skills/ygg-play/SKILL.md' && e.detail.includes('## 游玩叙事与本局偏好')),
     '应拦截 ygg-play 中的 ## 游玩叙事与本局偏好',
+  );
+});
+
+test('check-skills.mjs 负例契约：optional 误标与 0.3.x 板块计数失配拦截', async t => {
+  // 1. worldbuilding 下非白名单技能误标 optional: true 须被拦截
+  const optTmp = await makeTempDir(t, 'ygg-skills-opt-neg-');
+  await createMinimalValidRepo(optTmp);
+  const optCatalogPath = path.join(optTmp, 'catalog.json');
+  const optCatalog = JSON.parse(await fs.readFile(optCatalogPath, 'utf8'));
+  optCatalog.skills[0].optional = true;
+  await fs.writeFile(optCatalogPath, `${JSON.stringify(optCatalog, null, 2)}\n`, 'utf8');
+  const optRes = await checkSkills(optTmp);
+  assert.ok(
+    optRes.errors.some(e => e.rule === 'catalog-skills' && e.detail.includes('optional')),
+    'worldbuilding 非白名单技能误标 optional: true 应被拦截',
+  );
+
+  // 2. 0.3.x 板块计数失配须被拦截（worldbuilding 应为 9）
+  const countTmp = await makeTempDir(t, 'ygg-skills-count03-neg-');
+  await createMinimalValidRepo(countTmp);
+  const countCatalogPath = path.join(countTmp, 'catalog.json');
+  const countCatalog = JSON.parse(await fs.readFile(countCatalogPath, 'utf8'));
+  countCatalog.version = '0.3.0';
+  await fs.writeFile(countCatalogPath, `${JSON.stringify(countCatalog, null, 2)}\n`, 'utf8');
+  await fs.writeFile(
+    path.join(countTmp, 'README.md'),
+    '# Demo\n\n当前版本 `0.3.0`，兼容引擎 `>=0.8.1`。见 [Demo Skill](skills/ygg-demo/SKILL.md#示例节)。\n',
+    'utf8',
+  );
+  const countRes = await checkSkills(countTmp);
+  assert.ok(
+    countRes.errors.some(e => e.rule === 'catalog-count' && e.detail.includes('worldbuilding') && e.detail.includes('9')),
+    '0.3.0 板块计数失配应命中 catalog-count',
   );
 });

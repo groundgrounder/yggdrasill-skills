@@ -1,6 +1,6 @@
 # yggdrasill-skills
 
-Yggdrasill 官方 AI Agent 技能集，面向写作、扮演与世界书维护提供 15 个独立技能与配套离线脚本。
+Yggdrasill 官方 AI Agent 技能集，面向写作、扮演与世界书维护提供 16 个独立技能与配套离线脚本。
 
 在 Antigravity, Claude Code, Codex, Cursor 等外部 AI Agent 中发送下面这句话，即可由 Agent 完成官方技能集与 `ygg` 命令行工具安装：
 
@@ -10,7 +10,7 @@ Yggdrasill 官方 AI Agent 技能集，面向写作、扮演与世界书维护�
 
 按需选装时，在句尾补充场景即可（如「只安装写作和扮演技能」「只安装写作技能」「只安装世界构筑技能」「同时安装 SillyTavern 适配技能」）。供 AI Agent 读取的完整步骤与手动回退说明见 [`INSTALL.md`](INSTALL.md)。
 
-所有技能按四大板块登记在机读清单 [`catalog.json`](catalog.json)（当前版本 `0.2.4`，兼容引擎 `>=1.0.3`）中。外部 AI Agent 可按需安装单个技能或整套技能；主仓 [`groundgrounder/Yggdrasill`](https://github.com/groundgrounder/Yggdrasill) 客户端在构建阶段会将锁定版本的技能资产内置进应用，供内置 Agent 离线调用，无需额外配置命令行。
+所有技能按四大板块登记在机读清单 [`catalog.json`](catalog.json)（当前版本 `0.3.0`，兼容引擎 `>=1.0.3`；其中可选技能 `ygg-map` 的 `ygg map` 子命令需 `>=1.1.0` 或最新主仓 `main`）中。外部 AI Agent 可按需安装单个技能或整套技能；主仓 [`groundgrounder/Yggdrasill`](https://github.com/groundgrounder/Yggdrasill) 客户端在构建阶段会将锁定版本的技能资产内置进应用，供内置 Agent 离线调用，无需额外配置命令行。
 
 - **共享世界书**：写作（`ygg-novel`）与扮演（`ygg-play`）共用同一份本地世界书，既可从一句话灵感开始扮演并导出标准世界书，也可按分层流程搭建长篇世界观并反复推演分支。
 - **SillyTavern 可选适配**：导入已有角色卡、定制外观、离线打包、检查打包卡与导入外部 `.jsonl` 聊天记录归入可选扩展板块，不介入日常写作或扮演。
@@ -21,9 +21,9 @@ Yggdrasill 官方 AI Agent 技能集，面向写作、扮演与世界书维护�
 
 仓内共享速查见 [`skills/shared/工具与检查.md`](skills/shared/工具与检查.md) 与 [`skills/shared/写作红线.md`](skills/shared/写作红线.md)，完整目录与流程速览见 [`skills/README.md`](skills/README.md)。每个 `skills/ygg-*` 目录均包含自身所需的参考文档与脚本，可脱离仓库单独安装运行。
 
-### 1. 世界构筑（`worldbuilding`，8 个）
+### 1. 世界构筑（`worldbuilding`，9 个）
 
-从零搭建或整理作品设定，建立角色、地点与事件脉络，兼顾轻量原创起步与大型改编作品的 `0→4b` 分层构筑。
+从零搭建或整理作品设定，建立角色、地点与事件脉络，兼顾轻量原创起步与大型改编作品的 `0→4b` 分层构筑（`ygg-map` 为可选空间地图技能）。
 
 | Skill | 名称 | 职责 | 入口 |
 |---|---|---|---|
@@ -35,6 +35,7 @@ Yggdrasill 官方 AI Agent 技能集，面向写作、扮演与世界书维护�
 | `ygg-profile` | 角色档案 | 按阶段编写角色基本信息与人物关系，保持当前阶段视角一致 | [`skills/ygg-profile/SKILL.md`](skills/ygg-profile/SKILL.md) |
 | `ygg-scenes` | 事件正文 | 补充事件详细经过、人物位置与经典对白，完善场景细节 | [`skills/ygg-scenes/SKILL.md`](skills/ygg-scenes/SKILL.md) |
 | `ygg-edit` | 局部修订 | 按改动影响范围局部修改既有设定或正文，并执行必要校验 | [`skills/ygg-edit/SKILL.md`](skills/ygg-edit/SKILL.md) |
+| `ygg-map`（可选） | 空间地图 | 规划物理尺度、地点坐标与通道，测距核验并绘制对齐的静态安全 SVG 底图 | [`skills/ygg-map/SKILL.md`](skills/ygg-map/SKILL.md) |
 
 ### 2. 扮演（`play`，1 个）
 
@@ -68,17 +69,17 @@ Yggdrasill 官方 AI Agent 技能集，面向写作、扮演与世界书维护�
 
 ## 安装方式
 
-本仓库遵循通用 Agent Skills（`SKILL.md`）格式。外部 AI Agent 可直接按首屏的一句话提示词读取 [`INSTALL.md`](INSTALL.md) 完成 `ygg` 命令行工具与技能安装，未指定范围时默认安装全套 15 项技能。
+本仓库遵循通用 Agent Skills（`SKILL.md`）格式。外部 AI Agent 可直接按首屏的一句话提示词读取 [`INSTALL.md`](INSTALL.md) 完成 `ygg` 命令行工具与技能安装，未指定范围时默认安装全套 16 项技能。
 
 ### 场景选装
 
 | 场景 | 技能范围 | 核心用途 |
 |---|---|---|
-| 全套 | 全部 15 项 | 覆盖世界构筑、扮演、写作与 SillyTavern 适配全流程 |
+| 全套 | 全部 16 项 | 覆盖世界构筑（含可选空间地图）、扮演、写作与 SillyTavern 适配全流程 |
 | 仅写作 | `ygg-novel` | 管理 `<作品目录>/小说/` 下的章节与分支故事线，按当前角色视角续写正文，调用隔离子代理检查设定冲突并同步设定，导出为 Markdown, TXT 或 EPUB 3 文件 |
 | 双引擎协同 | `ygg-novel`, `ygg-play` | 在写作与扮演间双向切换；卡文时用 `ygg novel play` 从当前章节开始扮演，推演出满意片段后再用 `ygg novel adapt` 整理为正式章节并同步回世界书 |
 | 仅扮演 | `ygg-play` | 从零设定开始扮演、挂载既有世界书或成品卡、快转普通 SillyTavern 角色卡，并用 `ygg play export` 导出续章世界书 |
-| 仅世界构筑 | 世界构筑 8 项 | 从零搭建或分层整理作品设定；日常局部修订既有设定时可单装 `ygg-edit` |
+| 仅世界构筑 | 世界构筑 9 项 | 从零搭建或分层整理作品设定（含可选 `ygg-map`）；日常局部修订可单装 `ygg-edit`，空间测距与底图可单装 `ygg-map` |
 | SillyTavern 适配 | 可选扩展 5 项 | 导入已有角色卡、定制外观、离线打包、检查打包卡与导入聊天记录 |
 
 <details>
@@ -103,13 +104,14 @@ Yggdrasill 官方 AI Agent 技能集，面向写作、扮演与世界书维护�
 2. 安装官方技能：
 
    ```sh
-   # 安装全套 15 项技能
+   # 安装全套 16 项技能
    npx skills add groundgrounder/yggdrasill-skills
 
-   # 按需单装写作、扮演或双引擎协同
+   # 按需单装写作、扮演、双引擎协同或空间地图
    npx skills add groundgrounder/yggdrasill-skills --skill ygg-novel
    npx skills add groundgrounder/yggdrasill-skills --skill ygg-play
    npx skills add groundgrounder/yggdrasill-skills --skill ygg-novel --skill ygg-play
+   npx skills add groundgrounder/yggdrasill-skills --skill ygg-map
    ```
 
 3. 手动目录复制：若当前环境不使用 `npx skills` 或宿主采用自定义技能目录，按 [`INSTALL.md`](INSTALL.md) 中的手动回退步骤浅克隆仓库并复制选中的 `skills/ygg-*` 完整目录（含 `SKILL.md`, `references/`, `scripts/`）。

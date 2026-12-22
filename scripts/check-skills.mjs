@@ -18,8 +18,15 @@ const PRIVACY_CHECKS = [
 ];
 
 const EXPECTED_CATEGORY_IDS = ['worldbuilding', 'play', 'novel', 'sillytavern'];
-const EXPECTED_SKILL_COUNTS = {
+const OPTIONAL_WORLD_SKILLS = new Set(['ygg-map']);
+const EXPECTED_SKILL_COUNTS_02 = {
   worldbuilding: 8,
+  play: 1,
+  novel: 1,
+  sillytavern: 5,
+};
+const EXPECTED_SKILL_COUNTS_03 = {
+  worldbuilding: 9,
   play: 1,
   novel: 1,
   sillytavern: 5,
@@ -406,13 +413,13 @@ async function validateCatalog(absRoot, errors) {
       if (!Array.isArray(item.requiredTools) || !item.requiredTools.every(t => typeof t === 'string' && t.trim())) {
         errors.push({rule: 'catalog-skills', file: 'catalog.json', line: 1, detail: `${id} 的 requiredTools 须为非空字符串数组`});
       }
-      const expectedOptional = item.category === 'sillytavern';
+      const expectedOptional = item.category === 'sillytavern' || OPTIONAL_WORLD_SKILLS.has(item.id);
       if (typeof item.optional !== 'boolean' || item.optional !== expectedOptional) {
         errors.push({
           rule: 'catalog-skills',
           file: 'catalog.json',
           line: 1,
-          detail: `${id} 的 optional 应为 ${expectedOptional}（酒馆扩展组为 true，其余为 false）`,
+          detail: `${id} 的 optional 应为 ${expectedOptional}（酒馆扩展组与显式可选世界构筑技能为 true，其余为 false）`,
         });
       }
       if (!(await isRegularFile(path.join(absRoot, expectedEntry)))) {
@@ -430,8 +437,13 @@ async function validateCatalog(absRoot, errors) {
         errors.push({rule: 'catalog-mismatch', file: 'catalog.json', line: 1, detail: `catalog.json 注册的 ${id} 在 skills/ 中不存在对应目录`});
       }
     }
-    if (/^0\.2\.\d+$/.test(catalog.version)) {
-      for (const [catId, expectedCount] of Object.entries(EXPECTED_SKILL_COUNTS)) {
+    const expectedCounts = /^0\.2\.\d+$/.test(catalog.version)
+      ? EXPECTED_SKILL_COUNTS_02
+      : /^0\.3\.\d+$/.test(catalog.version)
+        ? EXPECTED_SKILL_COUNTS_03
+        : null;
+    if (expectedCounts) {
+      for (const [catId, expectedCount] of Object.entries(expectedCounts)) {
         if (categoryCounts[catId] !== expectedCount) {
           errors.push({
             rule: 'catalog-count',

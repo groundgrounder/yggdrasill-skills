@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.2.4",
+  "version": "0.3.0",
   "compatibleEngineRange": ">=1.0.3",
   "categories": [
     {
@@ -158,6 +158,25 @@
         "ygg migrate"
       ],
       "optional": false
+    },
+    {
+      "id": "ygg-map",
+      "dir": "skills/ygg-map",
+      "category": "worldbuilding",
+      "displayName": "空间地图",
+      "summary": "规划物理尺度、地点坐标与通道，测距核验并绘制对齐的静态安全 SVG 底图。",
+      "entryFile": "skills/ygg-map/SKILL.md",
+      "hasReferences": true,
+      "hasScripts": false,
+      "requiredTools": [
+        "ygg map tree",
+        "ygg map distance",
+        "ygg map slice",
+        "ygg map canvas",
+        "ygg map validate-svg",
+        "ygg check"
+      ],
+      "optional": true
     },
     {
       "id": "ygg-play",
