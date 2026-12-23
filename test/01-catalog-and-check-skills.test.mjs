@@ -130,11 +130,11 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
 
   // 核验 package.json 与 catalog.json 版本、四板块与 16 项明细
   const pkg = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '0.3.2');
+  assert.equal(pkg.version, '0.3.3');
 
   const catalog = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'catalog.json'), 'utf8'));
   assert.equal(catalog.schemaVersion, 1);
-  assert.equal(catalog.version, '0.3.2');
+  assert.equal(catalog.version, '0.3.3');
   assert.equal(catalog.compatibleEngineRange, '>=1.0.3');
   assert.deepEqual(catalog.categories.map(c => c.id), ['worldbuilding', 'play', 'novel', 'sillytavern']);
   assert.equal(catalog.categories.find(c => c.id === 'play').displayName, '扮演');
@@ -411,12 +411,18 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(playBookkeeper, /2–6 字核心物象短名/u, 'bookkeeper-agent.md 须要求伏笔短 ID');
   assert.match(playBookkeeper, /固定同行队友/u, 'bookkeeper-agent.md 须禁止无脑挂靠固定同行队友');
   assert.match(playBookkeeper, /跨日\/换场时空一致/u, 'bookkeeper-agent.md 须约束跨日时空一致');
+  assert.match(playBookkeeper, /80–120 字/u, 'bookkeeper-agent.md 须约束摘要字数精炼');
+  assert.match(playBookkeeper, /常驻装备名、招牌技能名或泛设定词/u, 'bookkeeper-agent.md 须禁将装备名与技能名写入关键词');
+  assert.match(playBookkeeper, /先 `移除`[^\n]*旧 `体貌变化`[^\n]*再 `新增`/u, 'bookkeeper-agent.md 须要求先移除旧体貌变化再新增');
+  assert.match(playBookkeeper, /`知识`[^\n]*单句精炼[^\n]*单句核心事实/u, 'bookkeeper-agent.md 须要求知识单句精炼');
+  assert.match(playBookkeeper, /`角色\.玩家\.<字段>`/u, 'bookkeeper-agent.md 须要求自建玩家主动写入角色.玩家.字段');
+  assert.match(playBookkeeper, /不把新主线借壳写进无关旧伏笔 ID/u, 'bookkeeper-agent.md 须禁止新线借壳复用旧伏笔 ID');
   assert.match(playNarrative, /意象轮换/u, 'narrative-rules.md 须含意象轮换防复读锚点');
   assert.match(playSandbox, /初始角色建档要点/u, 'sandbox-spec.md 须含初始角色建档要点');
   assert.match(playSandbox, /600 字/u, 'sandbox-spec.md 须含角色印象 600 字预算');
   assert.match(playSandbox, /数字等级/u, 'sandbox-spec.md 须提醒避免写入冲突的数字等级');
 
-  // 共享速查页与 README / skills/README.md 同步 16 Skill 与 0.3.2
+  // 共享速查页与 README / skills/README.md 同步 16 Skill 与 0.3.3
   const toolsDoc = await fs.readFile(path.join(REPO_ROOT, 'skills/shared/工具与检查.md'), 'utf8');
   assert.match(toolsDoc, /十六个官方 Skill/u);
   assert.match(toolsDoc, /ygg map/u);
@@ -430,7 +436,7 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(redlinesDoc, /十六个官方 Skill/u);
   const rootReadme = await fs.readFile(path.join(REPO_ROOT, 'README.md'), 'utf8');
   assert.match(rootReadme, /16 个/u);
-  assert.match(rootReadme, /0\.3\.2/u);
+  assert.match(rootReadme, /0\.3\.3/u);
   assert.match(rootReadme, />=1\.0\.3/u);
   assert.match(rootReadme, /ygg norms/u);
   assert.match(rootReadme, /ygg novel config/u);
@@ -446,7 +452,7 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(rootReadme, /ygg novel play/u);
   assert.match(rootReadme, /ygg novel adapt/u);
   const skillsReadme = await fs.readFile(path.join(REPO_ROOT, 'skills/README.md'), 'utf8');
-  assert.match(skillsReadme, /v0\.3\.2/u);
+  assert.match(skillsReadme, /v0\.3\.3/u);
   assert.match(skillsReadme, /16 个/u);
   assert.match(skillsReadme, /ygg-map/u);
   assert.match(skillsReadme, /ygg-novel/u);
