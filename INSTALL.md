@@ -74,6 +74,6 @@ npx skills add groundgrounder/yggdrasill-skills \
 
 ## 安装核验
 
-1. **核验命令行工具**：运行 `ygg --version`，确认输出正常且版本号 **>= `1.0.3`**，满足 [`catalog.json`](catalog.json) 的 `compatibleEngineRange`。安装范围包含 `ygg-novel` 时，额外运行 `ygg novel --help` 并确认退出码为 `0`；包含 `ygg-play` 时，额外运行 `ygg play --help` 并确认退出码为 `0`（其中 `ygg norms` 与 `ygg novel config` 多预设与规范配置命令需最新主仓 `main` 或后续 `>=1.2.0`）；包含 `ygg-map` 时，额外运行 `ygg map --help` 并确认退出码为 `0`（`ygg map` 子命令需 `Yggdrasill >= 1.1.0` 或最新主仓 `main`，若当前环境为 `1.0.3` 且缺少 `ygg map`，请升级主仓或安装最新 `main`）。仅装 `ygg-read` 且明确跳过命令行安装时，在此注明已跳过。
+1. **核验命令行工具**：运行 `ygg --version`，确认输出正常且版本号 **>= `1.0.3`**，满足 [`catalog.json`](catalog.json) 的 `compatibleEngineRange`。安装范围包含 `ygg-novel` 时，额外运行 `ygg novel --help` 并确认退出码为 `0`；包含 `ygg-play` 时，额外运行 `ygg play --help` 并确认退出码为 `0`（其中 `ygg norms` 与 `ygg novel config` 多预设与规范配置命令需 `Yggdrasill >= 1.2.0`，若已装版本低于 `1.2.0`，请重新运行全局安装或 `nix profile upgrade` 升级至最新正式版）；包含 `ygg-map` 时，额外运行 `ygg map --help` 并确认退出码为 `0`（`ygg map` 子命令需 `Yggdrasill >= 1.1.0`，若当前环境低于 `1.1.0` 且缺少 `ygg map`，请重新运行全局安装或 `nix profile upgrade` 升级至最新正式版）。仅装 `ygg-read` 且明确跳过命令行安装时，在此注明已跳过。
 2. **核验技能文件**：检查目标技能目录下每个已选 `ygg-*/SKILL.md` 均已存在，并核对对应技能的 `references/`, `scripts/` 子目录已完整复制（各技能子目录清单见 [`catalog.json`](catalog.json) 中的 `hasReferences`, `hasScripts` 字段）。
 3. **回报安装结果**：向用户简明列出已安装技能清单、安装位置与 `ygg` 版本号，并附 1–2 句起手使用示例（例如用 `ygg-guide` 梳理作品进度或选择起步路径，用 `ygg-novel` 写作，用 `ygg-play` 扮演）。若本次执行了旧版升级，顺带注明由旧版本升至新版本。
