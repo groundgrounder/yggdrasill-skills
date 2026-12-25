@@ -81,8 +81,9 @@
 | `save` | `ygg norms save [项目目录] <分类> <预设名> (--file <文件> \| --content <文本>) [--title <标题>] [--summary <简介>] [--force] [--json]` |
 | `delete` | `ygg norms delete [项目目录] <分类> <预设名> [--json]`（只读内置不可删；删被绑定项会自动重置默认） |
 | `use` | `ygg norms use [项目目录] [--text-norms <关闭\|内置默认\|预设名>] [--style <不限定\|预设名>] [--json]` |
+| `import-st` | `ygg norms import-st [项目目录] --file <酒馆预设.json> [--all] [--category <文本规范\|文风\|旁白>] [--name <预设名>] [--title <标题>] [--summary <简介>] [--prompt-only] [--save] [--force] [--json]` |
 
-> 约束：分类参数亦接受 `text-norms` / `style` / `narrator`；禁止使用保留词（`关闭`、`off`、`inherit`、`跟随作品默认`、`不限定`、`builtin`、`内置默认`、`none`、`follow`）作为自定义预设名；拒绝符号链接与路径穿越。`ygg norms` 需最新主仓 `main`（或后续 `>=1.2.0`）。
+> 约束：分类参数亦接受 `text-norms` / `style` / `narrator`；禁止使用保留词（`关闭`、`off`、`inherit`、`跟随作品默认`、`不限定`、`builtin`、`内置默认`、`none`、`follow`）作为自定义预设名；拒绝符号链接与路径穿越。`ygg norms` 需 `Yggdrasill >= 1.2.0`。
 
 ## 从普通 SillyTavern 角色卡快转规格
 

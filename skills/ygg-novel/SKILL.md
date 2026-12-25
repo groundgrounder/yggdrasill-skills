@@ -28,11 +28,12 @@ description: 写作：编排章节与分支故事线、按视角续写润色、�
 
 ## 创作规范与文风共创
 
-`规范/` 与 `世界书/`、`小说/` 平级存放，零污染哈希；绑定按 `支线.yaml` → `书目.yaml` → `规范/配置.yaml` 三级继承（详见 [目录规范](references/novel-format.md) 与 [写作准则](references/writing-rules.md)）：
+`规范/` 与 `世界书/`、`小说/` 平级存放，不影响世界书哈希；绑定按 `支线.yaml` → `书目.yaml` → `规范/配置.yaml` 三级继承（详见 [目录规范](references/novel-format.md) 与 [写作准则](references/writing-rules.md)）：
 
 1. **查看或导出底稿**：`ygg norms list [项目目录] [--category <文本规范|文风>]` 与 `ygg norms show [项目目录] <类别> <名称> --raw`。
 2. **共创并保存预设**：与作者对话打磨规则后，执行 `ygg norms save [项目目录] <类别> <预设名> --file <文件> [--force]` 存入 `<作品目录>/规范/{文本规范,文风}/<预设名>.md`。
 3. **按作者选择绑定**：绑定为全作品共用默认（`ygg norms use [项目目录] [--text-norms ...] [--style ...]`），或仅绑定书目/指定故事线（`ygg novel config [--branch]`）。
+4. **导入 SillyTavern 预设**：外部 CLI 运行 `ygg norms import-st [项目目录] --file <酒馆预设.json>`（可配合 `--prompt-only` 或 `--save --category ... --name ...`）；客户端内置 Agent 先调用 `ygg_norms_parse_st_preset` 解析清洗，再存入 `规范/`。
 
 客户端内置 Agent 直接读写工作区 `规范/` 预设文件并与书目/故事线设置协作，无需命令行。
 

@@ -7,7 +7,7 @@ description: 空间地图：规划尺度、坐标通道、测距核验或绘制�
 
 可选的世界构筑技能：建立全书物理尺度、地点坐标与通道，按当前层画布对照表绘制对齐的静态安全 SVG 底图。字段写法、安全 SVG 子集、语义色表与位图校准见 [空间与底图规范](references/空间与底图规范.md)。
 
-**版本提示**：`ygg map` 子命令需 `Yggdrasill >= 1.1.0` 或最新主仓 `main`（未入 `PATH` 时用 `node <世界树仓库>/cli/ygg.mjs map ...`）；内置 Agent 直接使用 `ygg_map_*` 工具。
+**版本提示**：`ygg map` 子命令需 `Yggdrasill >= 1.1.0`（未入 `PATH` 时用 `node <世界树仓库>/cli/ygg.mjs map ...`）；内置 Agent 直接使用 `ygg_map_*` 工具。
 
 ## 核心原则
 
@@ -35,7 +35,7 @@ description: 空间地图：规划尺度、坐标通道、测距核验或绘制�
 
 ## 双宿主工具对照
 
-| 用途 | 外部 CLI（`>=1.1.0` 或最新主仓 `main`） | 客户端内置 Agent |
+| 用途 | 外部 CLI（`>=1.1.0`） | 客户端内置 Agent |
 |---|---|---|
 | 空间树与绑定概况 | `ygg map tree <世界书目录> [--json]` | `ygg_map_tree` |
 | 两地测距与耗时 | `ygg map distance <世界书目录> <起点ID> <终点ID> [--rate <行程>] [--json]` | `ygg_map_distance` |
