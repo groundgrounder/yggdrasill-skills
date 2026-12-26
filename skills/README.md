@@ -1,10 +1,10 @@
 # Yggdrasill 官方技能目录
 
-本目录存放 Yggdrasill 的全部官方 AI Agent 技能（当前 `v0.3.3` 共 16 个技能与 2 份仓内共享速查文档），按四大板块登记在仓根 [`catalog.json`](../catalog.json) 中。项目定位、按需安装方式与许可说明见仓根 [`README.md`](../README.md)。
+本目录存放 Yggdrasill 的全部官方 AI Agent 技能（当前 `v0.3.3`，含各独立技能与仓内共享速查文档），按四大板块登记在仓根 [`catalog.json`](../catalog.json) 中。项目定位、按需安装方式与许可说明见仓根 [`README.md`](../README.md)。
 
 ## 目录索引
 
-### 1. 世界构筑（9 个）
+### 1. 世界构筑
 
 从零搭建或整理作品设定，建立角色、地点与事件脉络（`ygg-map` 为可选空间地图技能）。
 
@@ -20,7 +20,7 @@
 | `ygg-edit` | 局部修订 | 按改动影响范围局部修改既有设定或正文，并执行必要校验 | [`ygg-edit/SKILL.md`](ygg-edit/SKILL.md) |
 | `ygg-map`（可选） | 空间地图 | 规划物理尺度、地点坐标与通道，测距核验并绘制对齐的静态安全 SVG 底图 | [`ygg-map/SKILL.md`](ygg-map/SKILL.md) |
 
-### 2. 扮演（1 个）
+### 2. 扮演
 
 按世界设定推进互动剧情，同步更新角色位置与事件状态。
 
@@ -28,7 +28,7 @@
 |---|---|---|---|
 | `ygg-play` | 扮演 | 开始自由互动扮演，支持中途撤销改动、同步状态与续写章节 | [`ygg-play/SKILL.md`](ygg-play/SKILL.md) |
 
-### 3. 写作（1 个）
+### 3. 写作
 
 按章与故事线推进正文写作，检查设定冲突并导出成书。
 
@@ -36,7 +36,7 @@
 |---|---|---|---|
 | `ygg-novel` | 写作 | 编排章节与分支故事线，按当前角色视角续写、检查并导出 | [`ygg-novel/SKILL.md`](ygg-novel/SKILL.md) |
 
-### 4. SillyTavern 适配（5 个）
+### 4. SillyTavern 适配
 
 可选扩展，用于导入已有 SillyTavern 角色卡、定制外观、打包检查与导入聊天记录。
 

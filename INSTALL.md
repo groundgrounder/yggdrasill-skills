@@ -6,23 +6,23 @@
 
 ## 安装范围
 
-用户未指定范围时，默认安装**全套 16 项技能**。若用户对范围表示不确定，可先简短确认是否只需安装部分板块，再执行安装。多组场景可合并去重后一次安装。
+用户未指定范围时，默认安装**全套技能**。若用户对范围表示不确定，可先简短确认是否只需安装部分板块，再执行安装。多组场景可合并去重后一次安装。
 
 | 用户场景 | 安装组合 | 对应技能 ID（`skills/<id>/`） |
 |---|---|---|
-| 默认全套 | 全套（16 项） | `ygg-guide`, `ygg-read`, `ygg-foundation`, `ygg-entries`, `ygg-skeleton`, `ygg-profile`, `ygg-scenes`, `ygg-edit`, `ygg-map`, `ygg-play`, `ygg-novel`, `ygg-migrate`, `ygg-theme`, `ygg-pack`, `ygg-playtest`, `ygg-canonize` |
-| 只装写作 | 写作（1 项） | `ygg-novel` |
-| 只装扮演 | 扮演（1 项） | `ygg-play` |
-| 只装写作与扮演 | 写作扮演协同（2 项） | `ygg-novel`, `ygg-play` |
-| 只装世界构筑 | 世界构筑（9 项） | `ygg-guide`, `ygg-read`, `ygg-foundation`, `ygg-entries`, `ygg-skeleton`, `ygg-profile`, `ygg-scenes`, `ygg-edit`, `ygg-map`（日常局部修订可单装 `ygg-edit`，空间测距与底图可单装 `ygg-map`） |
-| 扩展酒馆角色卡 | SillyTavern 适配（5 项） | `ygg-migrate`, `ygg-theme`, `ygg-pack`, `ygg-playtest`, `ygg-canonize` |
+| 默认全套 | 全套 | `ygg-guide`, `ygg-read`, `ygg-foundation`, `ygg-entries`, `ygg-skeleton`, `ygg-profile`, `ygg-scenes`, `ygg-edit`, `ygg-map`, `ygg-play`, `ygg-novel`, `ygg-migrate`, `ygg-theme`, `ygg-pack`, `ygg-playtest`, `ygg-canonize` |
+| 只装写作 | 写作 | `ygg-novel` |
+| 只装扮演 | 扮演 | `ygg-play` |
+| 只装写作与扮演 | 写作扮演协同 | `ygg-novel`, `ygg-play` |
+| 只装世界构筑 | 世界构筑 | `ygg-guide`, `ygg-read`, `ygg-foundation`, `ygg-entries`, `ygg-skeleton`, `ygg-profile`, `ygg-scenes`, `ygg-edit`, `ygg-map`（日常局部修订可单装 `ygg-edit`，空间测距与底图可单装 `ygg-map`） |
+| 扩展酒馆角色卡 | SillyTavern 适配 | `ygg-migrate`, `ygg-theme`, `ygg-pack`, `ygg-playtest`, `ygg-canonize` |
 
-表内 16 项技能与仓根 [`catalog.json`](catalog.json) 登记清单一致；常见自然语言需求（如「只安装写作和扮演技能」「只安装写作技能」「只安装世界构筑技能」「只安装空间地图技能」「同时安装 SillyTavern 适配技能」）直接按上表映射到对应 `skills/ygg-*` 目录。
+表内技能与仓根 [`catalog.json`](catalog.json) 登记清单一致；常见自然语言需求（如「只安装写作和扮演技能」「只安装写作技能」「只安装世界构筑技能」「只安装空间地图技能」「同时安装 SillyTavern 适配技能」）直接按上表映射到对应 `skills/ygg-*` 目录。
 
 ## 命令行工具
 
 1. **核对 Node.js 版本**：先运行 `node -v`，确认当前环境满足 **Node.js >= 20**。若未安装 Node.js 或主版本号低于 20，先停止后续步骤，提示用户升级 Node.js 后再继续。
-2. **检查现有版本**：运行 `ygg --version`，正常输出形如 `yggdrasill 1.0.3`。解析其中的语义版本号，并与仓根 [`catalog.json`](catalog.json) 中的 `compatibleEngineRange`（当前为 **`>=1.0.3`**）比对：仅当命令可用且已安装版本号 >= `1.0.3` 时，才跳过命令行安装，直接进入技能安装步骤；若未安装 `ygg`、命令执行失败，或已安装版本低于 `1.0.3`（例如旧版 `0.8.1` 缺少 `ygg novel` 子命令），不得跳过，必须执行下一步安装或升级。
+2. **检查现有版本**：运行 `ygg --version`，正常输出形如 `yggdrasill 1.0.3`。解析其中的语义版本号，并与仓根 [`catalog.json`](catalog.json) 中的 `compatibleEngineRange`（当前为 **`>=1.0.3`**）比对：仅当命令可用且已安装版本号 >= `1.0.3` 时，才跳过命令行安装，直接进入技能安装步骤；若未安装 `ygg`、命令执行失败，或已安装版本低于 `1.0.3`（例如旧版 `0.8.1` 缺少 `ygg novel` 子命令），不得跳过，必须执行下一步安装或升级。如需 MCP 服务接入（`ygg mcp`），需 `Yggdrasill >= 1.3.0`。
 3. **安装升级工具**：按系统环境选择对应命令；首次安装与旧版覆盖升级使用同一命令。
 
    ```sh
@@ -46,7 +46,7 @@
 优先使用 `npx skills add` 安装。根据用户意图决定装到当前作品目录，还是全局技能目录（命令支持时可附 `-g`）。
 
 ```sh
-# 安装全套 16 项技能（默认）
+# 安装全套技能（默认）
 npx skills add groundgrounder/yggdrasill-skills
 
 # 按需选装（示例：写作扮演协同）
