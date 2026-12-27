@@ -340,7 +340,7 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(novelWriting, /ygg novel adapt/u);
   assert.match(novelWriting, /ygg norms save/u);
 
-  // ygg-play 新底座契约、多预设共创、双宿主对照、动态伏笔纪律与兼容说明
+  // ygg-play 新底座契约、多预设共创、外部宿主边界、动态伏笔纪律与兼容说明
   const playSkill = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-play/SKILL.md'), 'utf8');
   const playNarrative = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-play/references/narrative-rules.md'), 'utf8');
   const playBookkeeper = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-play/references/bookkeeper-agent.md'), 'utf8');
@@ -349,7 +349,19 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(playSkill, /ygg novel play/u);
   assert.match(playSkill, /ygg novel adapt/u);
   assert.match(playSkill, /ygg-bookkeeper/u);
-  assert.match(playSkill, /run_isolated_subcall/u);
+  assert.doesNotMatch(playSkill, /客户端内置 Agent/u, 'ygg-play/SKILL.md 不应再包含过时的客户端内置 Agent 表述');
+  assert.doesNotMatch(playSkill, /run_isolated_subcall/u, 'ygg-play/SKILL.md 不应再包含过时的 run_isolated_subcall 表述');
+  assert.doesNotMatch(playBookkeeper, /客户端内置 Agent/u, 'bookkeeper-agent.md 不应再包含过时的客户端内置 Agent 表述');
+  assert.doesNotMatch(playBookkeeper, /run_isolated_subcall/u, 'bookkeeper-agent.md 不应再包含过时的 run_isolated_subcall 表述');
+  assert.match(playSkill, /外部独立 MCP 宿主/u);
+  assert.match(playSkill, /「扮演」模块/u);
+  assert.match(playSkill, /不加载 `ygg-play`/u);
+  assert.match(playBookkeeper, /## 外部 MCP 宿主流程/u);
+  assert.match(playBookkeeper, /「扮演」模块/u);
+  assert.match(guide, /外部命令行/u);
+  assert.match(guide, /外部 MCP/u);
+  assert.match(guide, /「扮演」模块/u);
+  assert.match(guide, /不加载 `ygg-play`/u);
   assert.match(playSkill, /define_subagent/u);
   assert.match(playSkill, /ygg play export/u);
   assert.match(playSkill, /创作规范与预设共创/u);
@@ -449,6 +461,8 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(rootReadme, /1\.3\.0/u);
   assert.match(rootReadme, /本机 CLI Agent/u);
   assert.match(rootReadme, /MCP 服务/u);
+  assert.match(rootReadme, /「扮演」工作台模块/u);
+  assert.match(rootReadme, /屏蔽 `ygg-play`/u);
   assert.match(rootReadme, /--skill ygg-novel/u);
   assert.match(rootReadme, /--skill ygg-map/u);
   assert.match(rootReadme, /\[`INSTALL\.md`\]\(INSTALL\.md\)/u);
@@ -467,6 +481,8 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   }
   assert.match(skillsReadme, /ygg-map/u);
   assert.match(skillsReadme, /ygg-novel/u);
+  assert.match(skillsReadme, /「扮演」工作台模块/u);
+  assert.match(skillsReadme, /屏蔽 `ygg-play`/u);
   assert.match(skillsReadme, /\(\.\.\/INSTALL\.md\)/u);
 
   // ygg-map 契约与既有世界构筑技能联动断言

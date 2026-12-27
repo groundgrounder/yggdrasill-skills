@@ -7,12 +7,14 @@ description: 扮演：零预设开局、挂载世界书或角色卡、快转酒�
 
 与玩家共享同一份本地世界书，支持零预设起局与挂载既有作品/角色卡。面向玩家一律用「扮演」「扮演偏好」「保存」「第 N 轮」。
 
-## 双宿主执行对照
+## 适用宿主与执行方式
 
-| 宿主 | 调用方式 | 后台记账 |
+| 宿主 | 调用方式 | 后台记账与边界 |
 |---|---|---|
 | **外部命令行宿主** | `ygg play ...`（未装则提示 `npm install -g github:groundgrounder/Yggdrasill` 或用 `node <世界树仓库>/cli/ygg.mjs play ...`） | 宿主**内置通用子代理**承担 `ygg-bookkeeper` |
-| **客户端内置 Agent** | 同用途工具 `ygg_play_*`（无临时文件与 `stage`） | `run_isolated_subcall` 隔离记账后 `ygg_play_commit` |
+| **外部独立 MCP 宿主** | `ygg mcp` 或外部接入的 `yggdrasill-mcp`，调用 `ygg_play_*` 与 `ygg_norms_*` | 宿主隔离子代理生成同步 JSON 后调用 `ygg_play_commit` |
+
+- **Yggdrasill 客户端边界**：客户端内的互动扮演由工作台独立的**「扮演」模块**直接承载，AI 助手不加载 `ygg-play`。若在客户端助手会话中被误触发，直接引导用户切换到工作台「扮演」页面，仅协助准备 `世界书/`、`地图/` 与 `规范/` 预设。
 
 默认存档目录为 `saves/`（或设 `YGG_PLAY_SAVES_DIR` / `--saves-dir`）。固定本局工作目录与存档 ID。
 
@@ -29,7 +31,7 @@ description: 扮演：零预设开局、挂载世界书或角色卡、快转酒�
 
 1. **取上下文**：`ygg play context <saveId> [--input <文本> | --input-file <文件>] --json` 读取上下文与 `preferences`。遇 `stage: "pending"` 先等后台记账完成，或经玩家同意 `ygg play stage <saveId> --clear` 后重取。
 2. **写纯正文并暂存**：按 [叙事准则](references/narrative-rules.md) 仅以玩家所见所知续写纯正文，无论 `turnOptions` 开关均停在现场镜头切口（不抛选项、不提问或集体定格收尾）。命令行宿主写 `<saves-dir>/.tmp/<saveId>/draft.txt` 后执行 `ygg play stage <saveId> --narration-file <正文文件> --input <玩家输入>`（多行或含特殊字符改用 `--input-file <文件>`；仅无玩家发言的开场轮可省略）。
-3. **隔离记账**：候选事件、未到剧情与动态伏笔只交给后台侧。用宿主**内置通用子代理**（或 `run_isolated_subcall`），不建 `.agents/agents/` 文件、不调 `define_subagent`。将 [后台记账说明](references/bookkeeper-agent.md)、工作目录、存档 ID、存档目录与 `stage` 返回路径交给它。支持异步的宿主后台派发并继承当前模型；仅同步宿主同步完成；无子代理宿主场外告知后串行兜底。
+3. **隔离记账**：候选事件、未到剧情与动态伏笔只交给后台侧。用宿主**内置通用子代理**，不建 `.agents/agents/` 文件、不调 `define_subagent`。将 [后台记账说明](references/bookkeeper-agent.md)、工作目录、存档 ID、存档目录与 `stage` 返回路径交给它。支持异步的宿主后台派发并继承当前模型；仅同步宿主同步完成；无子代理宿主场外告知后串行兜底。
 4. **先发正文再收尾**：原样发出纯正文（选项绝不入 `draft.txt` 与存档），再按 `turnOptions` / `turnOptionsMode` 结束：
    - `text`（默认）：正文外 `---` 后附 2–4 条不同方向极简编号参考，注明可回复编号或自由输入并结束。
    - `native`：调用宿主原生提问控件给 2–4 条参考；无控件宿主自动降级 `text`。
@@ -47,7 +49,7 @@ description: 扮演：零预设开局、挂载世界书或角色卡、快转酒�
 2. **共创并保存预设**：与玩家对话打磨规则后，执行 `ygg norms save [项目目录] <类别> <预设名> --file <文件> [--force]` 存入 `<作品目录>/规范/{文本规范,文风,旁白}/<预设名>.md`。
 3. **询问绑定范围**：明确询问玩家是绑定为全作品共用默认（`ygg norms use [项目目录] [--text-norms ...] [--style ...]`），还是仅作用于当前存档（`ygg play config <saveId> --text-norms / --style-preset / --narrator-preset`）。
 
-客户端内置 Agent 直接读写工作区 `规范/` 预设文件并与扮演设置协作，无需命令行。
+外部独立 MCP 宿主可调用 `ygg_norms_*` 或 `ygg_play_config` 协作读写；在 Yggdrasill 客户端内则由 AI 助手共创 `规范/` 预设后，直接在「扮演」模块的扮演偏好中选用。
 
 ## 场外操作与导出衔接
 

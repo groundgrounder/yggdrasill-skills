@@ -39,7 +39,7 @@ Yggdrasill 官方 AI Agent 技能集，面向写作、扮演与世界书维护�
 
 ### 2. 扮演（`play`）
 
-按世界设定推进互动剧情，同步更新角色位置与事件状态。
+供外部命令行与外部独立 MCP 环境按世界设定推进互动剧情，同步更新角色位置与事件状态。Yggdrasill 客户端已内置独立的「扮演」工作台模块，因此客户端内的 AI 助手会自动屏蔽 `ygg-play`。
 
 | Skill | 名称 | 职责 | 入口 |
 |---|---|---|---|
@@ -122,8 +122,8 @@ Yggdrasill 官方 AI Agent 技能集，面向写作、扮演与世界书维护�
 
 ## 主仓配合
 
-- **客户端内置 Agent**：主仓客户端在构建阶段锁定 `yggdrasill-skills` 版本，并将 `catalog.json` 与 `skills/` 打包为内置资产，供内置 Agent 离线按需加载，无需额外安装命令行工具。
-- **本机 CLI Agent**：桌面端客户端除内置 Agent 离线加载本仓技能外，也支持直接切换本机 CLI Agent 并自动挂载随包世界树 MCP 服务；外部 AI Agent 亦可通过 `ygg mcp`（`Yggdrasill >= 1.3.0`）接入同一套读写工具与资源。
+- **客户端内置 Agent**：主仓客户端在构建阶段锁定 `yggdrasill-skills` 版本，并将 `catalog.json` 与 `skills/` 打包为内置资产，供内置 Agent 离线按需加载，无需额外安装命令行工具；因客户端已内置独立的「扮演」工作台模块，客户端内的 AI 助手会自动屏蔽 `ygg-play`，专注世界构筑、空间地图、创作规范与写作共创。
+- **本机 CLI Agent**：桌面端客户端除内置 Agent 离线加载本仓技能外，也支持直接切换本机 CLI Agent 并自动挂载随包世界树 MCP 服务；外部 AI Agent 亦可通过 `ygg mcp`（`Yggdrasill >= 1.3.0`）接入同一套读写工具与资源，并在外部命令行或外部独立 MCP 环境使用 `ygg-play` 开展互动扮演。
 - **世界书规范正本**：完整世界书格式规范与字段参考表见主仓 [`docs/README.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/README.md)。
 
 ---

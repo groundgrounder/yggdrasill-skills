@@ -1,6 +1,6 @@
 # 后台状态同步子代理 `ygg-bookkeeper`
 
-逻辑角色 `ygg-bookkeeper` 在宿主**内置通用子代理**或客户端 **`run_isolated_subcall`** 中运行（不新建 `.agents/agents/` 自定义 Agent 文件，也不调用 `define_subagent`）。只接收本轮同步所需材料，产出 JSON 并提交状态。
+逻辑角色 `ygg-bookkeeper` 在外部命令行或外部独立 MCP 宿主的**内置通用子代理**中运行（不新建 `.agents/agents/` 自定义 Agent 文件，也不调用 `define_subagent`）。只接收本轮同步所需材料，产出 JSON 并提交状态。
 
 ## 命令行宿主流程（默认 `--pending`）
 
@@ -12,11 +12,13 @@
 
 未使用 `stage` 暂存的同步兼容场景，改为显式传入 `--narration-file <正文文件>` 与可选 `--input-file <玩家输入文件>` 调用 `keep-prompt` 与 `commit`。
 
-## 客户端内置 Agent 流程
+## 外部 MCP 宿主流程
 
-1. 调用 `ygg_play_bookkeeper_prompt`（传本轮 `input`、`narration`），取得独立记账提示词与 Schema。
-2. 调用 `run_isolated_subcall` 在隔离上下文生成记账 JSON（`prompt_json` 或 `json_schema` 模式）。
+1. 经 `ygg mcp`（或外部接入的 `yggdrasill-mcp`）调用 `ygg_play_bookkeeper_prompt`（传本轮 `input`、`narration`），取得独立记账提示词与 Schema。
+2. 交由宿主隔离子代理在独立上下文生成状态同步 JSON（按返回 Schema 核对字段与约束）。
 3. 调用 `ygg_play_commit` 提交 `narration`、`keepJson` 与可选 `input`（`dry_run` 默认 `false`）。
+
+在 Yggdrasill 客户端内，后台状态同步由工作台「扮演」模块原生自动执行，无需走本技能。
 
 ## 动态事件、状态变动与时空一致
 
