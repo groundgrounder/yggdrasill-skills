@@ -130,11 +130,11 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
 
   // 核验 package.json 与 catalog.json 版本、四板块与 16 项明细
   const pkg = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '0.3.3');
+  assert.equal(pkg.version, '0.3.4');
 
   const catalog = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'catalog.json'), 'utf8'));
   assert.equal(catalog.schemaVersion, 1);
-  assert.equal(catalog.version, '0.3.3');
+  assert.equal(catalog.version, '0.3.4');
   assert.equal(catalog.compatibleEngineRange, '>=1.0.3');
   assert.deepEqual(catalog.categories.map(c => c.id), ['worldbuilding', 'play', 'novel', 'sillytavern']);
   assert.equal(catalog.categories.find(c => c.id === 'play').displayName, '扮演');
@@ -434,7 +434,7 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(playSandbox, /600 字/u, 'sandbox-spec.md 须含角色印象 600 字预算');
   assert.match(playSandbox, /数字等级/u, 'sandbox-spec.md 须提醒避免写入冲突的数字等级');
 
-  // 共享速查页与 README / skills/README.md 板块结构与 0.3.3 语义对齐
+  // 共享速查页与 README / skills/README.md 板块结构与 0.3.4 语义对齐
   const toolsDoc = await fs.readFile(path.join(REPO_ROOT, 'skills/shared/工具与检查.md'), 'utf8');
   assert.match(toolsDoc, /十六个官方 Skill/u);
   assert.match(toolsDoc, /ygg map/u);
@@ -451,7 +451,7 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   for (const heading of ['### 1. 世界构筑', '### 2. 扮演', '### 3. 写作', '### 4. SillyTavern 适配']) {
     assert.ok(rootReadme.includes(heading), `README.md 应保留板块标题 ${heading}`);
   }
-  assert.match(rootReadme, /0\.3\.3/u);
+  assert.match(rootReadme, /0\.3\.4/u);
   assert.match(rootReadme, />=1\.0\.3/u);
   assert.match(rootReadme, /ygg norms/u);
   assert.match(rootReadme, /ygg novel config/u);
@@ -474,7 +474,7 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(rootReadme, /ygg novel play/u);
   assert.match(rootReadme, /ygg novel adapt/u);
   const skillsReadme = await fs.readFile(path.join(REPO_ROOT, 'skills/README.md'), 'utf8');
-  assert.match(skillsReadme, /v0\.3\.3/u);
+  assert.match(skillsReadme, /v0\.3\.4/u);
   assert.doesNotMatch(skillsReadme, /16 个|16 项|9 个|1 个|5 个|4 个内置|2 份仓内/u);
   for (const heading of ['### 1. 世界构筑', '### 2. 扮演', '### 3. 写作', '### 4. SillyTavern 适配']) {
     assert.ok(skillsReadme.includes(heading), `skills/README.md 应保留板块标题 ${heading}`);

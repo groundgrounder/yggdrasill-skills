@@ -1,6 +1,6 @@
 # Yggdrasill 官方技能目录
 
-本目录存放 Yggdrasill 的全部官方 AI Agent 技能（当前 `v0.3.3`，含各独立技能与仓内共享速查文档），按四大板块登记在仓根 [`catalog.json`](../catalog.json) 中。项目定位、按需安装方式与许可说明见仓根 [`README.md`](../README.md)。
+本目录存放 Yggdrasill 的全部官方 AI Agent 技能（当前 `v0.3.4`，含各独立技能与仓内共享速查文档），按四大板块登记在仓根 [`catalog.json`](../catalog.json) 中。项目定位、按需安装方式与许可说明见仓根 [`README.md`](../README.md)。
 
 ## 目录索引
 
