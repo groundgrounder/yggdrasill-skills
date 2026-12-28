@@ -130,11 +130,11 @@ test('catalog.json、许可、README 与 check-skills.mjs 全仓正例通过', a
 
   // 核验 package.json 与 catalog.json 版本、四板块与 16 项明细
   const pkg = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '0.3.4');
+  assert.equal(pkg.version, '0.3.5');
 
   const catalog = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'catalog.json'), 'utf8'));
   assert.equal(catalog.schemaVersion, 1);
-  assert.equal(catalog.version, '0.3.4');
+  assert.equal(catalog.version, '0.3.5');
   assert.equal(catalog.compatibleEngineRange, '>=1.0.3');
   assert.deepEqual(catalog.categories.map(c => c.id), ['worldbuilding', 'play', 'novel', 'sillytavern']);
   assert.equal(catalog.categories.find(c => c.id === 'play').displayName, '扮演');
@@ -434,7 +434,7 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(playSandbox, /600 字/u, 'sandbox-spec.md 须含角色印象 600 字预算');
   assert.match(playSandbox, /数字等级/u, 'sandbox-spec.md 须提醒避免写入冲突的数字等级');
 
-  // 共享速查页与 README / skills/README.md 板块结构与 0.3.4 语义对齐
+  // 共享速查页与 README / skills/README.md 板块结构与 0.3.5 语义对齐
   const toolsDoc = await fs.readFile(path.join(REPO_ROOT, 'skills/shared/工具与检查.md'), 'utf8');
   assert.match(toolsDoc, /十六个官方 Skill/u);
   assert.match(toolsDoc, /ygg map/u);
@@ -451,7 +451,7 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   for (const heading of ['### 1. 世界构筑', '### 2. 扮演', '### 3. 写作', '### 4. SillyTavern 适配']) {
     assert.ok(rootReadme.includes(heading), `README.md 应保留板块标题 ${heading}`);
   }
-  assert.match(rootReadme, /0\.3\.4/u);
+  assert.match(rootReadme, /0\.3\.5/u);
   assert.match(rootReadme, />=1\.0\.3/u);
   assert.match(rootReadme, /ygg norms/u);
   assert.match(rootReadme, /ygg novel config/u);
@@ -474,7 +474,7 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(rootReadme, /ygg novel play/u);
   assert.match(rootReadme, /ygg novel adapt/u);
   const skillsReadme = await fs.readFile(path.join(REPO_ROOT, 'skills/README.md'), 'utf8');
-  assert.match(skillsReadme, /v0\.3\.4/u);
+  assert.match(skillsReadme, /v0\.3\.5/u);
   assert.doesNotMatch(skillsReadme, /16 个|16 项|9 个|1 个|5 个|4 个内置|2 份仓内/u);
   for (const heading of ['### 1. 世界构筑', '### 2. 扮演', '### 3. 写作', '### 4. SillyTavern 适配']) {
     assert.ok(skillsReadme.includes(heading), `skills/README.md 应保留板块标题 ${heading}`);
@@ -484,6 +484,45 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(skillsReadme, /「扮演」工作台模块/u);
   assert.match(skillsReadme, /屏蔽 `ygg-play`/u);
   assert.match(skillsReadme, /\(\.\.\/INSTALL\.md\)/u);
+
+  // 主角归角色组、扮演准则禁区与 卡面.yaml 开局职责回归守卫
+  for (const rel of [
+    'skills/ygg-foundation/SKILL.md',
+    'skills/ygg-foundation/references/声明与写作要点.md',
+    'skills/ygg-skeleton/SKILL.md',
+    'skills/ygg-skeleton/references/骨架字段与检查.md',
+    'skills/ygg-guide/SKILL.md',
+    'skills/shared/写作红线.md',
+  ]) {
+    const text = await fs.readFile(path.join(REPO_ROOT, rel), 'utf8');
+    assert.match(text, /角色\//u, `${rel} 应指明具名主角建入 角色/`);
+    assert.match(text, /扮演准则\//u, `${rel} 应指明 扮演准则/ 容器约束`);
+    assert.match(text, /开局|开场白/u, `${rel} 应说明开局或开场白归属`);
+    assert.match(text, /卡面\.yaml/u, `${rel} 应指明 卡面.yaml 开局职责`);
+  }
+  const foundationSkill = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-foundation/SKILL.md'), 'utf8');
+  assert.match(foundationSkill, /主角人设\.txt/u);
+  assert.match(foundationSkill, /保留字 `玩家`/u);
+  const foundationRef = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-foundation/references/声明与写作要点.md'), 'utf8');
+  assert.match(foundationRef, /扮演准则.*容器禁区/u);
+  assert.match(foundationRef, /具名主角角色组/u);
+  assert.match(foundationRef, /匿名槽位/u);
+  const skeletonSkill = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-skeleton/SKILL.md'), 'utf8');
+  assert.match(skeletonSkill, /全名单包含具名主角/u);
+  assert.match(skeletonSkill, /扮演角色组/u);
+  assert.match(skeletonSkill, /按方案\./u);
+  assert.match(skeletonSkill, /保留字 `玩家`/u);
+  const skeletonRef = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-skeleton/references/骨架字段与检查.md'), 'utf8');
+  assert.match(skeletonRef, /具名主角必建标准角色组/u);
+  assert.match(skeletonRef, /字面保留字 `玩家`/u);
+  assert.match(skeletonRef, /扮演角色组/u);
+  assert.match(skeletonRef, /项目根 `卡面\.yaml`/u);
+  assert.match(guide, /误塞角色或主角人设/u);
+  assert.match(guide, /扮演角色组/u);
+  assert.match(guide, /打包字段核对/u);
+  assert.match(redlinesDoc, /容器越界/u);
+  assert.match(redlinesDoc, /保留字 `玩家`/u);
+  assert.match(redlinesDoc, /开场白/u);
 
   // ygg-map 契约与既有世界构筑技能联动断言
   const mapSkill = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-map/SKILL.md'), 'utf8');
