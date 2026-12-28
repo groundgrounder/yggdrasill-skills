@@ -524,6 +524,13 @@ test('核心实战红线、双路径分流、口径校准与 0 退役指引残�
   assert.match(redlinesDoc, /保留字 `玩家`/u);
   assert.match(redlinesDoc, /开场白/u);
 
+  // ygg-profile 基本信息姓名/种族/出身纯净边界回归守卫
+  const profileRef = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-profile/references/档案字段与红线.md'), 'utf8');
+  assert.doesNotMatch(profileRef, new RegExp(['补充', '放括号'].join(''), 'u'), '档案字段与红线.md 不得残留括号补充诱导表述');
+  assert.match(profileRef, /\| `姓名` \| 是 \| 单行文本；只写当期使用的姓名或对外化名本身[^\n]*`角色组\.yaml` 的 `别名`[^\n]*不加括号注记/u, '姓名 字段应限定只写当期姓名或化名，称呼归 别名 或分期切换');
+  assert.match(profileRef, /\| `种族` \| 是 \| 单行文本；只写世界内的种族名称，不加括号堆叠拟态外观、伪装状态或规则说明[^\n]*常态体貌归 `稳定体貌`/u, '种族 字段应限定纯净种族名称，体貌归 稳定体貌');
+  assert.match(profileRef, /\| `出身` \| 是 \| 单行文本；用平实单句写世界内的籍贯或身世起点[^\n]*前史留白直接写“来历未明。”[^\n]*身份转变与经历交给事件[^\n]*严禁借括号塞入当前关系、当前所在或给模型的场外禁令[^\n]*`表现禁区`/u, '出身 字段应限定平实单句，禁令归 表现禁区');
+
   // ygg-map 契约与既有世界构筑技能联动断言
   const mapSkill = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-map/SKILL.md'), 'utf8');
   const mapRef = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-map/references/空间与底图规范.md'), 'utf8');
