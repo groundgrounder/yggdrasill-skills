@@ -31,6 +31,16 @@ const EXPECTED_SKILL_COUNTS_03 = {
   novel: 1,
   sillytavern: 5,
 };
+const CJK_CHAR_RE = /[\u4e00-\u9fff]/u;
+const SEMVER_CORE_RE = /^(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z.-]+)?$/;
+const isVersionAtLeast040 = version => {
+  if (typeof version !== 'string') return false;
+  const match = version.trim().match(SEMVER_CORE_RE);
+  if (!match) return false;
+  const major = Number(match[1]);
+  const minor = Number(match[2]);
+  return major > 0 || (major === 0 && minor >= 4);
+};
 
 const compareCodePoint = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const toPosix = p => p.split(path.sep).join('/');
@@ -239,14 +249,18 @@ async function validateCatalog(absRoot, errors) {
     errors.push({rule: 'catalog-schema', file: 'catalog.json', line: 1, detail: 'compatibleEngineRange 须为非空字符串'});
   }
 
+  const requireEnglishDefaults = isVersionAtLeast040(catalog.version);
   const packageJsonPath = path.join(absRoot, 'package.json');
   if (await isRegularFile(packageJsonPath)) {
     let packageVersion;
+    let packageDescription;
     try {
       const pkg = JSON.parse(await fs.readFile(packageJsonPath, 'utf8'));
       packageVersion = typeof pkg?.version === 'string' ? pkg.version.trim() : null;
+      packageDescription = typeof pkg?.description === 'string' ? pkg.description.trim() : null;
     } catch (err) {
       packageVersion = undefined;
+      packageDescription = undefined;
       errors.push({
         rule: 'catalog-version-mismatch',
         file: 'package.json',
@@ -260,6 +274,14 @@ async function validateCatalog(absRoot, errors) {
         file: 'package.json',
         line: 1,
         detail: `package.json version(${packageVersion ?? '缺失'}) 与 catalog.json version(${String(catalog.version)}) 不一致`,
+      });
+    }
+    if (requireEnglishDefaults && packageDescription && CJK_CHAR_RE.test(packageDescription)) {
+      errors.push({
+        rule: 'non-english-default',
+        file: 'package.json',
+        line: 1,
+        detail: 'package.json description 在 >=0.4.0 中须为纯英文（不得含中文字符）',
       });
     }
   }
@@ -297,9 +319,26 @@ async function validateCatalog(absRoot, errors) {
       categoryMap.set(cat.id, cat);
       if (typeof cat.displayName !== 'string' || !cat.displayName.trim()) {
         errors.push({rule: 'catalog-categories', file: 'catalog.json', line: 1, detail: `板块 ${cat.id} 缺少非空 displayName`});
+      } else if (requireEnglishDefaults && CJK_CHAR_RE.test(cat.displayName)) {
+        errors.push({rule: 'non-english-default', file: 'catalog.json', line: 1, detail: `板块 ${cat.id} 默认 displayName 在 >=0.4.0 中须为纯英文`});
       }
       if (typeof cat.description !== 'string' || !cat.description.trim()) {
         errors.push({rule: 'catalog-categories', file: 'catalog.json', line: 1, detail: `板块 ${cat.id} 缺少非空 description`});
+      } else if (requireEnglishDefaults && CJK_CHAR_RE.test(cat.description)) {
+        errors.push({rule: 'non-english-default', file: 'catalog.json', line: 1, detail: `板块 ${cat.id} 默认 description 在 >=0.4.0 中须为纯英文`});
+      }
+      if (cat.i18n?.zh !== undefined) {
+        const zh = cat.i18n.zh;
+        if (!zh || typeof zh !== 'object' || Array.isArray(zh)) {
+          errors.push({rule: 'catalog-i18n', file: 'catalog.json', line: 1, detail: `板块 ${cat.id} 的 i18n.zh 须为对象`});
+        } else {
+          if (typeof zh.displayName !== 'string' || !zh.displayName.trim()) {
+            errors.push({rule: 'catalog-i18n', file: 'catalog.json', line: 1, detail: `板块 ${cat.id} 的 i18n.zh.displayName 须为非空字符串`});
+          }
+          if (typeof zh.description !== 'string' || !zh.description.trim()) {
+            errors.push({rule: 'catalog-i18n', file: 'catalog.json', line: 1, detail: `板块 ${cat.id} 的 i18n.zh.description 须为非空字符串`});
+          }
+        }
       }
       if (typeof cat.optional !== 'boolean') {
         errors.push({rule: 'catalog-categories', file: 'catalog.json', line: 1, detail: `板块 ${cat.id} 缺少布尔字段 optional`});
@@ -380,9 +419,26 @@ async function validateCatalog(absRoot, errors) {
       }
       if (typeof item.displayName !== 'string' || !item.displayName.trim()) {
         errors.push({rule: 'catalog-skills', file: 'catalog.json', line: 1, detail: `${id} 缺少非空 displayName`});
+      } else if (requireEnglishDefaults && CJK_CHAR_RE.test(item.displayName)) {
+        errors.push({rule: 'non-english-default', file: 'catalog.json', line: 1, detail: `${id} 默认 displayName 在 >=0.4.0 中须为纯英文`});
       }
       if (typeof item.summary !== 'string' || !item.summary.trim()) {
         errors.push({rule: 'catalog-skills', file: 'catalog.json', line: 1, detail: `${id} 缺少非空 summary`});
+      } else if (requireEnglishDefaults && CJK_CHAR_RE.test(item.summary)) {
+        errors.push({rule: 'non-english-default', file: 'catalog.json', line: 1, detail: `${id} 默认 summary 在 >=0.4.0 中须为纯英文`});
+      }
+      if (item.i18n?.zh !== undefined) {
+        const zh = item.i18n.zh;
+        if (!zh || typeof zh !== 'object' || Array.isArray(zh)) {
+          errors.push({rule: 'catalog-i18n', file: 'catalog.json', line: 1, detail: `${id} 的 i18n.zh 须为对象`});
+        } else {
+          if (typeof zh.displayName !== 'string' || !zh.displayName.trim()) {
+            errors.push({rule: 'catalog-i18n', file: 'catalog.json', line: 1, detail: `${id} 的 i18n.zh.displayName 须为非空字符串`});
+          }
+          if (typeof zh.summary !== 'string' || !zh.summary.trim()) {
+            errors.push({rule: 'catalog-i18n', file: 'catalog.json', line: 1, detail: `${id} 的 i18n.zh.summary 须为非空字符串`});
+          }
+        }
       }
       if (typeof item.hasReferences !== 'boolean') {
         errors.push({rule: 'catalog-skills', file: 'catalog.json', line: 1, detail: `${id} 的 hasReferences 须为布尔值`});
@@ -439,7 +495,7 @@ async function validateCatalog(absRoot, errors) {
     }
     const expectedCounts = /^0\.2\.\d+$/.test(catalog.version)
       ? EXPECTED_SKILL_COUNTS_02
-      : /^0\.3\.\d+$/.test(catalog.version)
+      : /^0\.(?:[3-9]|\d{2,})\.\d+$/.test(catalog.version)
         ? EXPECTED_SKILL_COUNTS_03
         : null;
     if (expectedCounts) {
@@ -522,8 +578,9 @@ function checkSkillBloat(relEntry, text, errors) {
 function checkDocVersions(absRoot, fileTexts, catalogVersion, engineRange, errors) {
   if (catalogVersion) {
     const versionTargets = [
-      {file: 'README.md', re: /当前版本\s*`?v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)`?/u},
-      {file: 'skills/README.md', re: /当前\s*`?v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)`?/u},
+      {file: 'README.md', re: /(?:当前版本|current(?:\s+version)?)\s*`?v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)`?/iu},
+      {file: 'README.zh-CN.md', re: /当前版本\s*`?v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)`?/u},
+      {file: 'skills/README.md', re: /(?:当前|current(?:\s+version)?)\s*`?v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)`?/iu},
     ];
     for (const target of versionTargets) {
       const text = fileTexts.get(target.file);
@@ -550,7 +607,9 @@ function checkDocVersions(absRoot, fileTexts, catalogVersion, engineRange, error
     const engineRe = new RegExp(escapeRegExp(engineRange), 'u');
     const rangeChecks = [
       {file: 'README.md', label: '兼容引擎'},
+      {file: 'README.zh-CN.md', label: '兼容引擎'},
       {file: 'INSTALL.md', label: '引擎下限'},
+      {file: 'INSTALL.zh-CN.md', label: '引擎下限'},
     ];
     for (const check of rangeChecks) {
       const text = fileTexts.get(check.file);
@@ -593,6 +652,8 @@ export async function checkSkills(root = DEFAULT_ROOT) {
       }
       if (typeof fm.data.description !== 'string' || !fm.data.description.trim()) {
         errors.push({rule: 'frontmatter', file: relEntry, line: 1, detail: 'SKILL.md frontmatter 缺少非空 description'});
+      } else if (isVersionAtLeast040(catalogVersion) && CJK_CHAR_RE.test(fm.data.description)) {
+        errors.push({rule: 'non-english-default', file: relEntry, line: 1, detail: 'SKILL.md frontmatter description 在 >=0.4.0 中须为纯英文'});
       }
     }
     checkSkillBloat(relEntry, text, errors);
@@ -615,15 +676,17 @@ export async function checkSkills(root = DEFAULT_ROOT) {
     }
   }
 
-  // Collect Markdown files (README.md + optional INSTALL.md + skills/**/*.md)
+  // Collect Markdown files (README.md + optional README.zh-CN.md / INSTALL.md / INSTALL.zh-CN.md + skills/**/*.md)
   const mdCandidates = [];
   if (await isRegularFile(path.join(absRoot, 'README.md'))) {
     mdCandidates.push('README.md');
   } else {
     errors.push({rule: 'readme-missing', file: 'README.md', line: 1, detail: '缺少仓库根目录 README.md'});
   }
-  if (await isRegularFile(path.join(absRoot, 'INSTALL.md'))) {
-    mdCandidates.push('INSTALL.md');
+  for (const optionalRootDoc of ['README.zh-CN.md', 'INSTALL.md', 'INSTALL.zh-CN.md']) {
+    if (await isRegularFile(path.join(absRoot, optionalRootDoc))) {
+      mdCandidates.push(optionalRootDoc);
+    }
   }
   mdCandidates.push(...await walkFiles(absRoot, 'skills', (_rel, name) => name.endsWith('.md')));
   const files = [...new Set(mdCandidates)].sort(compareCodePoint);
