@@ -53,7 +53,7 @@ Optional extension for importing existing SillyTavern character cards, customizi
 ```text
 Lightweight original start: Use Roleplay (ygg-play) from zero presets, then export a standard Worldbook with ygg play export
 Layered construction for large or adapted works:
-  Layer 0 Source Reading      Pass 1 of two-pass reading: batch-extract coordinates and reduce into five global ledgers (leave 世界书/ untouched)
+  Layer 0 Source Reading      Pass 1 of two-pass reading: batch-extract coordinates and reduce into five global ledgers (leave worldbook/ untouched)
   [Optional Card Migration]   Import an existing SillyTavern card or lorebook into the same five ledger files
      ↓
   Layer 1 World Foundation    Schema declarations + world overview + roleplay guidelines
@@ -73,9 +73,15 @@ Layered construction for large or adapted works:
 
 For path selection, guided vs. auto run modes, and subagent handoff rules, see [`ygg-guide/SKILL.md`](ygg-guide/SKILL.md).
 
+## Disk Protocol & Legacy Compatibility
+
+New projects use the authoritative English on-disk schema (`worldbook/`, `novel/`, `guidelines/`, `maps/`, `appearance/`, `card.yaml`, `saves/`, `yggdrasill.yaml`, `author/`, `reference/`). Inside `worldbook/`, standard folders are `characters/`, `history/`, `settings/`, `overview/`, `roleplay-rules/`, and protocol libraries `locations/`, `equipment/`, `skills/` with English YAML keys, built-in enums, ISO dates (`AR001-04-02`, `AD 0512-05-01`), and `day`/`hour`/`min` spatial units.
+
+Existing legacy Chinese-schema projects (`世界书/`, `卡面.yaml`, `设定/纪年.yaml`, etc.) remain 100% compatible. Never mix English and Chinese directories or keys inside the same project or mapping; when editing a legacy Chinese project, either keep its original language or migrate cleanly first with `ygg migrate --to-english` (`--dry-run` / `--iso-dates` / `--clean-en-ban-prefix`).
+
 ## Shared Quick References
 
-- **Tools & Checks**: Full CLI invocation conventions, minimal check matrix, and `作者资料/` subdirectory layout live in [`shared/tools-and-checks.md`](shared/tools-and-checks.md).
+- **Tools & Checks**: Full CLI invocation conventions, minimal check matrix, and `author/` subdirectory layout live in [`shared/tools-and-checks.md`](shared/tools-and-checks.md).
 - **Writing Redlines**: Boundary-leak checklist, five-slot condition-text check, four-question prose filter, event-tree redlines, and exact validator term lists live in [`shared/writing-redlines.md`](shared/writing-redlines.md).
 - **Self-contained Layout**: Every `ygg-*` directory bundles its own references and scripts (`SKILL.md` plus `./references/` and `./scripts/`) and works standalone outside this repository.
 - **Install & Invoke**: External AI Agents can follow the one-line prompt in [`../README.md`](../README.md) to read [`../INSTALL.md`](../INSTALL.md). Manual installation supports `npx skills add groundgrounder/yggdrasill-skills` with optional `--skill` flags. Models trigger skills by `description` or by explicit skill ID (`ygg-guide`, `ygg-novel`, `ygg-play`, etc.).

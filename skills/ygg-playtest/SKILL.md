@@ -15,7 +15,7 @@ See [Five-Axis Playtest Matrix](references/five-axis-playtest-matrix.md) for D1�
 
 Recommended when any threshold holds: ≥ 200 Worldbook files, ≥ 15 character groups or ≥ 50 events, multi-worldline or long-span timeline, or flagship public release.
 
-1. **100% read-only**: Never modify `世界书/`, `卡面.yaml`, `yggdrasill.yaml`, `外观/`, or the packaged JSON. Capture `snapshotHashes` at start and end to assert identical `rootSha256`. Route card fixes to `ygg-edit`, theme fixes to `ygg-theme`.
+1. **100% read-only**: Never modify `worldbook/`, `card.yaml`, `yggdrasill.yaml`, `appearance/` (or legacy `世界书/`, `卡面.yaml`, `外观/`), or the packaged JSON. Capture `snapshotHashes` at start and end to assert identical `rootSha256`. Route card fixes to `ygg-edit`, theme fixes to `ygg-theme`.
 2. **Mount the real artifact**: Extract the embedded script and Worldbook via `scripts/mount-card.mjs` so you test exactly what players import.
 3. **Severity × ownership triage**: Label every finding `P0`/`P1`/`P2` and **A** (card defect — fix now), **B** (reasonable source-card boundary — document), or **C** (engine/protocol issue — file upstream).
 4. **Redact paths**: Use `<project-dir>`, `<packaged-card>`, and `<temp-dir>` placeholders in reports.

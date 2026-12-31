@@ -306,7 +306,7 @@ test('核心英文红线、重命名参考路径、底层字面量与 0 退役�
     const text = await fs.readFile(path.join(REPO_ROOT, rel), 'utf8');
     assert.match(text, /4 mechanical split tests/iu, `${rel} 缺少 4 mechanical split tests`);
     assert.match(text, /Counterfactual independent outcome/iu, `${rel} 缺少 counterfactual independent outcome test`);
-    assert.match(text, /`核心参与者`/u, `${rel} 缺少核心参与者字面量`);
+    assert.match(text, /`core_participants`/u, `${rel} 缺少 core_participants 字面量`);
     assert.match(text, /world events?/iu, `${rel} 缺少 world event 策略`);
   }
 
@@ -330,8 +330,8 @@ test('核心英文红线、重命名参考路径、底层字面量与 0 退役�
   assert.match(guide, /SillyTavern Integration/u);
   assert.match(guide, /Roleplay/u);
   assert.match(guide, /built-in general subagent/iu);
-  assert.match(guide, /扮演准则\//u);
-  assert.match(guide, /卡面\.yaml/u);
+  assert.match(guide, /roleplay-rules\//u);
+  assert.match(guide, /card\.yaml/u);
   assert.match(guide, /ygg-map/u);
 
   // ygg-novel 结构、12 子动作、14 项 Frontmatter 与第四层边界
@@ -345,17 +345,16 @@ test('核心英文红线、重命名参考路径、底层字面量与 0 退役�
   for (const normsAction of ['list', 'show', 'save', 'use']) {
     assert.match(novelSkill, new RegExp(`ygg norms ${normsAction}\\b`, 'u'));
   }
-  assert.match(novelSkill, /支线\.yaml.*书目\.yaml.*规范\/配置\.yaml/u);
+  assert.match(novelSkill, /branch\.yaml.*book\.yaml.*guidelines\/config\.yaml/u);
   assert.match(novelSkill, /define_subagent/u);
   assert.match(novelSkill, /--dry-run/u);
   assert.match(novelSkill, /exempt from Worldbook Layer-4 em-dash/iu);
   assert.match(novelWriting, /Exempt by default/iu);
-  assert.match(novelFormat, /规范\//u);
-  assert.match(novelFormat, /66-file/u);
-  for (const field of ['文本规范', '文风预设', '默认文风']) {
+  assert.match(novelFormat, /guidelines\//u);
+  for (const field of ['writing_rules', 'style', 'default_style']) {
     assert.match(novelFormat, new RegExp(`\`${field}\``, 'u'));
   }
-  for (const field of ['标题', '状态', '梗概', '时间', '世界线', '地点', '场景', '视角', '出场', '锚点事件', '目标事件', '叙事顺序', '来源存档', '已记账']) {
+  for (const field of ['title', 'status', 'synopsis', 'time', 'worldline', 'location', 'scene', 'pov', 'cast', 'anchor_event', 'target_event', 'narrative_order', 'source_save', 'synced']) {
     assert.match(novelFormat, new RegExp(`\`${field}\``, 'u'));
   }
   for (const key of ['newRoles', 'newEntries', 'dynamicEvents', 'confirmEvents']) {
@@ -386,23 +385,39 @@ test('核心英文红线、重命名参考路径、底层字面量与 0 退役�
   }
   assert.match(playBookkeeper, /empty-shell/iu);
   assert.match(playBookkeeper, /2–6 char/u);
-  assert.match(playBookkeeper, /`体貌变化`/u);
-  assert.match(playBookkeeper, /`知识`/u);
-  assert.match(playBookkeeper, /`角色\.玩家\.<field>`/u);
-  assert.match(playSandbox, /"扮演偏好":/u);
-  assert.match(playSandbox, /`游玩偏好`/u);
-  for (const presetName of ['内置默认', '冷峻简练', '轻对话感', '电影感慢节奏', '古风古典', '克制悬疑', '轻松群像', '客观史官', '场外吐槽役']) {
+  assert.match(playBookkeeper, /`appearance_changes`/u);
+  assert.match(playBookkeeper, /`knowledge`/u);
+  assert.match(playBookkeeper, /`character\.player\.<field>`/u);
+  assert.match(playSandbox, /"preferences":/u);
+  assert.match(playSandbox, /`guidelines\/config\.yaml`/u);
+  for (const presetName of ['builtin', '冷峻简练', '轻对话感', '电影感慢节奏', '古风古典', '克制悬疑', '轻松群像', '客观史官', '场外吐槽役']) {
     assert.ok(playSandbox.includes(presetName), `sandbox-spec.md 应保留内置预设名 ${presetName}`);
   }
 
   // 主角归角色组、扮演准则禁区与 ygg-profile 纯净边界
   const foundationSkill = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-foundation/SKILL.md'), 'utf8');
-  assert.match(foundationSkill, /主角人设\.txt/u);
-  assert.match(foundationSkill, /`玩家`/u);
+  assert.match(foundationSkill, /protagonist\.txt/u);
+  assert.match(foundationSkill, /`player`/u);
   const profileRef = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-profile/references/profile-fields-and-redlines.md'), 'utf8');
-  assert.match(profileRef, /`姓名`.*`角色组\.yaml`.*`别名`/u);
-  assert.match(profileRef, /`种族`.*`稳定体貌`/u);
-  assert.match(profileRef, /`出身`.*`表现禁区`/u);
+  assert.match(profileRef, /`name`.*`group\.yaml`.*`aliases`/u);
+  assert.match(profileRef, /`species`.*`appearance`/u);
+  assert.match(profileRef, /`origin`.*`taboos`/u);
+
+  // v1.4.1 权威英文协议：ygg-migrate / ygg-theme / skills/README.md 覆盖核验
+  const migrateSkill = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-migrate/SKILL.md'), 'utf8');
+  assert.match(migrateSkill, /--to-english/u);
+  assert.match(migrateSkill, /--dry-run/u);
+  assert.match(migrateSkill, /--iso-dates/u);
+  assert.match(migrateSkill, /--clean-en-ban-prefix/u);
+  const themeSkill = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-theme/SKILL.md'), 'utf8');
+  assert.match(themeSkill, /appearance\/theme\.yaml/u);
+  for (const layoutKey of ['floor_variant', 'prose_enhance', 'dialogue_highlight', 'first_line_indent']) {
+    assert.ok(themeSkill.includes(layoutKey), `ygg-theme/SKILL.md 缺少英文 layout 键 ${layoutKey}`);
+  }
+  const mapSkillRef = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-map/SKILL.md'), 'utf8');
+  assert.match(mapSkillRef, /maps\/<name>\.svg/u);
+  assert.match(mapSkillRef, /settings\/space\.yaml/u);
+  assert.match(mapSkillRef, /day.*hour.*min/u);
 
   // ygg-map 契约
   const mapSkill = await fs.readFile(path.join(REPO_ROOT, 'skills/ygg-map/SKILL.md'), 'utf8');

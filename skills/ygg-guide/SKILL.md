@@ -10,13 +10,16 @@ Read-only diagnostic and workflow router for the **Worldbuilding ⇄ Roleplay �
 Respond in the user's conversation language; write creative content in the target project's language. Prefer `ygg <cmd>` (or `node <yggdrasill-repo>/cli/ygg.mjs <cmd>` when off `PATH`).
 Inside the desktop client's **AI Assistant**, use matching `ygg_*` tools (interactive roleplay runs in the Workbench **Roleplay** module).
 
+New projects use the authoritative English schema (`worldbook/`, `card.yaml`, `novel/`, `guidelines/`, `maps/`, `appearance/`, `author/`, `reference/`).
+When inspecting or editing a legacy Chinese project (`世界书/`, `卡面.yaml`, etc.), keep its original language or migrate cleanly with `ygg migrate --to-english` — never mix English and Chinese directories or keys in the same project.
+
 ## Path Routing
 
 1. **Lightweight Original Start**: When a user wants to explore a brief premise by playing first, external CLI or standalone MCP hosts hand off to `ygg-play` (zero-preset start).
    Inside the **Yggdrasill desktop AI Assistant**, direct the user to the Workbench **Roleplay** module. Export stable lore with `ygg play export`, or adapt turns into chapters with `ygg novel adapt`.
    If lore is already clear and compact, build minimal `ygg-foundation`, key entries, and a few characters/events, then start `ygg-novel` or roleplay.
 2. **Layered Adaptation Path (`0→4b`)**: Advance `ygg-read → ygg-foundation → ygg-entries → ygg-skeleton → ygg-profile / ygg-scenes` (plus context calibration), then maintain via `ygg-edit`.
-3. **Dual-Engine Collaboration**: In external CLI/MCP hosts, `ygg-play` handles roleplay and `ygg novel play` test scenes, while `ygg-novel` handles `<project>/小说/` chapters, branches, isolated continuity checks, lore sync, `ygg novel adapt`, and book export.
+3. **Dual-Engine Collaboration**: In external CLI/MCP hosts, `ygg-play` handles roleplay and `ygg novel play` test scenes, while `ygg-novel` handles `<project>/novel/` chapters, branches, isolated continuity checks, lore sync, `ygg novel adapt`, and book export.
    Inside the **desktop AI Assistant**, `ygg-play` is not loaded; direct users to the Workbench **Roleplay** and **Writing** modules for those handoffs.
 4. **Optional SillyTavern Integration**: Enable on demand — `ygg-migrate` (Card Migration), `ygg-theme` (Theme Customization), `ygg-pack` (Card Packaging), `ygg-playtest` (Card Playtest), and `ygg-canonize` (Import Chat History).
 
@@ -24,14 +27,15 @@ Inside the desktop client's **AI Assistant**, use matching `ygg_*` tools (intera
 
 Run `ygg status <project-dir> --json` first (includes static checks and line stats), then inspect in order:
 
-1. `来源资料/`, `作者资料/迁移/`, `作者资料/通读/`: Any cards awaiting migration; whether volume ledgers and the 5 global ledgers exist.
-2. `世界书/设定/`, `世界概况/`, `扮演准则/`, `yggdrasill.yaml`: Schema declarations, budgets, and global style (`扮演准则/` holds global style and narrative rules only — flag any misplaced character/protagonist profile or opening scene).
-3. Entry libraries (matching `设定/条目库.yaml`): Readiness of public entries and referenced IDs.
-4. `世界书/角色/` (including named protagonist standard groups), `历史/`, and optional project-root `卡面.yaml` (default `扮演角色组` and Act-1 `开场白`, shared by desktop **Roleplay** and ST export). Legacy projects can preview upgrades with `ygg migrate --dry-run`.
-5. Event scenes, character perspectives, and `作者资料/出处/`: Prose completion, citations, and `ygg context` calibration.
-6. Spatial map (on demand): If `设定/空间.yaml`, `坐标`/`底图`, or `<project>/地图/` exist, delegate checks to `ygg-map`.
-7. `<project>/小说/` (if present): Run `ygg novel list <project-dir> --json` to inspect chapters, branches, and unsynced chapters.
-8. Optional SillyTavern assets (only when exporting a card): `<project>/外观/`, `卡面.yaml` packaging fields, and build outputs.
+1. `reference/`, `author/migration/`, `author/reading/`: Any cards awaiting migration; whether volume ledgers and the 5 global ledgers exist.
+2. `worldbook/settings/`, `overview/`, `roleplay-rules/`, `yggdrasill.yaml`: Schema declarations, budgets, and global style (`roleplay-rules/` holds global style and narrative rules only — flag any misplaced character/protagonist profile or opening scene).
+3. Entry libraries (matching `settings/libraries.yaml`): Readiness of public entries and referenced IDs.
+4. `worldbook/characters/` (including named protagonist standard groups), `history/`, and optional project-root `card.yaml` (default `player` and Act-1 `greeting`, shared by desktop **Roleplay** and ST export).
+   Legacy projects can preview upgrades with `ygg migrate --dry-run` (or `--to-english --dry-run` for Chinese-to-English migration).
+5. Event scenes, character perspectives, and `author/sources/`: Prose completion, citations, and `ygg context` calibration.
+6. Spatial map (on demand): If `settings/space.yaml`, `coords`/`basemap`, or `<project>/maps/` exist, delegate checks to `ygg-map`.
+7. `<project>/novel/` (if present): Run `ygg novel list <project-dir> --json` to inspect chapters, branches, and unsynced chapters.
+8. Optional SillyTavern assets (only when exporting a card): `<project>/appearance/`, `card.yaml` packaging fields, and build outputs.
 
 **Done when**: You tell the creator the recommended path, current layer, exact gaps, and next step.
 

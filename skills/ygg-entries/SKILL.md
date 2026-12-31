@@ -5,16 +5,20 @@ description: Create and organize atomic public entries for locations, factions, 
 
 # Public Entries
 
-Worldbuilding Layer 2: populate public entry libraries according to `世界书/设定/条目库.yaml`, `能力.yaml`, and `作者资料/通读/世界体系汇总.yaml`. See [Entries & Redlines](references/entries-and-redlines.md) for layout rules, hidden `技能/` requirements, and complete redlines.
+Worldbuilding Layer 2: populate public entry libraries according to `worldbook/settings/libraries.yaml`, `abilities.yaml`, and `author/reading/world-system.yaml`.
+See [Entries & Redlines](references/entries-and-redlines.md) for layout rules, hidden `skills/` requirements, and complete redlines.
+When editing a legacy Chinese project, keep its original language or migrate first via `ygg migrate --to-english` — never mix English and Chinese directories or keys.
 
 ## Steps
 
-1. **Place libraries directly under `世界书/` root**: One item, skill, location, or faction per `.txt` (filename equals ID, matching `{lib}ID` inside).
-   - `按上下级` (mandatory for `地点`): Every subdirectory requires a same-named instance `.txt`. When `上级类型` is declared, only types mapped to `[]` may sit at library root. Locations also support optional built-in spatial fields (`坐标`, `独立空间`, `通道`, `底图`); delegate scale, distance checks, and SVG basemaps to `ygg-map`.
-   - `按种类`: Directory depth must equal the length of `分级`; each folder name matches the field value.
-   - `技能/`: Every skill must match **exact 1** rule in `设定/能力.yaml` `技能可用`. Rules using `等级门槛` make `键字段` and `等级字段` hidden required fields.
-2. **Factor shared traits into same-named guides (≤ 300 chars)**: Shared class rules go in the root or category same-named `.txt`; individual entries describe only their differences. Both guides and `按上下级` same-named instances are checked against the 11 `文本.系统视角` terms and 300-char budget.
-3. **Describe the object itself**: Mark one-of-a-kind gear with `唯一: true` (do not declare `唯一` in `条目库.yaml`). Leave former/current owners to events and scene updates.
+1. **Place libraries directly under `worldbook/` root**: One item, skill, location, or faction per `.txt` (filename equals ID, matching `id` inside; `{library}_id` and legacy `{lib}ID` also accepted).
+   - `hierarchy` (mandatory for `locations`): Every subdirectory requires a same-named instance `.txt`. When `allowed_parents` is declared, only types mapped to `[]` may sit at library root.
+     Locations also support optional built-in spatial fields (`coords`, `isolated_space`, `channels`, `basemap`); delegate scale, distance checks, and SVG basemaps to `ygg-map`.
+   - `category`: Directory depth must equal the length of `levels`; each folder name matches the field value.
+   - `skills/`: Every skill must match **exact 1** rule in `settings/abilities.yaml` `skill_rules`. Rules using `rank_threshold` make `key_field` and `rank_field` hidden required fields.
+2. **Factor shared traits into same-named guides (≤ 300 chars)**: Shared class rules go in the root or category same-named `.txt` (e.g. `locations/locations.txt`, `factions/factions.txt`); individual entries describe only their differences.
+   Both guides and `hierarchy` same-named instances are checked against the 11 `文本.系统视角` terms and 300-char budget.
+3. **Describe the object itself**: Mark one-of-a-kind gear with `unique: true` (do not declare `unique` in `libraries.yaml`). Leave former/current owners to events and scene updates.
 4. **Verify each entry**: Single addressable object, no session-state leaks, none of the 25 banned terms, no em-dashes or standalone wrapper tags, no newlines inside single-line fields.
 
 **Done when**: Every location, faction, skill, and equipment ID needed by Layer 3 exists on disk and complies with all rules above.

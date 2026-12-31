@@ -78,7 +78,7 @@ This repository follows the standard Agent Skills (`SKILL.md`) format. External 
 | Workflow | Scope | Primary Use |
 |---|---|---|
 | Full suite | All skills | Covers worldbuilding (including optional spatial map), roleplay, writing, and SillyTavern integration |
-| Writing only | `ygg-novel` | Manage chapters and branching storylines under `<project>/小说/`, draft by POV, run isolated continuity checks, sync lore, and export Markdown, TXT, or EPUB 3 |
+| Writing only | `ygg-novel` | Manage chapters and branching storylines under `<project>/novel/` (legacy `<project>/小说/`), draft by POV, run isolated continuity checks, sync lore, and export Markdown, TXT, or EPUB 3 |
 | Dual-engine workflow | `ygg-novel`, `ygg-play` | Switch both ways between writing and roleplay: launch `ygg novel play` when stuck, then turn great turns into formal chapters with `ygg novel adapt` and sync back to the Worldbook |
 | Roleplay only | `ygg-play` | Start from zero presets, mount existing Worldbooks or packaged cards, quick-convert standard SillyTavern cards, and export continuation Worldbooks with `ygg play export` |
 | Worldbuilding only | Worldbuilding | Build or organize lore from scratch (includes optional `ygg-map`); install `ygg-edit` alone for targeted edits or `ygg-map` alone for spatial mapping |

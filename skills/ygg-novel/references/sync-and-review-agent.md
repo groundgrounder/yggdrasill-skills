@@ -5,7 +5,7 @@ Defines how `ygg-novel` dispatches an isolated subagent for **Layer-2 spoiler-fr
 ## Shared Dispatch Rules
 
 1. **Built-in isolation only**: External CLI hosts use the host's **built-in general subagent** (inheriting current model); the desktop built-in agent uses **`run_isolated_subcall`**. Do not create `.agents/agents/` files or call `define_subagent`. Hosts without subagents notify the author first and fall back serially while keeping read-only and spoiler-free isolation.
-2. **Author approval boundary**: Continuity checks are strictly read-only; lore sync requires `--dry-run` preview and explicit author confirmation before writing `世界书/`.
+2. **Author approval boundary**: Continuity checks are strictly read-only; lore sync requires `--dry-run` preview and explicit author confirmation before writing `worldbook/`.
 
 ---
 
@@ -17,7 +17,7 @@ Defines how `ygg-novel` dispatches an isolated subagent for **Layer-2 spoiler-fr
 ygg novel check [project] [chapter-rel-path] --deep-prompt --json
 ```
 
-Omit `[chapter-rel-path]` to check the whole book; specify one to focus that chapter (still validates prior sequential timestamps and branch `支线.yaml`). Layer-1 deterministic checks always cover `reference`, `timeline`, `character_lifecycle`, `spoiler`, and `branch_choices` — report those hits verbatim right away.
+Omit `[chapter-rel-path]` to check the whole book; specify one to focus that chapter (still validates prior sequential timestamps and branch `branch.yaml`). Layer-1 deterministic checks always cover `reference`, `timeline`, `character_lifecycle`, `spoiler`, and `branch_choices` — report those hits verbatim right away.
 
 ### 2. Subagent Contract
 
@@ -59,15 +59,15 @@ Extract strictly from **facts established in this chapter** (use `[]` if none; s
 
 | Top-Level Key | Purpose | Required & Key Fields |
 |---|---|---|
-| `newRoles` | New named characters with lasting value | Req: `id`; opt: `显示名`, `别名`, `性别`, `出生年`, `种族`, `出身`, `体型或外貌`, `体貌特征`, `穿着习惯`, `初始所在`, `核心身份`, `行为准则`, `价值优先`, `自称与称呼`, `通用反应` (`[{情境, 表现}]`), `表现禁区` |
-| `newEntries` | New locations, factions, gear, skills, or custom entries | Req: `库名`, `id`; opt per schema: `名称`, `上级`, `唯一`, `字段` (fill hierarchy fields for `按种类`) |
-| `dynamicEvents` | Newly established events & state changes | Req: `id`, `事件概要`; opt: `事件标题`, `主类型`, `标签`, `事件结果`, `影响范围`, `触发时间` (`{最早, 最晚}`), `地点`, `核心参与者`, `公开信息`, `隐秘信息`, `变化` (`[{路径, 操作, 值}]`, ops `设定`/`增加`/`减少`/`新增`/`移除`; may cite same-turn `newRoles`/`newEntries`) |
-| `confirmEvents` | Preset events confirmed in this chapter | Req: `事件ID`, `分支ID`; opt: `实际时间`, `实际参与者`, `备注` |
+| `newRoles` | New named characters with lasting value | Req: `id`; opt: `display_name`, `aliases`, `gender`, `birth_year`, `species`, `origin`, `build`, `features`, `attire`, `initial_location`, `core_identity`, `principles`, `values`, `self_and_address`, `general_reactions`, `taboos` |
+| `newEntries` | New locations, factions, gear, skills, or custom entries | Req: library name, `id`; opt per schema: `name`, parent, `unique`, fields (fill hierarchy fields for `category` libraries) |
+| `dynamicEvents` | Newly established events & state changes | Req: `id`, `summary`; opt: `title`, `main_type`, `tags`, `outcomes`, `scope`, `trigger_time` (`{earliest, latest}`), `location`, `core_participants`, `public_info`, `secret_info`, `changes` (`[{path, op, value}]`, ops `set`/`add`/`remove`/`delta`; may cite same-turn `newRoles`/`newEntries`) |
+| `confirmEvents` | Preset events confirmed in this chapter | Req: `event_id`, `branch_id`; opt: actual time, actual participants, note |
 
-**Worldbook write-back redline**: All text entering `世界书/` must follow Layer-4 rules — avoid `FORBIDDEN_TERMS`, `WRITING_TERMS`, and doubled em-dashes (`——`), keep objective in-world perspective, match `世界书/设定/纪年.yaml` dates, and leave one-off extras/speculation out.
+**Worldbook write-back redline**: All text entering `worldbook/` must follow Layer-4 rules — avoid `FORBIDDEN_TERMS`, `WRITING_TERMS`, and doubled em-dashes (`——`), keep objective in-world perspective, match `worldbook/settings/calendar.yaml` dates, and leave one-off extras/speculation out.
 
 ### 3. Dry-Run → Approve → Apply
 
 1. **Dry-run**: `ygg novel sync-apply [project] <chapter-rel-path> --proposal <json> --dry-run --json`. Validates `json`, `schema`, `redline`, `worldbook`, `proposal`, and `worldbook-check` (zero disk writes). Fix any reported `stage`/`errors` until `ok: true`.
 2. **Present summary**: Show the 4 `applied` counts/details plus `writtenFiles` and `movedFiles`.
-3. **Commit**: Only after explicit author approval drop `--dry-run`; the engine writes incremental files and sets chapter Frontmatter `已记账: true`.
+3. **Commit**: Only after explicit author approval drop `--dry-run`; the engine writes incremental files and sets chapter Frontmatter `synced: true`.

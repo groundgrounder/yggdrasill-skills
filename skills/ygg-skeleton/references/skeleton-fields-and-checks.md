@@ -1,148 +1,148 @@
 # Skeleton Fields & Checks
 
-Self-contained reference for **Story Skeleton** (`ygg-skeleton`), covering the 5 hard `核心参与者` mechanics, change-table matrix, `none` lifetime exclusion, year-start comparison trap, 3-value logic, 5 event-tree redlines, 4 mechanical split tests, character-group/profile resolution, and arc/worldline/opening validation.
+Self-contained reference for **Story Skeleton** (`ygg-skeleton`), covering the 5 hard `core_participants` mechanics, change-table matrix, `none` lifetime exclusion, year-start comparison trap, 3-value logic, 5 event-tree redlines, 4 mechanical split tests, character-group/profile resolution, and arc/worldline/opening validation.
 
 ---
 
-## 1. Five Hard Mechanics of `核心参与者` (Core Participants — Minimize!)
+## 1. Five Hard Mechanics of `core_participants` (Minimize!)
 
-`核心参与者` is not a cast list or bystander list — it drives 5 hard runtime mechanics:
+`core_participants` (legacy `核心参与者`) is not a cast list or bystander list — it drives 5 hard runtime mechanics:
 
-1. **Hard exclusion prerequisite (highest priority)**: Disabling any core participant excludes the entire event (`已排除`), overriding time window and gates during sealing, solving, pending commits, and live play. List only groups **without whom the event cannot happen**. **World events normally use `核心参与者: []`** so disabling one supporting character never collapses the story arc.
-2. **Candidate routing admission**: During roleplay, candidate events enter context only if a core participant is present, the event's `地点` intersects the location chain, or `核心参与者` is `[]`. Higher count of present core participants ranks earlier.
-3. **`实际参与者` source**: Sealed and auto-confirmed events copy `核心参与者` directly as `实际参与者` (during play, unioned with explicitly named participants). `实际参与者` governs `角色已出场`, `出场自动` initialization, and shared-experience routing recall.
-4. **Change-table enablement guarantee**: Every character group targeted by a branch's `变化` path or map key must either sit in `核心参与者` or be positively guaranteed enabled by event + branch gates (only `角色启用`, `角色版本`, `角色已出场`, `角色状态`, `同处` provide guarantees), else static check raises `变化.角色未保证启用`.
-5. **Opening UI mandatory lock**: Selecting an event (value ≠ `未发生`) in opening `历史选择` locks all of its `核心参与者` as mandatory-enabled groups.
+1. **Hard exclusion prerequisite (highest priority)**: Disabling any core participant excludes the entire event (`excluded`), overriding time window and gates during sealing, solving, pending commits, and live play. List only groups **without whom the event cannot happen**. **World events normally use `core_participants: []`** so disabling one supporting character never collapses the story arc.
+2. **Candidate routing admission**: During roleplay, candidate events enter context only if a core participant is present, the event's `location` intersects the location chain, or `core_participants` is `[]`. Higher count of present core participants ranks earlier.
+3. **Actual-participants source**: Sealed and auto-confirmed events copy `core_participants` directly as actual participants (during play, unioned with explicitly named participants). Actual participants govern `character_appeared`, `on_appearance` initialization, and shared-experience routing recall.
+4. **Change-table enablement guarantee**: Every character group targeted by a branch's `changes` path or map key must either sit in `core_participants` or be positively guaranteed enabled by event + branch gates (only `character_enabled`, `character_variant`, `character_appeared`, `character_state`, `co_located` provide guarantees), else static check raises `变化.角色未保证启用`.
+5. **Opening UI mandatory lock**: Selecting an event (value ≠ `not_occurred` / `未发生`) in opening `history_choices` locks all of its `core_participants` as mandatory-enabled groups.
 
 ---
 
-## 2. Character Group Rules (`角色/{groupID}/角色组.yaml`)
+## 2. Character Group Rules (`characters/{groupID}/group.yaml`)
 
-- **Named protagonists must be standard character groups**: Create every original or adapted named protagonist under `角色/{ProtagonistID}/` (e.g., `分类: 主角`, `初始化方式: 出场自动`, `初始所在`) — never inside `扮演准则/`. Prohibitions against `玩家` in `核心参与者` and `变化` block only the literal reserved word `玩家` (anonymous custom-player slot); named protagonist IDs work normally everywhere including `卡面.yaml` `扮演角色组`.
+- **Named protagonists must be standard character groups**: Create every original or adapted named protagonist under `characters/{ProtagonistID}/` (e.g., `category: protagonist`, `init_mode: on_appearance`, `initial_location`) — never inside `roleplay-rules/`. Prohibitions against `player` / `玩家` in `core_participants` and `changes` block only the literal reserved word (anonymous custom-player slot); named protagonist IDs work normally everywhere including `card.yaml` `player`.
 
 ### Field Definitions
 
-- **Group fields**: `显示名` (defaults to ID), `别名` (≥ 2 chars, **no single-char aliases**; unique within group across variants), `角色包`, `分类` (from `设定/角色分类.yaml`), `默认启用` (bool), `默认版本`, `初始化方式` (`显式确认` / `出场自动`), `初始所在` (location ID), `版本` (list of `{版本ID, 显示名, 别名, 简介}`), `档案` (non-empty list matching `档案/` subfolders).
+- **Group fields**: `display_name` (defaults to ID), `aliases` (≥ 2 chars, **no single-char aliases**; unique within group across variants), `pack`, `category` (from `settings/character-types.yaml`), `enabled_by_default` (bool), `default_variant`, `init_mode` (`explicit` / `on_appearance`), `initial_location` (location ID), `variants` (list of `{variant_id, display_name, aliases, summary}`), `profiles` (non-empty list matching `profiles/` subfolders).
 - **Single-variant vs. multi-variant**:
-  - No `版本` key → omit `默认版本` and profile `适用版本` (`版本ID` equals `角色组ID`).
-  - Writing `版本` (even 1 item) → both `默认版本` and every profile's `适用版本` are required.
-- **Profile item fields**: `档案ID` (matches subfolder), `适用版本`, `默认` (bool, max 1 per variant; default profile omits `生效条件`), `前置档案`, `生效条件` (required on non-default profiles; must contain at least 1 positive `事件确认` or positive `世界线`, using sealing-evaluable conditions referencing prior state), `初始能力`, `初始装备` (non-empty list of `{装备ID, 状态, 位置}`, unique IDs, status from `词表.装备状态`).
-- Every profile folder requires `角色印象.txt`. When a group-root `基本信息.txt` baseline exists, stage `基本信息.txt` holds deltas only (omit if unchanged); otherwise each stage holds a complete `基本信息.txt`. No other files belong in stage folders.
-- `初始能力` inherits/overrides along `前置档案` (rank maps merge by key, single ranks overwrite, sets replace whole list and allow `[]`). `初始装备` never inherits implicitly — declare explicitly per stage.
+  - No `variants` key → omit `default_variant` and profile `variants` (`variant_id` equals group ID).
+  - Writing `variants` (even 1 item) → both `default_variant` and every profile's `variants` are required.
+- **Profile item fields**: `profile_id` (matches subfolder), `variants`, `default` (bool, max 1 per variant; default profile omits `condition`), `parent_profile`, `condition` (required on non-default profiles; must contain at least 1 positive `event_confirmed` or positive `worldline`, using sealing-evaluable conditions referencing prior state), `initial_abilities`, `initial_equipment` (non-empty list of `{equipment_id, state, position}` or legacy `{装备ID, 状态, 位置}`, unique IDs, state from `vocab.equipment_state`).
+- Every profile folder requires `persona.txt`. When a group-root `basic-info.txt` baseline exists, stage `basic-info.txt` holds deltas only (omit if unchanged); otherwise each stage holds a complete `basic-info.txt`. No other files belong in stage folders.
+- `initial_abilities` inherits/overrides along `parent_profile` (rank maps merge by key, single ranks overwrite, sets replace whole list and allow `[]`). `initial_equipment` never inherits implicitly — declare explicitly per stage.
 
 ### Initialization Lifecycle
 
-- **`初始化方式` defaults to `显式确认`**: Setting a never-appeared group to `在场: true` in `写场景` raises `协议.场景` unless initialized first via `确认初始化`. Large casts should opt non-critical supporting characters into `出场自动`.
-- **Initialized once per lifetime**: Writes `初次登场·{groupID}` (branch `初始化`) and sets `已初始化: true`; stage switches never re-initialize.
-- **Fill-missing only, never overwrite or steal**: Fills missing rank keys/sets/gear only; never restores keys in `能力移除记录`; skips `唯一: true` gear already held elsewhere.
+- **`init_mode` defaults to `explicit`**: Setting a never-appeared group to `present: true` in `write_scene` raises `协议.场景` unless initialized first via `confirm_init`. Large casts should opt non-critical supporting characters into `on_appearance`.
+- **Initialized once per lifetime**: Writes `first_appearance:{groupID}` (legacy `初次登场·{groupID}`) and marks initialized; stage switches never re-initialize.
+- **Fill-missing only, never overwrite or steal**: Fills missing rank keys/sets/gear only; never restores removed ability keys; skips `unique: true` gear already held elsewhere.
 
 ### Profile Resolution Rules
 
-- **`前置档案` expresses chronological replacement, not priority**: Follows only profiles valid for the current variant; any active ancestor is superseded. Keep chains acyclic and overlapping variant scope.
+- **`parent_profile` expresses chronological replacement, not priority**: Follows only profiles valid for the current variant; any active ancestor is superseded. Keep chains acyclic and overlapping variant scope.
 - **Parallel stage mutual exclusion**: Two non-default profiles without a predecessor link that can be active simultaneously trigger `抽样.档案冲突`. At runtime, conflict or zero active profiles drop the entire profile body (leaving only ID and display name).
 - **4096 combination cap**: If event states referenced by a variant's stage conditions exceed 4096 combinations, sampling warns `抽样.组合过多` and skips that variant.
 
 ---
 
-## 3. Event Structure (`历史/事件/{eventID}/事件.txt`)
+## 3. Event Structure (`history/events/{eventID}/event.txt`)
 
-- **Required**: `事件ID` (matches folder), `事件概要`, `主类型`, `标签`, `事件结果`, `触发时间` (`{最早, 最晚}`), `确认策略` (`自动确认` / `条件确认` / `仅作候选`), `核心参与者` (no `玩家`), `默认分支`, `分支`.
-- **Optional**: `事件标题`, `影响范围`, `地点` (**not a gate**, routing relevance only), `门槛`, `关联事件` (author ref only, no self-ref), `叙事条件`, `公开信息`, `隐秘信息`.
+- **Required**: `event_id` (matches folder), `summary`, `main_type`, `tags`, `outcomes`, `trigger_time` (`{earliest, latest}`), `confirmation_policy` (`auto` / `conditional` / `candidate_only`), `core_participants` (no `player`), `default_branch`, `branches`.
+- **Optional**: `title`, `scope`, `location` (**not a gate**, routing relevance only), `prerequisites`, `related_events` (author ref only, no self-ref), `narrative_conditions`, `public_info`, `secret_info`.
 - **Branch fields**:
-  - Required: `分支ID` (unique within event), `分支条件` (distinguishable condition text), `分支结果`.
-  - Optional structural: `门槛` (an `自动确认` event with any gated branch **must include an ungated fallback branch**, else `分支.缺兜底`), `变化` (`{路径, 操作, 值}` list).
-  - **Four branch-override text fields (optional)**: `事件概要`, `影响范围`, `公开信息`, `隐秘信息`. On **confirmed/pending** events, declared branch fields **override** top-level fields (no concatenation); **hidden during candidate stage** to prevent spoilers.
-- **Branch selection order**: If the event gate holds but no branch gate holds, status is `不适用` (excluded). Sealing/pending prefers `默认分支` *only* if its gate holds; otherwise selects the first passing branch in file order.
+  - Required: `branch_id` (unique within event), `branch_conditions` (distinguishable condition text), `branch_outcomes`.
+  - Optional structural: `prerequisites` (an `auto` event with any gated branch **must include an ungated fallback branch**, else `分支.缺兜底`), `changes` (`{path, op, value}` list).
+  - **Four branch-override text fields (optional)**: `summary`, `scope`, `public_info`, `secret_info`. On **confirmed/pending** events, declared branch fields **override** top-level fields (no concatenation); **hidden during candidate stage** to prevent spoilers.
+- **Branch selection order**: If the event gate holds but no branch gate holds, event is excluded. Sealing/pending prefers `default_branch` *only* if its gate holds; otherwise selects the first passing branch in file order.
 
 ---
 
-## 4. `触发时间` Semantics
+## 4. `trigger_time` Semantics
 
-- **Window**: Year-only (`{前缀}{year}年`) or day precision (`{前缀}{year}年{MM}月{DD}日`); avoid month-only. Both `最早` and `最晚` required (`最早` start < `最晚` end). Events have no duration — use `事件串` for spans.
-- **BCE syntax**: `{前缀}前{year}年` or `{前缀}前{year}年{MM}月{DD}日` (`前001年` precedes `000年`; never `前000年`).
-- **Year-start comparison trap**: When checking `事件树.前置超出窗口` and `事件树.前置倒流`, **year-only dates use `01月01日` as their start**. If an earlier prerequisite in the same year is day-precise (e.g., `04月01日`) and a later event uses year-only, `01月01日 < 04月01日` triggers an error. Fix by setting the later event's `最晚` to year-end day (e.g., `12月30日`) or matching precision — never fabricate `01月01日` for unknown source dates.
-- **Solving order**: Ascending by `触发时间.最晚` start (tie-break: code point). Later-written state enabling an earlier event raises `封卷.时间顺序冲突`.
+- **Window**: Year-only (ISO e.g. `AR001` / `0512`, legacy `001年`) or day precision (ISO `AR001-04-02` / `AD 0512-05-01`, legacy `001年04月02日`); avoid month-only. Both `earliest` and `latest` required (`earliest` start < `latest` end). Events have no duration — use `history/arcs/` for spans.
+- **Negative / BCE syntax**: ISO `AR-005` / `-0512` (legacy `{prefix}前005年`); never zero BCE.
+- **Year-start comparison trap**: When checking `事件树.前置超出窗口` and `事件树.前置倒流`, **year-only dates use month 01 day 01 as their start**. If an earlier prerequisite in the same year is day-precise (e.g., `AR001-04-01`) and a later event uses year-only, `01-01 < 04-01` triggers an error. Fix by setting the later event's `latest` to year-end day (e.g., `AR001-12-30`) or matching precision — never fabricate `-01-01` for unknown source dates.
+- **Solving order**: Ascending by `trigger_time` end start (tie-break: code point). Later-written state enabling an earlier event raises `封卷.时间顺序冲突`.
 
 ---
 
 ## 5. Condition Evaluation Rules
 
-- **Combinators**: `all` (AND), `any` (OR), `none` (NOR) — non-empty lists, never `null`. Even-nested `none` makes `事件确认` positive; odd-nested `none` makes it an exclusion.
+- **Combinators**: `all` (AND), `any` (OR), `none` (NOR) — non-empty lists, never `null`. Even-nested `none` makes `event_confirmed` positive; odd-nested `none` makes it an exclusion.
 - **All 12 condition types**:
   | Condition | Params | Sealing-Evaluable | Key Boundary |
   |---|---|---|---|
-  | `角色启用` | `角色组ID` | Yes | Guarantees enablement |
-  | `角色版本` | `角色组ID`, `版本ID` | Yes | Guarantees enablement |
-  | `事件确认` | `事件ID`, opt `分支ID` | Yes | Effective state == 1; inside `none`, lifetime exclusion |
-  | `事件串状态` | `事件串ID`, `状态` (`未开始`/`进行中`/`已结束`) | Yes | Prefer over `none` for ordering |
-  | `当前时间` | `比较` (`小于`/`大于等于`), `值` (date) | Yes | Prefer over `none` for "before date" |
-  | `剧情标记` | `标记ID`, `比较` (`等于`/`不等于`), `值` | Yes | Missing flag is unknown |
-  | `角色状态` | `角色组ID`, `字段`, `属于` (list) | Yes | **Only `所在` (matches ancestors) and Layer-2 enum fields** (map keyed to entry); guarantees enablement |
-  | `同处` | `角色组ID` (≥ 2) | Yes | Disabled → false; unknown location → unknown; guarantees enablement |
-  | `角色已出场` | `角色组ID` | Yes | Present, initialized, or confirmed participant; guarantees enablement |
-  | `世界线` | `世界线ID` | Yes | Requires declared worldlines |
-  | `当前场景` | `地标`, `场景` | **No** | Allowed on `仅作候选` events only |
-  | `在场实力人数` | `最低实力`, `最少人数`, opt `排除角色组` | **No** | Same; requires `综合实力: true` in `能力.yaml` |
+  | `character_enabled` | `character_group_id` | Yes | Guarantees enablement |
+  | `character_variant` | `character_group_id`, `variant_id` | Yes | Guarantees enablement |
+  | `event_confirmed` | `event_id`, opt `branch_id` | Yes | Effective state == 1; inside `none`, lifetime exclusion |
+  | `arc_state` | `arc_id`, `state` (`not_started`/`active`/`ended`) | Yes | Prefer over `none` for ordering |
+  | `current_time` | `op` (`lt`/`gte`), `time` (date) | Yes | Prefer over `none` for "before date" |
+  | `plot_flag` | `flag`, `op` (`eq`/`ne`), `value` | Yes | Missing flag is unknown |
+  | `character_state` | `character_group_id`, `path`, `value` / list | Yes | **Only `location` (matches ancestors) and Layer-2 enum fields** (map keyed to entry); guarantees enablement |
+  | `co_located` | `character_group_id`, `others` (≥ 1) | Yes | Disabled → false; unknown location → unknown; guarantees enablement |
+  | `character_appeared` | `character_group_id` | Yes | Present, initialized, or confirmed participant; guarantees enablement |
+  | `worldline` | `worldline_id` | Yes | Requires declared worldlines |
+  | `current_scene` | `location`, `scene` | **No** | Allowed on `candidate_only` events only |
+  | `present_power_count` | `rank`, `min_count`, opt `exclude_groups` | **No** | Same; requires `overall_power: true` in `abilities.yaml` |
 
-- **Three-value logic (`true` / `false` / `unknown`)**: `none(unknown)` stays `unknown`; gates and profile conditions treat `unknown` as `false`. Always set `初始所在` for groups referenced by `所在`/`同处`.
-- **`none` lifetime exclusion rule**: Once event A confirms, every subsequent commit re-checks its `none` exclusions; if excluded event B confirms later, `协议.排斥冲突` fires (or `封卷.配置冲突` at sealing). Use `当前时间` or `事件串状态` when you only mean "before B".
+- **Three-value logic (`true` / `false` / `unknown`)**: `none(unknown)` stays `unknown`; gates and profile conditions treat `unknown` as `false`. Always set `initial_location` for groups referenced by `location`/`co_located`.
+- **`none` lifetime exclusion rule**: Once event A confirms, every subsequent commit re-checks its `none` exclusions; if excluded event B confirms later, `协议.排斥冲突` fires (or `封卷.配置冲突` at sealing). Use `current_time` or `arc_state` when you only mean "before B".
 
 ---
 
-## 6. `变化` (Change Table) Matrix
+## 6. `changes` (Change Table) Matrix
 
-Each entry is `{路径, 操作, 值}`. Path roots: `世界.剧情标记.{flagID}`, `世界.{layer2WorldField}`, `角色.{groupID}.{field}` (including `所在`, `装备.{itemID}`, and ability dimensions).
+Each entry is `{path, op, value}` (ops: `set` / `add` / `remove` / `delta`; legacy `设定` / `新增` / `移除` / `增加` / `减少` / `提升`). Path roots: `world.plot_flags.<id>`, `world.<var>`, `character.<id>.(present|location|equipment|life_state|appearance_changes|<dim>|<var>)`.
 
 | Field Kind | Path | Allowed Ops | Value & Runtime Semantics |
 |---|---|---|---|
-| Story flag | `世界.剧情标记.{flagID}` | `设定` | Required; must be declared value |
-| Scalar (enum/ref/text/`所在`) | Field path | `设定` | Required; `所在` must be location ID |
-| Set (identity/knowledge/set dim) | Set field path | `新增`, `移除` | **`值` required for both**; item-level add/remove only |
-| Map (relations/positions/custom) | Key path, e.g., `关系.{groupID}` | `设定`, `新增`, `移除` | `新增` writes only if missing; **omit `值` on `移除`** |
-| Number / numeric map | Field or key path | `增加`, `减少` | Positive int ≤ `单次增减上限` (default 100); starts from 0 if unset, clamped |
-| Rank dim (single / rank map) | Dim or key path | `提升`, `设定`, `移除` | `提升` never downgrades (clears removal record); `设定` allows downgrade; **omit `值` on `移除`** (records `能力移除记录`) |
-| Equipment | `角色.{groupID}.装备.{itemID}` | `新增`, `设定`, `移除` | `{状态, 位置}` for `新增`/`设定`; **omit `值` on `移除`** |
+| Story flag | `world.plot_flags.<flagID>` | `set` | Required; must be declared value |
+| Scalar (enum/ref/text/`location`/`life_state`) | Field path | `set` | Required; `life_state` in `alive`/`deceased`/`departed` |
+| Set (identity/knowledge/set dim) | Set field path | `add`, `remove` | **`value` required for both**; item-level add/remove only |
+| Map (relations/positions/custom) | Key path, e.g., `relations.<groupID>` | `set`, `add`, `remove` | `add` writes only if missing; **omit `value` on `remove`** |
+| Number / numeric map | Field or key path | `delta` | Positive/signed step within `max_step_delta` (default 100); starts from 0 if unset, clamped |
+| Rank dim (single / rank map) | Dim or key path | `set`, `remove` (legacy `提升` upgrades only) | `set` allows updates; **omit `value` on `remove`** |
+| Equipment | `character.<groupID>.equipment.<itemID>` | `add`, `set`, `remove` | `{state, position}` for `add`/`set`; **omit `value` on `remove`** |
 
-- **`唯一: true` gear in presets**: `新增` skips if anyone already holds it. To transfer ownership forcibly, use `设定` (auto-removes from prior holder) or explicitly `移除` first.
-- **Write bans**: Never write engine-owned `能力移除记录` or `已初始化` (`变化.协议字段`). Never use reserved word `玩家` in preset paths, keys, or refs (`变化.玩家`). `事件结果` and changes cross-check via `事件.结果缺支撑` / `事件.结果遗漏` (reserved supporter `档案切期`).
+- **`unique: true` gear in presets**: `add` skips if anyone already holds it. To transfer ownership forcibly, use `set` (auto-removes from prior holder) or explicitly `remove` first.
+- **Write bans**: Never write engine-owned internal fields (`变化.协议字段`). Never use reserved word `player` / `玩家` in preset paths, keys, or refs (`变化.玩家`). `outcomes` and changes cross-check via `事件.结果缺支撑` / `事件.结果遗漏` (reserved supporter `profile_transition`).
 
 ---
 
 ## 7. What-If Design Principles
 
-1. **True causality only**: Order goes in `触发时间`, not fake gates.
-2. **Minimize `核心参与者`**: **World events stay `[]`**.
-3. **Separate world events from personal consequences**: World event writes world-level state only; separate personal-consequence events gate on the world event and branch on `所在`, `同处`, `关系`, or ability with an ungated fallback.
+1. **True causality only**: Order goes in `trigger_time`, not fake gates.
+2. **Minimize `core_participants`**: **World events stay `[]`**.
+3. **Separate world events from personal consequences**: World event writes world-level state only; separate personal-consequence events gate on the world event and branch on `location`, `co_located`, relations, or ability with an ungated fallback.
 4. **Multi-branch key turns**: Downstream events gate on exact branch IDs.
-- **State-driven guidance**: Key gates read `所在`/`同处`/`角色状态`/`剧情标记`/`事件串状态` so dynamic play naturally reconnects to the tree.
-- **First-meeting anti-reentry**: Guard first-meeting events with `none: [{角色已出场: {角色组ID: ...}}]` so meeting early skips redundant replays without disabling later autonomous events.
+- **State-driven guidance**: Key gates read `location`/`co_located`/`character_state`/`plot_flag`/`arc_state` so dynamic play naturally reconnects to the tree.
+- **First-meeting anti-reentry**: Guard first-meeting events with `none: [{character_appeared: {character_group_id: ...}}]` so meeting early skips redundant replays without disabling later autonomous events.
 
 ---
 
 ## 8. Five Event-Tree Redlines
 
-1. **Atomization + 4 mechanical split tests** (no "A and B" bundles): ① counterfactual independent outcome; ② `核心参与者` orthogonality; ③ cross-day/cross-location split (use `事件串` for spans); ④ single-focus branch. Only indivisible named interactions exempt.
+1. **Atomization + 4 mechanical split tests** (no "A and B" bundles): ① counterfactual independent outcome; ② `core_participants` orthogonality; ③ cross-day/cross-location split (use `history/arcs/` for spans); ④ single-focus branch. Only indivisible named interactions exempt.
 2. **Admission gate**: Backstory in default profile; events must pass ≥ 1 of 3 checks (changes/profile switch, causal prerequisite, player-alterable highlight).
-3. **True causality**: Time order in `触发时间`; decouple world/faction events from protagonist errands.
-4. **`确认策略` triad**:
+3. **True causality**: Time order in `trigger_time`; decouple world/faction events from protagonist errands.
+4. **`confirmation_policy` triad**:
    | Policy | Sealing | Roleplay | Best For |
    |---|---|---|---|
-   | `自动确认` | Fills history if gated | Confirms when window closes even off-screen | World events, politics, hidden plots, anchors |
-   | `条件确认` | Fills history if gated | Confirms only if played out; expires otherwise | Personal duels, romance, mentorship, skippable beats |
-   | `仅作候选` | Skipped at sealing | Triggered only in matching scene/conditions | Optional side quests & hidden flavor |
-5. **`主类型` & calendar precision**: Match actual impact tier; year-only when month/day unknown (avoid fabricated `01月01日`).
+   | `auto` | Fills history if gated | Confirms when window closes even off-screen | World events, politics, hidden plots, anchors |
+   | `conditional` | Fills history if gated | Confirms only if played out; expires otherwise | Personal duels, romance, mentorship, skippable beats |
+   | `candidate_only` | Skipped at sealing | Triggered only in matching scene/conditions | Optional side quests & hidden flavor |
+5. **`main_type` & calendar precision**: Match actual impact tier; year-only when month/day unknown (avoid fabricated `-01-01` / `01月01日`).
 
 ---
 
 ## 9. Related Objects
 
-- **`历史/事件串/{arcID}.yaml`**: `概述` (no ending spoilers — stays in context every turn!), `事件` (max 1 arc per event), `结局` (`{事件ID}` or `{事件ID, 分支ID}`). Starts are inferred (≥ 1 required).
-- **`历史/世界线/{worldlineID}.yaml`** (optional): `概述` (req), `默认` (max 1 `true`), optional `角色组` overrides; optional `世界概况/世界线/{id}/*.txt`.
-- **`历史/开局选项.yaml`**: `自由组合` (bool, default `false`), `选项` (`{事件ID, [问题], 选项}`; no `仅作候选` events).
-- **`历史/开局方案/{planID}.yaml`**: `概述` (req), `世界线` (req if multi-worldline, omit if single), `开局时间`, `开局地点`, `角色组`, `历史选择` (only keys declared in `开局选项.yaml`, ending ≤ opening start). Override order: `角色组.yaml < 世界线 < 方案 < input`.
-- **Project-root `卡面.yaml`**: Holds default `开局.玩家` (e.g., `{模式: 扮演, 扮演角色组: <ProtagonistID>}`), Act-1 `开场白`, and optional `开场命令`/`按方案`, shared by desktop **Roleplay** and ST export. Never put Act-1 openings inside `世界书/扮演准则/`.
-- **`作者资料/出处/*.yaml` event records**: `{事件ID, 来源}` only.
-- **Naming & display bans**: IDs safe (no `.` `/` `\`, no reserved `玩家`/`__proto__`/`constructor`/`prototype`). YAML display strings (`显示名`, `别名`, `简介`, `概述`, `问题`, options) obey all 25 banned terms and em-dash rules.
+- **`history/arcs/{arcID}.yaml`**: `summary` (no ending spoilers — stays in context every turn!), `events` (max 1 arc per event), `endings` (`{event_id}` or `{event_id, branch_id}`). Starts are inferred (≥ 1 required).
+- **`history/worldlines/{worldlineID}.yaml`** (optional): `summary` (req), `default` (max 1 `true`), optional `character_groups` overrides; optional `overview/worldlines/{id}/*.txt`.
+- **`history/opening-options.yaml`**: `free_combination` (bool, default `false`), `options` (`{event_id, [question], choices}`; no `candidate_only` events; `not_occurred` reserved choice).
+- **`history/opening-plans/{planID}.yaml`**: `summary` (req), `worldline` (req if multi-worldline, omit if single), `start_time`, `start_location`, `character_groups` (item keys: `enabled`, `variant_id`, `profile_id`, `present`, `location`), `history_choices` (only keys declared in `opening-options.yaml`, ending ≤ opening start). Override order: `group.yaml < worldline < plan < input`.
+- **Project-root `card.yaml`**: Holds default `player`, `opening` (`start_time`, `plan`), Act-1 `greeting`, and optional `opening_commands`/`plan_openings`, shared by desktop **Roleplay** and ST export. Never put Act-1 openings inside `worldbook/roleplay-rules/`.
+- **`author/sources/*.yaml` event records**: `{event_id, source}` only.
+- **Naming & display bans**: IDs safe (no `.` `/` `\`, no reserved `player`/`玩家`/`__proto__`/`constructor`/`prototype`). YAML display strings (`display_name`, `aliases`, `summary`, `question`, options) obey all 25 banned terms and em-dash rules.
 
 ## 10. Layer-3 Exit Commands
 

@@ -6,8 +6,8 @@ The logical role `ygg-bookkeeper` runs inside the **built-in general subagent** 
 
 1. Run `ygg play keep-prompt <saveId> --pending --out <promptFile>` (or `node <yggdrasill-repo>/cli/ygg.mjs play ...` when off `PATH`). Retries carry `lastError` automatically; pass `--hint-file <file>` to override feedback.
 2. Produce the state-sync JSON following `system`, `user`, and `schema`, and write it to `<keepFile>`. Record only facts established in prose, applying all event, change, and foreshadowing rules below.
-3. For dynamic-expansion sessions, follow the turn's `世界扩展` schema strictly (types, directory rules, required fields, parent rules). New characters/locations may be referenced in the same turn; use `[]` when empty.
-4. **Narrator persona isolation**: When `system` declares a transcendent narrator persona, its voice, commentary, and meta banter are out-of-world — never add it to `新增角色`, `在场`/`所在`, `新情况`, `动态伏笔`, or relationship changes.
+3. For dynamic-expansion sessions, follow the turn's world-expansion schema strictly (types, directory rules, required fields, parent rules). New characters/locations may be referenced in the same turn; use `[]` when empty.
+4. **Narrator persona isolation**: When `system` declares a transcendent narrator persona, its voice, commentary, and meta banter are out-of-world — never add it to new characters, `present`/`location`, dynamic events, foreshadowing, or relationship changes.
 5. Run `ygg play commit <saveId> --pending --keep-file <keepFile>`. Success cleans the staging folder automatically. On exit code `2`, inspect `stage` and `errors` on stderr, fix the JSON, and retry.
 
 For legacy synchronous calls without `stage`, pass `--narration-file <file>` and optional `--input-file <file>` to both `keep-prompt` and `commit`.
@@ -22,23 +22,23 @@ Inside the Yggdrasill desktop client, the Workbench **Roleplay** module handles 
 
 ## Dynamic Events, State Changes & Spatiotemporal Consistency
 
-- **Avoid empty-shell events**: Wait for a meaningful plot turn or state change before creating a `新情况` dynamic event; do not emit empty zero-change events every turn of casual conversation.
-- **Concise `摘要`**: Keep event summaries crisp (80–120 Chinese chars or equivalent short paragraph), not a sentence-by-sentence recap.
-- **Event-specific `关键词` only**: Include only unique objects, phenomena, or proper nouns tied to this event. Character involvement belongs in `实际参与者` — **never put character/protagonist names** (regular companions hijack `<已确认经历>` slots), **regular equipment names, signature skill names, or generic lore terms** in `关键词`.
-- **Replace obsolete `体貌变化`**: When injuries progress/heal or attire/appearance changes, first `移除` the superseded `体貌变化` entry, then `新增` the new one — never stack contradictory states.
-- **Single-sentence `知识`**: Keep each `知识` entry to one concise core fact, never long battle reports or stale rumors.
-- **Custom player self-tracking**: Omit the player from `在场` and `实际参与者`, but actively record the custom player's injuries, gear, identities, and key intel via `变化` under `角色.玩家.<field>` (never drop or attribute to companions).
-- **Persist key shifts & new NPCs**: Log acquired items, gained roles, long-term intel, and major relationship shifts in `变化`; register significant new named NPCs via `世界扩展`.
+- **Avoid empty-shell events**: Wait for a meaningful plot turn or state change before creating a dynamic event; do not emit empty zero-change events every turn of casual conversation.
+- **Concise summary**: Keep event summaries crisp (80–120 Chinese chars or equivalent short paragraph), not a sentence-by-sentence recap.
+- **Event-specific keywords only**: Include only unique objects, phenomena, or proper nouns tied to this event. Character involvement belongs in actual participants — **never put character/protagonist names** (regular companions hijack confirmed-experience slots), **regular equipment names, signature skill names, or generic lore terms** in keywords.
+- **Replace obsolete `appearance_changes` (`体貌变化`)**: When injuries progress/heal or attire/appearance changes, first `remove` the superseded `appearance_changes` entry, then `add` the new one — never stack contradictory states.
+- **Single-sentence `knowledge` (`知识`)**: Keep each `knowledge` entry to one concise core fact, never long battle reports or stale rumors.
+- **Custom player self-tracking**: Omit the player from `present` and actual participants, but actively record the custom player's injuries, gear, identities, and key intel via `changes` under `character.player.<field>` (legacy `角色.玩家.<field>`) — never drop or attribute to companions.
+- **Persist key shifts & new NPCs**: Log acquired items, gained roles, long-term intel, and major relationship shifts in `changes`; register significant new named NPCs via world expansion.
 - **Cross-day / scene-jump consistency**: When a single turn wraps up an old scene and jumps to a new day/location, reserve the new date/location for the new scene — never log yesterday's scene under today's date/place.
 
 ## Dynamic Foreshadowing Discipline
 
 - **Cross-scene/cross-day open threads only** (promises, investigations, countdowns, latent threats). Ignore fleeting cues (phone buzzing, flickering lights, distant sirens, immediate expressions).
-- **Short IDs & concise tension**: Use a 2–6 char core-motif ID (`伏笔ID`); keep text to 1–2 crisp sentences. Rewrite state on `更新` rather than appending endlessly.
-- **Never recycle an old foreshadowing ID for a new arc**: When the story shifts to a distinct plotline, `完结` the old ID first and `新增` a fresh 2–6 char ID (reusing an old ID carries over its cooldown and sleeps immediately).
-- **Precise stakeholder tagging**: Limit `相关角色` to enabled non-player groups directly tied to the clue; never attach ever-present companions to ambient rumors.
-- **No empty updates**: Passing mentions with no new clue, deadline, or twist skip `更新`.
-- **Close promptly**: Call `完结` (with optional outcome) once resolved, revealed, replaced, or invalidated.
+- **Short IDs & concise tension**: Use a 2–6 char core-motif ID (`foreshadowing` ID); keep text to 1–2 crisp sentences. Rewrite state on update rather than appending endlessly.
+- **Never recycle an old foreshadowing ID for a new arc**: When the story shifts to a distinct plotline, close the old ID first and add a fresh 2–6 char ID (reusing an old ID carries over its cooldown and sleeps immediately).
+- **Precise stakeholder tagging**: Limit related characters to enabled non-player groups directly tied to the clue; never attach ever-present companions to ambient rumors.
+- **No empty updates**: Passing mentions with no new clue, deadline, or twist skip updates.
+- **Close promptly**: Close (with optional outcome) once resolved, revealed, replaced, or invalidated.
 
 ## Receipts & Anti-Spoiler Isolation
 

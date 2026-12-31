@@ -5,7 +5,9 @@ description: Manage chapters and branching storylines, draft by POV, run isolate
 
 # Writing
 
-Manage long-form manuscripts under `<project>/小说/`, sibling to and isolated from `世界书/` (never alters `ygg check`, `ygg pack`, or the Worldbook hash). Respond in the user's conversation language and write prose in the target project's language.
+Manage long-form manuscripts under `<project>/novel/`, sibling to and isolated from `worldbook/` (never alters `ygg check`, `ygg pack`, or the Worldbook hash).
+Respond in the user's conversation language and write prose in the target project's language.
+Legacy Chinese projects (`小说/`, `规范/`, `世界书/`) stay compatible; never mix languages in one project — keep the original language or run `ygg migrate --to-english` first.
 
 ## Dual-Host Tool Mapping
 
@@ -23,23 +25,23 @@ Natural numeric + code-point file order is the source of truth; adding or deleti
 - Init: `ygg novel init [project] [--title <title>] [--author <author>] [--style <style>] [--force] [--json]`
 - List: `ygg novel list [project] [--branch <branchID>] [--json]`
 - New chapter: `ygg novel new [project] --title <title> [--volume <volDir>] [--branch <branchID>] [--chapter-dir <chDir>] [--time <date>] [--location <landmarkID>] [--pov <groupID>] [--present <ID,ID>] [--json]`
-- New branch: `ygg novel branch [project] <branchID> --title <name> [--worldline <id>] [--time <date>] [--premise <text>] [--choice <eventID>:<branchID|未发生>]... [--json]`
-- Norms config: `ygg novel config [project] [--branch <branchID>] [--text-norms <跟随作品默认|关闭|内置默认|preset>] [--style-preset <跟随作品默认|不限定|preset>] [--style <note>] [--clear-style] [--json]`
+- New branch: `ygg novel branch [project] <branchID> --title <name> [--worldline <id>] [--time <date>] [--premise <text>] [--choice <eventID>:<branchID|not_occurred>]... [--json]`
+- Norms config: `ygg novel config [project] [--branch <branchID>] [--text-norms <inherit|off|builtin|preset>] [--style-preset <inherit|unrestricted|preset>] [--style <note>] [--clear-style] [--json]`
 
 ## Creative Guidelines & Style Co-Creation
 
-`规范/` sits sibling to `世界书/` and `小说/` without changing the Worldbook hash. Bindings inherit `支线.yaml` → `书目.yaml` → `规范/配置.yaml` (see [novel-format.md](references/novel-format.md) and [writing-rules.md](references/writing-rules.md)):
+`guidelines/` sits sibling to `worldbook/` and `novel/` without changing the Worldbook hash. Bindings inherit `branch.yaml` → `book.yaml` → `guidelines/config.yaml` (legacy `支线.yaml` → `书目.yaml` → `规范/配置.yaml`; see [novel-format.md](references/novel-format.md) and [writing-rules.md](references/writing-rules.md)):
 
-1. **Inspect or export baseline**: `ygg norms list [project] [--category <文本规范|文风>]` and `ygg norms show [project] <category> <name> --raw`.
-2. **Co-create & save preset**: Refine rules with the author, then run `ygg norms save [project] <category> <name> --file <file> [--force]` into `<project>/规范/{文本规范,文风}/<name>.md`.
+1. **Inspect or export baseline**: `ygg norms list [project] [--category <rules|styles>]` and `ygg norms show [project] <category> <name> --raw`.
+2. **Co-create & save preset**: Refine rules with the author, then run `ygg norms save [project] <category> <name> --file <file> [--force]` into `<project>/guidelines/{rules,styles}/<name>.md`.
 3. **Bind per author choice**: Project-wide default via `ygg norms use [project] [--text-norms ...] [--style ...]`, or book/branch override via `ygg novel config [--branch]`.
-4. **Import SillyTavern preset**: CLI runs `ygg norms import-st [project] --file <preset.json>` (with `--prompt-only` or `--save --category ... --name ...`); desktop built-in agent parses with `ygg_norms_parse_st_preset` first, then saves into `规范/`.
+4. **Import SillyTavern preset**: CLI runs `ygg norms import-st [project] --file <preset.json>` (with `--prompt-only` or `--save --category ... --name ...`); desktop built-in agent parses with `ygg_norms_parse_st_preset` first, then saves into `guidelines/`.
 
 ## Drafting by POV
 
 1. **Fetch context first**: Run `ygg novel context [project] <chapter-rel-path> --json` and verify `anchor`, `excludedFutureEventCount`, and `warnings`.
-2. **Write pure literary prose**: Follow [Writing & Adaptation Rules](references/writing-rules.md) to honor the time anchor, POV knowledge boundary, and branch `历史选择`. Preserve author beat comments `<!-- ... -->` (stripped on word count and export).
-   **By default, novel prose is exempt from Worldbook Layer-4 em-dash (`——`) and cliché bans**; follow an active `文本规范` preset when enabled, and always obey Layer-4 redlines when syncing back into `世界书/`.
+2. **Write pure literary prose**: Follow [Writing & Adaptation Rules](references/writing-rules.md) to honor the time anchor, POV knowledge boundary, and branch `history_choices`. Preserve author beat comments `<!-- ... -->` (stripped on word count and export).
+   **By default, novel prose is exempt from Worldbook Layer-4 em-dash (`——`) and cliché bans**; follow an active `writing_rules` preset when enabled, and always obey Layer-4 redlines when syncing back into `worldbook/`.
 
 **Done when**: Pure prose is saved without system tags, JSON, meta commentary, future spoilers, or non-POV inner thoughts.
 
@@ -54,7 +56,7 @@ Full contract and 4 proposal keys live in [Sync & Review Subagent Spec](referenc
 - **Sync to Worldbook**:
   1. Run `ygg novel sync-prompt [project] <chapter-rel-path> [--out <file>] [--json]`, and pass to the isolated subagent to emit the 4-array proposal JSON (`newRoles`, `newEntries`, `dynamicEvents`, `confirmEvents`; text must obey Layer-4 redlines).
   2. Dry-run first: `ygg novel sync-apply [project] <chapter-rel-path> --proposal <json> --dry-run --json` until `ok: true`.
-  3. Present the 4-group summary and target file list; only after explicit author approval drop `--dry-run` to write `世界书/` (engine sets `已记账: true`).
+  3. Present the 4-group summary and target file list; only after explicit author approval drop `--dry-run` to write `worldbook/` (engine sets `synced: true`).
 
 ## Roleplay Bridge & Book Export
 

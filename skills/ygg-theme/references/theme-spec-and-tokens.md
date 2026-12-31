@@ -1,59 +1,59 @@
 # Theme Spec & Tokens
 
-Self-contained reference for **Theme Customization** (`ygg-theme`), covering `<project>/外观/` layout, `主题.yaml` schema, `--ygg-*` CSS variables, 4 built-in bases, DOM hooks, dark/light dialogue recipes, and CSS safety troubleshooting.
+Self-contained reference for **Theme Customization** (`ygg-theme`), covering `<project>/appearance/` layout, `theme.yaml` schema, `--ygg-*` CSS variables, 4 built-in bases, DOM hooks, dark/light dialogue recipes, and CSS safety troubleshooting. Legacy Chinese `<project>/外观/` (`主题.yaml`, `样式.css`) remains compatible, but never mix English and Chinese directories, filenames, or keys in one project.
 
-## 1. `<project>/外观/` Directory Layout
+## 1. `<project>/appearance/` Directory Layout
 
-Theme files live at `<project>/外观/` (isolated from `<project>/世界书/`). Discovery order:
+Theme files live at `<project>/appearance/` (isolated from `<project>/worldbook/`). Discovery order:
 
-1. `<project>/外观/主题.yaml` (single-theme root);
-2. First-level subfolders of `<project>/外观/` (code-point order) containing `主题.yaml` (multi-theme layout).
+1. `<project>/appearance/theme.yaml` (single-theme root; legacy `主题.yaml`);
+2. First-level subfolders of `<project>/appearance/` (code-point order) containing `theme.yaml` (multi-theme layout).
 
 ```text
 <project>/
-├── 世界书/                 # Runtime Worldbook only — no themes here
-├── 卡面.yaml
-└── 外观/
-    ├── 主题.yaml           # Layout A: single theme
-    ├── 样式.css            # Optional, auto-discovered
+├── worldbook/              # Runtime Worldbook only — no themes here
+├── card.yaml
+└── appearance/             # Legacy alias: 外观/ (do not coexist!)
+    ├── theme.yaml          # Layout A: single theme (legacy: 主题.yaml)
+    ├── theme.css           # Optional, auto-discovered (legacy: 样式.css)
     └── <subtheme-dir>/     # Layout B: multi-theme
-        ├── 主题.yaml
-        └── 样式.css
+        ├── theme.yaml
+        └── theme.css
 ```
 
 **CSS discovery order per theme folder**:
-1. Explicit `样式文件` / `cssFile` (plain sibling filename — no `/`, `\`, `.`, `..`; missing fails);
-2. Otherwise `样式.css` → `theme.css` (first match wins);
-3. Any inline `css` / `样式` appends after the file; combined UTF-8 size must be ≤ 64 KB.
+1. Explicit `css_file` (legacy `cssFile` / `样式文件`; plain sibling filename — no `/`, `\`, `.`, `..`; missing fails; specifying more than one alias errors);
+2. Otherwise `theme.css` (or legacy `样式.css`; having both errors);
+3. Any inline `css` (legacy `样式`) appends after the file; combined UTF-8 size must be ≤ 64 KB.
 
-> Security: all theme files must be valid UTF-8 regular files (no symlinks) strictly within `<project>/外观/`.
+> Security: all theme files must be valid UTF-8 regular files (no symlinks) strictly within `<project>/appearance/`. Coexisting `appearance/` + `外观/`, `theme.yaml` + `主题.yaml`, or `theme.css` + `样式.css` triggers an explicit conflict error.
 
-## 2. `主题.yaml` Field Reference
+## 2. `theme.yaml` Field Reference
 
-All keys accept English or Chinese aliases (first listed wins if both present):
+All keys accept authoritative English names or legacy Chinese aliases:
 
 | Field (Aliases) | Req | Type | Constraints |
 |---|---|---|---|
-| `id` / `ID` | Yes | String | `/^[a-z0-9][a-z0-9_-]{0,63}$/`; forbid `auto`, `default`, `none`, `builtin`, `card`, `__proto__`, `constructor`, `prototype`, and built-in bases `modern`/`classic`/`fantasy`/`cyber`; unique per card |
-| `name` / `名称` | Yes | String | Non-empty display name shown in settings |
-| `description` / `说明` / `简介` | No | String | Short theme description |
-| `default` / `默认` | No | Bool | Default card theme when player selects `auto` (otherwise first theme) |
-| `base` / `基座` / `继承` | No | String | `modern` (default) / `classic` / `fantasy` / `cyber` |
-| `tokens` / `令牌` | No | Map | Keys match `/^--ygg-[a-zA-Z0-9_-]+$/`; non-empty values without `{` or `}`, passing CSS safety checks |
-| `layout` / `布局` | No | Map | Allows only 4 keys: `每楼形态`, `正文美化`, `对白高亮`, `首行缩进` |
-| `样式文件` / `cssFile` | No | String | Sibling CSS filename (no path separators) |
-| `css` / `样式` | No | String | Inline CSS appended after stylesheet |
+| `id` (`ID`) | Yes | String | `/^[a-z0-9][a-z0-9_-]{0,63}$/`; forbid `auto`, `default`, `none`, `builtin`, `card`, `__proto__`, `constructor`, `prototype`, and built-in bases `modern`/`classic`/`fantasy`/`cyber`; unique per card |
+| `name` (`名称`) | Yes | String | Non-empty display name shown in settings |
+| `description` (`说明` / `简介`) | No | String | Short theme description |
+| `default` (`默认`) | No | Bool | Default card theme when player selects `auto` (otherwise first theme) |
+| `base` (`基座` / `继承`) | No | String | `modern` (default) / `classic` / `fantasy` / `cyber` |
+| `tokens` (`令牌`) | No | Map | Keys match `/^--ygg-[a-zA-Z0-9_-]+$/`; non-empty values without `{` or `}`, passing CSS safety checks |
+| `layout` (`布局`) | No | Map | Allows only 4 keys: `floor_variant`, `prose_enhance`, `dialogue_highlight`, `first_line_indent` (legacy Chinese aliases accepted, never mixed in same map) |
+| `css_file` (`cssFile` / `样式文件`) | No | String | Sibling CSS filename (no path separators) |
+| `css` (`样式`) | No | String | Inline CSS appended after stylesheet |
 
-- **YAML hygiene**: Both `theme-tool.mjs` and `ygg pack` reject **duplicate keys** (top-level, nested `tokens`/`layout`, and inline `{...}` maps). Unknown top-level keys (e.g., `token` instead of `tokens`) emit `warnings` in `theme-tool.mjs validate`.
+- **YAML hygiene**: Both `theme-tool.mjs` and `ygg pack` reject **duplicate keys** (top-level, nested `tokens`/`layout`, and inline `{...}` maps) and bilingual `layout` conflicts. Unknown top-level keys (e.g., `token` instead of `tokens`) emit `warnings` in `theme-tool.mjs validate`.
 
 ### `layout` Keys & Precedence
 
-| Key | Values | Fallback | Effect |
-|---|---|---|---|
-| `每楼形态` | `bar` / `card` / `minimal` | `bar` | Compact bar / scene header card / minimal strip |
-| `正文美化` | Bool | `true` | Attach `.ygg-prose-host` typography wrapper |
-| `对白高亮` | Bool | `true` | Wrap `“…”`, `「…」`, `『…』` in `.ygg-dialogue` without altering text |
-| `首行缩进` | Bool | `false` | Apply `text-indent: 2em` (`blockquote p` exempt) |
+| Key | Legacy Alias | Values | Fallback | Effect |
+|---|---|---|---|---|
+| `floor_variant` | `每楼形态` | `bar` / `card` / `minimal` | `bar` | Compact bar / scene header card / minimal strip |
+| `prose_enhance` | `正文美化` | Bool | `true` | Attach `.ygg-prose-host` typography wrapper |
+| `dialogue_highlight` | `对白高亮` | Bool | `true` | Wrap `“…”`, `「…」`, `『…』` in `.ygg-dialogue` without altering text |
+| `first_line_indent` | `首行缩进` | Bool | `false` | Apply `text-indent: 2em` (`blockquote p` exempt) |
 
 Precedence (high → low): **player explicit setting** → **card theme `layout`** → **base theme `layout`** → **system fallback**.
 
@@ -128,12 +128,13 @@ Validator hard-blocks **8 bare global selectors** (`html`, `body`, `*`, `:root`,
 
 | Error / Warning | Cause | Fix |
 |---|---|---|
+| Bilingual conflict | Both `appearance/` & `外观/`, `theme.yaml` & `主题.yaml`, `theme.css` & `样式.css`, or mixed EN/ZH `layout` keys | Keep one language per slot |
 | Duplicate key | Repeated key in top-level, `tokens`, `layout`, or `{...}` map | Remove duplicate key |
 | Unknown top-level key (`warnings`) | Typo outside valid schema (e.g., `token`) | Fix key name |
 | Invalid `id` / reserved / collides with base | Uppercase, CJK, > 64 chars, or reserved/base name | Use unique lowercase `a-z0-9_-` |
-| Illegal token key / braces in value | Missing `--ygg-` prefix or `{`/`}` inside value | Prefix `--ygg-`; put rules in `样式.css` |
-| Unauthorized `layout` key / bad `每楼形态` | Outside 4 keys or not `bar`/`card`/`minimal` | Use allowed keys/enums |
+| Illegal token key / braces in value | Missing `--ygg-` prefix or `{`/`}` inside value | Prefix `--ygg-`; put rules in `theme.css` |
+| Unauthorized `layout` key / bad `floor_variant` | Outside 4 keys or not `bar`/`card`/`minimal` | Use allowed keys/enums |
 | External URL / `@import` | `http(s)://` or `@import` found | Remove external refs; use system fonts/CSS gradients |
 | Bare global selector | Top-level `html`/`body`/`*`/`:root`/`#chat`/`#sheld`/`#top-bar`/`.mes` | Scope under `[data-ygg-theme="<id>"]` or `.ygg-*` |
 | Exceeds 64 KB | File + inline CSS > 65,536 UTF-8 bytes | Trim redundant rules or embedded blobs |
-| Symlink / path escape | Symlink or path separator in `样式文件` | Use plain sibling regular file |
+| Symlink / path escape | Symlink or path separator in `css_file` | Use plain sibling regular file |

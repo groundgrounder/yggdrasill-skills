@@ -14,14 +14,15 @@ Share one local Worldbook with the player for zero-preset starts or mounted proj
 | **External CLI host** | `ygg play ...` (prompt `npm install -g github:groundgrounder/Yggdrasill` or use `node <yggdrasill-repo>/cli/ygg.mjs play ...`) | Host **built-in general subagent** acts as `ygg-bookkeeper` |
 | **Standalone external MCP host** | `ygg mcp` or external `yggdrasill-mcp` (`ygg_play_*`, `ygg_norms_*`) | Isolated subagent builds sync JSON, then calls `ygg_play_commit` |
 
-- **Yggdrasill desktop client boundary**: The client's **Roleplay** workbench module handles interactive roleplay directly; the desktop AI Assistant does not load `ygg-play`. If triggered there by mistake, direct the user to the Workbench **Roleplay** page and only help prepare `世界书/`, `地图/`, or `规范/` presets.
+- **Desktop client boundary**: The client's **Roleplay** workbench handles interactive roleplay; its AI Assistant does not load `ygg-play`. Direct users to Workbench **Roleplay** and only prepare `worldbook/`, `maps/`, or `guidelines/` presets.
+  Keep legacy Chinese projects (`世界书/`, `规范/`) in their original language or run `ygg migrate --to-english` first — never mix languages.
 
 Default saves folder is `saves/` (override via `YGG_PLAY_SAVES_DIR` or `--saves-dir`). Keep working directory and `saveId` fixed for the session.
 
 ## Opening & Mounting
 
-- **Zero-preset start**: Confirm premise, start date, play mode, opening scene, and 5 preferences: text norms (inherit/off/`内置默认`/custom), style (inherit/off/6 built-in or custom + POV/length), narrator (off/`客观史官`/`场外吐槽役`/custom or inline), dynamic lore (`--living`), and turn options (`text`/`native`/off).
-  Follow [Zero-Preset Spec & Quick-Convert](references/sandbox-spec.md) to write `spec.json` (preferred key `扮演偏好`), then run `ygg play sandbox-init <saveId> --spec spec.json` (enables living lore automatically).
+- **Zero-preset start**: Confirm premise, start date, play mode, opening scene, and 5 preferences: text norms (inherit/off/`builtin`/custom), style (inherit/off/6 built-in or custom + POV/length), narrator (off/2 demos/custom or inline), dynamic lore (`--living`), and turn options (`text`/`native`/off).
+  Follow [Zero-Preset Spec & Quick-Convert](references/sandbox-spec.md) to write `spec.json`, then run `ygg play sandbox-init <saveId> --spec spec.json` (enables living lore automatically).
 - **Mount existing project or card**: Run `ygg play inspect <source>` first (add `--lorebook` for standalone lorebooks; `--out` for large outputs).
   - `yggdrasill-card` / `yggdrasill-project`: Show plans, worldlines, and cast; confirm preferences; run `ygg play card-init <saveId> --source <source>` (read-only by default; add `--living` to allow dynamic entries; overrides in reference doc).
   - `sillytavern`: Strip HTML/EJS/MVU/macro fragments per [sandbox-spec.md](references/sandbox-spec.md), distill into `spec.json`, confirm date/mode/preferences, and run `sandbox-init`. Hand off to `ygg-migrate` for full multi-stage refactoring.
@@ -47,13 +48,13 @@ Default saves folder is `saves/` (override via `YGG_PLAY_SAVES_DIR` or `--saves-
 
 ## Creative Guidelines & Preset Co-Creation
 
-Save text norms, style, and narrator personas as plain Markdown under `<project>/规范/`, sibling to `世界书/` (see [sandbox-spec.md](references/sandbox-spec.md)):
+Save text norms, style, and narrator personas as plain Markdown under `<project>/guidelines/` (`rules/`, `styles/`, `narrators/`), sibling to `worldbook/` (see [sandbox-spec.md](references/sandbox-spec.md)):
 
-1. **List or export baseline**: `ygg norms list [project] [--category <文本规范|文风|旁白>]`; `ygg norms show [project] <category> <name> --raw` (built-in `内置默认`, 6 style presets, and 2 narrator demos are read-only).
-2. **Co-create & save**: After refining with the user, run `ygg norms save [project] <category> <name> --file <file> [--force]` into `<project>/规范/{文本规范,文风,旁白}/<name>.md`.
+1. **List or export baseline**: `ygg norms list [project] [--category <rules|styles|narrators>]`; `ygg norms show [project] <category> <name> --raw` (built-in `builtin`, 6 style presets, and 2 narrator demos are read-only).
+2. **Co-create & save**: After refining with the user, run `ygg norms save [project] <category> <name> --file <file> [--force]` into `<project>/guidelines/{rules,styles,narrators}/<name>.md`.
 3. **Confirm binding scope**: Ask whether to bind project-wide defaults (`ygg norms use [project] [--text-norms ...] [--style ...]`) or only the current save (`ygg play config <saveId> --text-norms / --style-preset / --narrator-preset`).
 
-Standalone MCP hosts use `ygg_norms_*` and `ygg_play_config`. Inside the desktop client, co-create `规范/` presets and select them in the **Roleplay** module preferences.
+Standalone MCP hosts use `ygg_norms_*` and `ygg_play_config`. Inside the desktop client, co-create `guidelines/` presets and select them in the **Roleplay** module preferences.
 
 ## Out-of-Character Ops & Handoffs
 
