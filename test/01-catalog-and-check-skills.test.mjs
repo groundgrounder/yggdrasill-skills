@@ -137,12 +137,12 @@ test('catalog.json、双语许可、README/INSTALL 与 check-skills.mjs 全仓�
 
   // 核验 package.json 与 catalog.json 版本、英文主字段与 i18n.zh 完整双语映射
   const pkg = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '0.4.0');
+  assert.equal(pkg.version, '0.4.1');
   assert.doesNotMatch(pkg.description, CJK_RE, 'package.json description 须为纯英文');
 
   const catalog = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'catalog.json'), 'utf8'));
   assert.equal(catalog.schemaVersion, 1);
-  assert.equal(catalog.version, '0.4.0');
+  assert.equal(catalog.version, '0.4.1');
   assert.equal(catalog.compatibleEngineRange, '>=1.0.3');
   assert.deepEqual(catalog.categories.map(c => c.id), ['worldbuilding', 'play', 'novel', 'sillytavern']);
   assert.equal(catalog.categories.find(c => c.id === 'worldbuilding').displayName, 'Worldbuilding');
@@ -467,7 +467,7 @@ test('核心英文红线、重命名参考路径、底层字面量与 0 退役�
   assert.match(rootReadme, /hides `ygg-play`/u);
 
   const skillsReadme = await fs.readFile(path.join(REPO_ROOT, 'skills/README.md'), 'utf8');
-  assert.match(skillsReadme, /v0\.4\.0/u);
+  assert.match(skillsReadme, /v0\.4\.1/u);
   for (const heading of ['### 1. Worldbuilding', '### 2. Roleplay', '### 3. Writing', '### 4. SillyTavern Integration']) {
     assert.ok(skillsReadme.includes(heading), `skills/README.md 应含标题 ${heading}`);
   }

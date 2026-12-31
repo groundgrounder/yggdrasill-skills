@@ -12,7 +12,7 @@ Yggdrasill 官方 AI Agent 技能集，面向写作、扮演与世界书维护�
 
 按需选装时，在句尾补充场景即可（如「只安装写作和扮演技能」「只安装写作技能」「只安装世界构筑技能」「同时安装 SillyTavern 适配技能」）。供 AI Agent 读取的完整步骤与手动回退说明见 [`INSTALL.zh-CN.md`](INSTALL.zh-CN.md)（英文版见 [`INSTALL.md`](INSTALL.md)）。
 
-所有技能按四大板块登记在机读清单 [`catalog.json`](catalog.json)（当前版本 `0.4.0`，兼容引擎 `>=1.0.3`；其中可选技能 `ygg-map` 的 `ygg map` 子命令需 `Yggdrasill >= 1.1.0`，`ygg norms` 与 `ygg novel config` 需 `Yggdrasill >= 1.2.0`，`ygg mcp` 需 `Yggdrasill >= 1.3.0`）中。`catalog.json` 默认展示字段自 `0.4.0` 起为英文，并在 `i18n.zh` 中保留完整中文展示元数据供中文界面读取。外部 AI Agent 可按需安装单个技能或整套技能；主仓 [`groundgrounder/Yggdrasill`](https://github.com/groundgrounder/Yggdrasill) 客户端在构建阶段会将锁定版本的技能资产内置进应用，供内置 Agent 离线调用，无需额外配置命令行。
+所有技能按四大板块登记在机读清单 [`catalog.json`](catalog.json)（当前版本 `0.4.1`，兼容引擎 `>=1.0.3`；其中可选技能 `ygg-map` 的 `ygg map` 子命令需 `Yggdrasill >= 1.1.0`，`ygg norms` 与 `ygg novel config` 需 `Yggdrasill >= 1.2.0`，`ygg mcp` 需 `Yggdrasill >= 1.3.0`，权威英文磁盘协议与 `ygg migrate --to-english` 需 `Yggdrasill >= 1.4.1`）中。`catalog.json` 默认展示字段自 `0.4.0` 起为英文，并在 `i18n.zh` 中保留完整中文展示元数据供中文界面读取。外部 AI Agent 可按需安装单个技能或整套技能；主仓 [`groundgrounder/Yggdrasill`](https://github.com/groundgrounder/Yggdrasill) 客户端在构建阶段会将锁定版本的技能资产内置进应用，供内置 Agent 离线调用，无需额外配置命令行。
 
 - **共享世界书**：写作（`ygg-novel`）与扮演（`ygg-play`）共用同一份本地世界书，既可从一句话灵感开始扮演并导出标准世界书，也可按分层流程搭建长篇世界观并反复推演分支。
 - **SillyTavern 可选适配**：导入已有角色卡、定制外观、离线打包、检查打包卡与导入外部 `.jsonl` 聊天记录归入可选扩展板块，不介入日常写作或扮演。

@@ -1,6 +1,6 @@
 # Yggdrasill Official Skills Directory
 
-This directory contains all official AI Agent skills for Yggdrasill (current version `v0.4.0`), including standalone skill folders and shared quick-reference guides registered in [`../catalog.json`](../catalog.json). For project overview, selective installation, and licensing, see [`../README.md`](../README.md).
+This directory contains all official AI Agent skills for Yggdrasill (current version `v0.4.1`), including standalone skill folders and shared quick-reference guides registered in [`../catalog.json`](../catalog.json). For project overview, selective installation, and licensing, see [`../README.md`](../README.md).
 
 ## Directory Index
 
