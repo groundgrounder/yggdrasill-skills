@@ -1,68 +1,72 @@
-# 写作红线
+# Writing Redlines
 
-十六个官方 Skill（世界构筑 9 个，含可选空间地图；扮演 1 个、写作 1 个、SillyTavern 可选扩展 5 个）共用本页速查。本页不复述全文，只留世界书写作最容易踩的核心红线与检查器精确词表。
+Shared quick reference for all 16 official Yggdrasill skills (9 Worldbuilding including optional Spatial Map, 1 Roleplay, 1 Writing, and 5 optional SillyTavern Integration skills). This page keeps only the highest-risk Worldbook writing redlines and exact validator term lists.
 
-- 规范正本见主仓 [`docs/写作规范.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/写作规范.md)。
-- 互动叙事与独立状态同步见 [扮演](../ygg-play/SKILL.md)；长篇正文写作与同步设定见 [写作](../ygg-novel/SKILL.md)（长篇文学正文不受世界书第四层破折号与套话硬规束缚，仅回写 `世界书/` 时遵守本页红线）。
+- Authoritative specification: [`docs/写作规范.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/写作规范.md) in the main repo.
+- Interactive narration and independent state sync: [Roleplay](../ygg-play/SKILL.md). Long-form prose drafting and lore sync: [Writing](../ygg-novel/SKILL.md) (literary novel prose is exempt from Worldbook Layer-4 em-dash and cliché rules; those rules apply only when writing back into `世界书/`).
 
-## 越界
+## Cross-Language Execution Rule
 
-本页列出全部越界项。把本局状态写进静态文本即属越界。以下内容只由事件变化或写场景写入，文本一律不写，换个字段名承载同样越界：
+Always respond to and prompt the user in the user's conversation language (for example, `已保存 · 第 <floor> 轮` in Chinese sessions or `Saved · Turn <floor>` in English sessions). Write Worldbook prose, roleplay turns, and novel chapters in the target project's own creative language, while preserving exact on-disk engine paths, YAML/JSON keys, reserved words, and built-in preset identifiers verbatim in backticks.
 
-关系、婚姻、家系、职位、资产、持有物、伤势、当前穿着、能力的取得与丧失、当前所在。
+## Boundary Leaks
 
-`check` 不判语义越界：状态断言可能 0 报错通过，须逐条人工核对。
+Writing session state into static text is a boundary leak. The following concepts may only be written by event changes or scene updates, never in static text regardless of field name:
 
-**`扮演准则/` 容器越界**：`扮演准则/` 每轮全量常驻注入，严禁在其中写入具名主角或单角色人设档案（具名主角一律建入 `世界书/角色/{主角ID}/`，保留字 `玩家` 仅指运行时匿名自建槽位）或第一幕开局起手画面（归项目根 `卡面.yaml` `开场白` 与 `历史/开局方案/`）。
+Relationships, marriage, lineage/family ties, official position (`职位`), assets, held items, injuries, current attire, gained or lost abilities, and current location.
 
-## 条件文本五槽
+`ygg check` does not detect semantic boundary leaks; review each file manually.
 
-修改叙事条件、分支条件、介入条件、触发情境、触发限制之前，先写下五槽适用范围；修改后逐槽对照，范围变化时退回原文，或把改动拆给结构级：
+**`扮演准则/` container boundary**: `扮演准则/` (Roleplay Guidelines) is injected in full on every turn. Never put a named protagonist's or single character's profile there (every named protagonist belongs in `世界书/角色/{ProtagonistID}/`; the reserved word `玩家` denotes only the runtime anonymous custom-character slot), and never put the first-act opening scene there (opening scenes belong in the project-root `卡面.yaml` under `开场白` and in `历史/开局方案/`).
 
-| 槽 | 问 |
+## Five-Slot Condition Check
+
+Before editing any narrative condition (`叙事条件`), branch condition (`分支条件`), intervention condition (`介入条件`), trigger context (`触发情境`), or trigger limit (`触发限制`), write down all five scope slots. After editing, compare slot by slot; if scope changed, revert or split the change into a structural edit:
+
+| Slot | Question |
 |---|---|
-| 对象 | 适用于哪些人 |
-| 地点 | 在哪些地点成立 |
-| 时间 | 在哪段时期成立 |
-| 分支 | 在哪些分支下成立 |
-| 触发情形 | 什么情形触发 |
+| Target (`对象`) | Which characters does this apply to? |
+| Location (`地点`) | At which locations does it hold? |
+| Time (`时间`) | During which period does it hold? |
+| Branch (`分支`) | Under which branches does it hold? |
+| Trigger (`触发情形`) | What circumstance triggers it? |
 
-`check` 与 `if` 都不判适用范围，这一项只能人工核对。
+Neither `check` nor `if` judges scope drift; verify this manually.
 
-## 文本四问
+## Four-Question Prose Filter
 
-每句话过四问：删去它，模型会不会出错；它是信息还是装饰；能否改成列表；不看原文能否读懂。只写会让模型出错的差异信息。
+Test every sentence with four questions: Would the model make a mistake if this sentence were deleted? Is it information or decoration? Can it be a list? Can it be understood without the source text? Keep only differentiating information that prevents errors.
 
-## 原台词归属
+## Canonical Dialogue Attribution
 
-原台词逐字收进**实际说话角色**的角色位置候选台词，排在作者自拟台词之前；出处写进 `作者资料/出处/`，正文不标注。别人对他说的话写进他的角色知情或主观记忆；名单外说话人的台词不收录。完整台词不得写进角色档案。
+Copy canonical lines verbatim into the **actual speaker's** character-perspective `候选台词` (candidate lines), placed before author-written lines. Record citations in `作者资料/出处/`, never inline in Worldbook prose. Lines spoken *to* a character belong in that character's `角色知情` (knowledge) or `主观记忆` (subjective memory). Omit dialogue from unlisted speakers. Never put full quoted lines inside character profiles.
 
-特殊情形默认口径（作者可在拍板清单中另定口径）：
+Default rules when unaddressed by the creator's decision log:
 
-- **联合齐声**：默认逐人收录进各说话角色的候选台词，并分别登记台词出处。
-- **书面信文原文**：无朗读情节时默认归写信者；存在朗读情节时归实际朗读角色。
+- **Unison speech**: Add the line to each speaking character's `候选台词` and log a separate citation per speaker.
+- **Written letters**: Attribute to the letter's author unless a character reads it aloud, in which case attribute to the reader.
 
-## 事件树红线
+## Event-Tree Redlines
 
-第 0 层资料通读、角色卡迁移抽事件与第 3 层搭事件树须同时守住事件树五条红线、4 条机械拆分测试与核心参与者最小化原则：
+Layer-0 source reading, card-migration event extraction, and Layer-3 event-tree design must all enforce five event-tree redlines, the **4 mechanical split tests**, and **Core Participants (`核心参与者`) minimization**:
 
-1. **事件原子化**：一事件只承载一件可独立判定发生或未发生的因果节点，禁止把无关甲乙两事用「与/及/暨/并/兼/、/+///&」硬捆拼盘（如晋升与成婚、学艺与宴会），也不把新增无关剧情顺手塞进既有事件分支；皆重要则拆成两件，其一为琐事则降格进档案或舍弃。遇拿不准的节点逐条过 **4 条机械拆分测试**（中任一条必拆）：
-   - ① **反事实独立成败测试**：A 发生而 B 不发生或走另一分支是否成立？成立必拆；
-   - ② **核心参与者正交测试**：拆开能否减少任一方核心参与者？能少人必拆；
-   - ③ **跨日跨地拆分铁律**：不同日或不同地的两事禁合写，过程改用 `事件串`；
-   - ④ **单焦点分支测试**：概要或结果含「先……随后……/同时完成另一事」且可独立分岔的必拆。
-   仅不可分割的单一互动专名可豁免。
-2. **准入门槛**：出场前固定前史写进默认档案，不建历史事件；建事件前过三问至少中其一（① 触发 `变化` 或档案切期；② 下游重要事件或分支的真实因果前提；③ 玩家可能亲历或介入改写的高光事件），三者皆无的纯日常流水账不入树。
-3. **真因果铁律**：时间先后只靠 `触发时间`，不靠伪 `事件确认` 硬串；严禁用 `none` 表达「在它之前」（`none` 是终身排斥）；`世界` 或 `势力` 级事件禁止把主角个人日常小事当作硬门槛。`核心参与者` 只列缺之事件即不成立的角色组（任一未启用即直接排除整件事件），**世界事件通常保持 `核心参与者: []`**，个人后果另拆事件，不得塞入旁观者或路人；事件串进行中每轮常驻上下文，**事件串 `概述` 严禁剧透结局**。
-4. **`确认策略` 三分法**：禁止全员盲写 `自动确认`。`自动确认` 仅留即便玩家不在场也会爆发的世界大事、政局变动、幕后暗线与历史锚点；长篇作品应大量用 `条件确认`（封卷照常补历史，扮演期须实际演到才确认，过窗自然排除），承接个人战斗、感情、拜师、社交及可绕开或截胡的遭遇；`仅作候选` 不参与封卷补历史，留给可选支线与隐藏趣味事件。
-5. **`主类型` 归类**：按实际影响层归类 `主类型`，不把个人成长或家庭琐事误标 `势力`。原作未交代具体月日时结构纪年只写到年，严禁为凑先后顺序编造 `01月01日`（同一年前置精确到日时，后续放宽至年末须写年末日或同精度，避开年精度首日起点比较陷阱）。
+1. **Event Atomization**: Each event represents a single causal node that can independently happen or not happen. Do not bundle unrelated A and B events with conjunctions (`与/及/暨/并/兼/、/+///&`, or "and" / "as well as"), and do not stuff unrelated new plot beats into an existing event's branches. If both matter, split them into two events; if one is minor trivia, demote it into a profile or drop it. Run the **4 mechanical split tests** on every borderline node (failing any test requires splitting):
+   - ① **Counterfactual independent outcome test** (反事实独立成败): Could A occur while B does not, or while B takes a different branch? If yes, split.
+   - ② **Core-participant orthogonality test**: Would splitting reduce `核心参与者` on either event? If yes, split.
+   - ③ **Cross-day / cross-location rule**: Two occurrences on different days or at different locations must be separate events; group multi-step arcs with an event arc (`事件串`).
+   - ④ **Single-focus branch test**: If the summary or outcome reads "first X, then Y" or "also completes another task" and either can branch independently, split.
+   Only an indivisible named interaction (such as a two-party sworn oath) is exempt.
+2. **Admission Gate**: Fixed backstory prior to first appearance belongs in the default profile, not historical events. Every event must pass at least one of three checks: ① triggers state changes (`变化`) or a stage-profile switch; ② is a true causal prerequisite for downstream events/branches; ③ is a high-value moment the player may witness or alter. Drop pure daily filler.
+3. **True Causality**: Express chronological order strictly through `触发时间` (trigger window), never fake `事件确认` links. Never use `none` to mean "before this event" (`none` is a permanent lifetime exclusion). World- or faction-level events must not treat a protagonist's personal errand as a hard prerequisite. `核心参与者` lists only character groups without whom the event cannot happen (disabling any one excludes the entire event). **World events (`世界事件`) normally keep `核心参与者: []`**; split personal consequences into separate events, and omit bystanders. Because active event-arc summaries stay in context every turn, **never spoil the ending in `事件串` `概述`**.
+4. **Confirmation Policy (`确认策略`) Triad**: Never blindly mark every event `自动确认` (auto-confirm). Reserve `自动确认` for off-screen world events, political shifts, hidden plots, and historical anchors that occur even without the player. Use `条件确认` (conditional confirm) extensively for long works (filled during timeline sealing, but during roleplay confirmed only if actually played out, expiring naturally otherwise) covering personal duels, romance, mentorship, and skippable encounters. Use `仅作候选` (candidate-only) for optional side quests and hidden flavor events excluded from sealing.
+5. **Primary Type (`主类型`) & Calendar Precision**: Classify `主类型` by actual impact tier (do not label personal growth or family matters as faction-level). When source text omits month/day, write year-only precision — never fabricate `01月01日`. If an earlier prerequisite in the same year is day-precise, set the later window's end to year-end or matching precision to avoid the year-start comparison trap.
 
-## 检查器硬禁清单
+## Exact Validator Term Lists
 
-以下精确词表与内核契约同步：
+These exact lists stay synchronized with the Yggdrasill engine contract (checked against Chinese Worldbook text and YAML display fields):
 
-- **`FORBIDDEN_TERMS` 25 个禁用词**：触发 `文本.禁用词` 报错，覆盖 `.txt` 正文与 `.yaml` 展示字段。列表：`stat_data`, `变量`, `schema`, `索引`, `路由`, `ID`, `状态0`, `状态1`, `状态2`, `状态0/1/2`, `候选事件`, `额外模型`, `冲突队列`, `条目`, `注册`, `挂载`, `加载`, `目录`, `记录规则`, `目录规则`, `统一格式`, `登记规则`, `引用边界`, `记录边界`, `维护`。
-- **`SYSTEM_TERMS` 11 个系统视角词**：触发 `文本.系统视角` 报错，覆盖说明文件与 `按上下级` 目录同名实例 `.txt`。列表：`模块`, `读取`, `登记`, `记录`, `资料`, `写入`, `本文件`, `运行状态`, `定义`, `依据`, `入口`。
-- **`WRITING_TERMS` 9 个陈旧写法词**：触发 `文本.写法` 提示，已登记出处的逐字原台词豁免。列表：`似乎`, `几乎`, `仿佛`, `如同`, `宛如`, `嘴角微微上扬`, `眼中闪过一丝`, `心湖泛起涟漪`, `万念俱灰`。
-- **破折号禁令**：非原台词正文严禁出现 U+2014（`—`）或 U+2015（`―`）破折号（触发 `文本.破折号` 报错；原台词按原文保留仅提示）。
-- **禁单独成行包裹标签**：源文件严禁出现单独成行的 `<...>` 包裹标签（触发错误 `目录.包裹标签`），包裹标签由路由渲染时统一添加。
+- **`FORBIDDEN_TERMS` (25 banned terms → `文本.禁用词` error)**: `stat_data`, `变量`, `schema`, `索引`, `路由`, `ID`, `状态0`, `状态1`, `状态2`, `状态0/1/2`, `候选事件`, `额外模型`, `冲突队列`, `条目`, `注册`, `挂载`, `加载`, `目录`, `记录规则`, `目录规则`, `统一格式`, `登记规则`, `引用边界`, `记录边界`, `维护`.
+- **`SYSTEM_TERMS` (11 system-perspective terms → `文本.系统视角` error on guide files and `按上下级` same-named instance `.txt` files)**: `模块`, `读取`, `登记`, `记录`, `资料`, `写入`, `本文件`, `运行状态`, `定义`, `依据`, `入口`.
+- **`WRITING_TERMS` (9 cliché terms → `文本.写法` warning; verbatim canonical quotes with citations are exempt)**: `似乎`, `几乎`, `仿佛`, `如同`, `宛如`, `嘴角微微上扬`, `眼中闪过一丝`, `心湖泛起涟漪`, `万念俱灰`.
+- **Em-dash ban**: Non-quote Worldbook prose must not contain U+2014 (`—`) or U+2015 (`―`) (triggers `文本.破折号` error; verbatim cited quotes warn only).
+- **No standalone wrapper tags**: Source files must not contain standalone `<...>` wrapper tags on their own line (triggers `目录.包裹标签`); context routing adds wrapper tags automatically during rendering.

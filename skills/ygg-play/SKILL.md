@@ -1,58 +1,62 @@
 ---
 name: ygg-play
-description: 扮演：零预设开局、挂载世界书或角色卡、快转酒馆卡、推进每轮扮演、撤销进度与导出续章时使用。
+description: Run interactive roleplay from zero presets or mounted projects/cards, manage saves and undo, sync state, and export Worldbooks.
 ---
 
-# 扮演
+# Roleplay
 
-与玩家共享同一份本地世界书，支持零预设起局与挂载既有作品/角色卡。面向玩家一律用「扮演」「扮演偏好」「保存」「第 N 轮」。
+Share one local Worldbook with the player for zero-preset starts or mounted projects and cards. Always speak in the user's conversation language (e.g., English: "Roleplay", "Session Preferences", "Saved", "Turn N"; Chinese: 「扮演」「扮演偏好」「保存」「第 N 轮」) and write story turns in the project's language.
 
-## 适用宿主与执行方式
+## Hosts & Boundaries
 
-| 宿主 | 调用方式 | 后台记账与边界 |
+| Host | Tooling | Background State Sync |
 |---|---|---|
-| **外部命令行宿主** | `ygg play ...`（未装则提示 `npm install -g github:groundgrounder/Yggdrasill` 或用 `node <世界树仓库>/cli/ygg.mjs play ...`） | 宿主**内置通用子代理**承担 `ygg-bookkeeper` |
-| **外部独立 MCP 宿主** | `ygg mcp` 或外部接入的 `yggdrasill-mcp`，调用 `ygg_play_*` 与 `ygg_norms_*` | 宿主隔离子代理生成同步 JSON 后调用 `ygg_play_commit` |
+| **External CLI host** | `ygg play ...` (prompt `npm install -g github:groundgrounder/Yggdrasill` or use `node <yggdrasill-repo>/cli/ygg.mjs play ...`) | Host **built-in general subagent** acts as `ygg-bookkeeper` |
+| **Standalone external MCP host** | `ygg mcp` or external `yggdrasill-mcp` (`ygg_play_*`, `ygg_norms_*`) | Isolated subagent builds sync JSON, then calls `ygg_play_commit` |
 
-- **Yggdrasill 客户端边界**：客户端内的互动扮演由工作台独立的**「扮演」模块**直接承载，AI 助手不加载 `ygg-play`。若在客户端助手会话中被误触发，直接引导用户切换到工作台「扮演」页面，仅协助准备 `世界书/`、`地图/` 与 `规范/` 预设。
+- **Yggdrasill desktop client boundary**: The client's **Roleplay** workbench module handles interactive roleplay directly; the desktop AI Assistant does not load `ygg-play`. If triggered there by mistake, direct the user to the Workbench **Roleplay** page and only help prepare `世界书/`, `地图/`, or `规范/` presets.
 
-默认存档目录为 `saves/`（或设 `YGG_PLAY_SAVES_DIR` / `--saves-dir`）。固定本局工作目录与存档 ID。
+Default saves folder is `saves/` (override via `YGG_PLAY_SAVES_DIR` or `--saves-dir`). Keep working directory and `saveId` fixed for the session.
 
-## 开局与挂载
+## Opening & Mounting
 
-- **零预设开局**：确认背景、开局日期、扮演方式、场景与五类扮演偏好：文本规范（跟随作品默认/关闭/`内置默认`/自定义预设）、文风（跟随作品默认/不限定/6 套内置或自定义预设+人称/篇幅）、旁白角色（关闭/`客观史官`/`场外吐槽役`/自定义预设或内联四字段）、动态新增设定（`--living`）、结尾行动选项（`text`/`native`/关闭）。按 [零预设规格与快转指南](references/sandbox-spec.md) 写 `spec.json`（首选键 `扮演偏好`），执行 `ygg play sandbox-init <saveId> --spec spec.json`（自动开动态扩展）。
-- **挂载既有作品或角色卡**：先运行 `ygg play inspect <来源>`（附独立世界书加 `--lorebook`；输出大加 `--out`）。
-  - `yggdrasill-card` / `yggdrasill-project`：展示方案、世界线与角色并确认偏好，执行 `ygg play card-init <saveId> --source <来源>`（默认只读；动态补条目加 `--living`；覆写见参考页）。
-  - `sillytavern`：按 [参考页](references/sandbox-spec.md) 清洗 HTML/EJS/MVU/宏残片并提炼为 `spec.json`，确认日期、扮演方式与偏好后执行 `sandbox-init`；需正式多期重构时转交 `ygg-migrate`。
+- **Zero-preset start**: Confirm premise, start date, play mode, opening scene, and 5 preferences: text norms (inherit/off/`内置默认`/custom), style (inherit/off/6 built-in or custom + POV/length), narrator (off/`客观史官`/`场外吐槽役`/custom or inline), dynamic lore (`--living`), and turn options (`text`/`native`/off).
+  Follow [Zero-Preset Spec & Quick-Convert](references/sandbox-spec.md) to write `spec.json` (preferred key `扮演偏好`), then run `ygg play sandbox-init <saveId> --spec spec.json` (enables living lore automatically).
+- **Mount existing project or card**: Run `ygg play inspect <source>` first (add `--lorebook` for standalone lorebooks; `--out` for large outputs).
+  - `yggdrasill-card` / `yggdrasill-project`: Show plans, worldlines, and cast; confirm preferences; run `ygg play card-init <saveId> --source <source>` (read-only by default; add `--living` to allow dynamic entries; overrides in reference doc).
+  - `sillytavern`: Strip HTML/EJS/MVU/macro fragments per [sandbox-spec.md](references/sandbox-spec.md), distill into `spec.json`, confirm date/mode/preferences, and run `sandbox-init`. Hand off to `ygg-migrate` for full multi-stage refactoring.
 
-**完成标准**：存档已初始化并取得开场白、有效状态与本局偏好。
+**Done when**: Save is initialized with opening message, active state, and preferences.
 
-## 每轮扮演
+## Per-Turn Loop
 
-1. **取上下文**：`ygg play context <saveId> [--input <文本> | --input-file <文件>] --json` 读取上下文与 `preferences`。遇 `stage: "pending"` 先等后台记账完成，或经玩家同意 `ygg play stage <saveId> --clear` 后重取。
-2. **写纯正文并暂存**：按 [叙事准则](references/narrative-rules.md) 仅以玩家所见所知续写纯正文，无论 `turnOptions` 开关均停在现场镜头切口（不抛选项、不提问或集体定格收尾）。命令行宿主写 `<saves-dir>/.tmp/<saveId>/draft.txt` 后执行 `ygg play stage <saveId> --narration-file <正文文件> --input <玩家输入>`（多行或含特殊字符改用 `--input-file <文件>`；仅无玩家发言的开场轮可省略）。
-3. **隔离记账**：候选事件、未到剧情与动态伏笔只交给后台侧。用宿主**内置通用子代理**，不建 `.agents/agents/` 文件、不调 `define_subagent`。将 [后台记账说明](references/bookkeeper-agent.md)、工作目录、存档 ID、存档目录与 `stage` 返回路径交给它。支持异步的宿主后台派发并继承当前模型；仅同步宿主同步完成；无子代理宿主场外告知后串行兜底。
-4. **先发正文再收尾**：原样发出纯正文（选项绝不入 `draft.txt` 与存档），再按 `turnOptions` / `turnOptionsMode` 结束：
-   - `text`（默认）：正文外 `---` 后附 2–4 条不同方向极简编号参考，注明可回复编号或自由输入并结束。
-   - `native`：调用宿主原生提问控件给 2–4 条参考；无控件宿主自动降级 `text`。
-   - 关闭：发完纯正文直接结束。
-5. **回传确认**：后台返回时只输出 `message`（`（已保存 · 第 N 轮 · 时间 · 地点链[ · 场景]）`），不续写；遇旧词先规范化。失败先后台重试，无法自修才场外说明。
-6. **长局切换**：连续 20–30 轮上下文变厚时，可压缩或新开会话沿用同一存档 ID。
+1. **Fetch context**: Run `ygg play context <saveId> [--input <text> | --input-file <file>] --json`. If `stage: "pending"`, wait for background sync to finish, or clear with player consent via `ygg play stage <saveId> --clear`.
+2. **Draft pure prose and stage**: Follow [Narrative Rules](references/narrative-rules.md) — write pure prose from the player's viewpoint, ending on a live scene cut regardless of `turnOptions` (no menus, questions, or freeze-frames).
+   Save `<saves-dir>/.tmp/<saveId>/draft.txt`, then run `ygg play stage <saveId> --narration-file <draft> --input <player-input>` (use `--input-file <file>` for multiline/special chars; omit input only on a playerless opening turn).
+3. **Isolated background state sync**: Keep candidate events, future plot, and dynamic foreshadowing on the background side. Use the host's **built-in general subagent** (never create `.agents/agents/` files or call `define_subagent`).
+   Pass [Bookkeeper Guide](references/bookkeeper-agent.md), cwd, `saveId`, saves dir, and `stage` output paths. Dispatch async inheriting the current model when supported; else sync; serial fallback only after informing the user out-of-character.
+4. **Deliver prose then close**: Send pure prose verbatim (options never enter `draft.txt` or the save), then follow `turnOptions` / `turnOptionsMode`:
+   - `text` (default): After `---` outside the prose, list 2–4 brief numbered choices noting the player may reply with a number or free text.
+   - `native`: Use the host's native prompt widget with 2–4 options; degrade to `text` if unsupported.
+   - off: Stop immediately after pure prose.
+5. **Relay save confirmation**: When the background subagent finishes, output only its `message` (`Saved · Turn <floor> · <time> · <location-chain>[ · <scene>]` in English, or `（已保存 · 第 N 轮 · 时间 · 地点链[ · 场景]）` in Chinese) without continuing narration.
+   Normalize legacy terms first. Retry failures on the background side; escalate out-of-character only if unrecoverable.
+6. **Long sessions**: After 20–30 turns, compact context or open a fresh session with the same `saveId`.
 
-**完成标准**：纯正文送达，玩家本轮输入已随 `stage` 落盘无遗漏，选项与确认提示严格隔离在正文外，本轮已保存。
+**Done when**: Pure prose is delivered, player input is persisted via `stage`, options and save receipt stay outside prose, and the turn is saved.
 
-## 创作规范与预设共创
+## Creative Guidelines & Preset Co-Creation
 
-支持把文本规范、文风与旁白角色保存为 `<作品目录>/规范/` 下的纯 Markdown 预设，并与 `世界书/` 平级隔离（详见 [规格与速查](references/sandbox-spec.md)）：
+Save text norms, style, and narrator personas as plain Markdown under `<project>/规范/`, sibling to `世界书/` (see [sandbox-spec.md](references/sandbox-spec.md)):
 
-1. **查看或导出底稿**：`ygg norms list [项目目录] [--category <文本规范|文风|旁白>]` 查看现有预设与默认绑定；`ygg norms show [项目目录] <类别> <名称> --raw` 导出完整底稿（内置 `内置默认`、6 套文风与 2 套旁白示范只读）。
-2. **共创并保存预设**：与玩家对话打磨规则后，执行 `ygg norms save [项目目录] <类别> <预设名> --file <文件> [--force]` 存入 `<作品目录>/规范/{文本规范,文风,旁白}/<预设名>.md`。
-3. **询问绑定范围**：明确询问玩家是绑定为全作品共用默认（`ygg norms use [项目目录] [--text-norms ...] [--style ...]`），还是仅作用于当前存档（`ygg play config <saveId> --text-norms / --style-preset / --narrator-preset`）。
+1. **List or export baseline**: `ygg norms list [project] [--category <文本规范|文风|旁白>]`; `ygg norms show [project] <category> <name> --raw` (built-in `内置默认`, 6 style presets, and 2 narrator demos are read-only).
+2. **Co-create & save**: After refining with the user, run `ygg norms save [project] <category> <name> --file <file> [--force]` into `<project>/规范/{文本规范,文风,旁白}/<name>.md`.
+3. **Confirm binding scope**: Ask whether to bind project-wide defaults (`ygg norms use [project] [--text-norms ...] [--style ...]`) or only the current save (`ygg play config <saveId> --text-norms / --style-preset / --narrator-preset`).
 
-外部独立 MCP 宿主可调用 `ygg_norms_*` 或 `ygg_play_config` 协作读写；在 Yggdrasill 客户端内则由 AI 助手共创 `规范/` 预设后，直接在「扮演」模块的扮演偏好中选用。
+Standalone MCP hosts use `ygg_norms_*` and `ygg_play_config`. Inside the desktop client, co-create `规范/` presets and select them in the **Roleplay** module preferences.
 
-## 场外操作与导出衔接
+## Out-of-Character Ops & Handoffs
 
-- 常用命令：`list`、`status`、`cast [--role] [--present] [--json]`、`undo --to <轮次>`、`check`、`stage --clear`、`ygg norms` 及扩展 `config`（含 `--text-norms`/`--style-mode`/`--narrator-preset`/`--living`，参数见 [参考页](references/sandbox-spec.md) 与 `--help`；`config` 仅改 `session.json`）。
-- 导出续章：`ygg play export <saveId> --out <新项目目录>`（可选 `--plan-id`, `--adopt-player`, `--promote-events`, `--pack`），汇报路径、摘要与警告。
-- 写作衔接：`ygg novel play [项目目录] <章节> --save <saveId> [--living]`；`ygg novel adapt [项目目录] --save <saveId> [--from] [--to]` 或转交 `ygg-novel`。
+- Common commands: `list`, `status`, `cast [--role] [--present] [--json]`, `undo --to <turn>`, `check`, `stage --clear`, `ygg norms`, and `config` (`--text-norms`/`--style-mode`/`--narrator-preset`/`--living`, details in [sandbox-spec.md](references/sandbox-spec.md); edits `session.json` only).
+- Export continuation Worldbook: `ygg play export <saveId> --out <new-project-dir>` (`--plan-id`, `--adopt-player`, `--promote-events`, `--pack`); report path, summary, and warnings.
+- Writing handoff: `ygg novel play [project] <chapter> --save <saveId> [--living]`; `ygg novel adapt [project] --save <saveId> [--from] [--to]` or hand off to `ygg-novel`.

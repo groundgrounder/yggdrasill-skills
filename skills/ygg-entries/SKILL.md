@@ -1,26 +1,26 @@
 ---
 name: ygg-entries
-description: 公共条目：整理地点、势力、技能、装备与物品，保持一物一文件时使用。
+description: Create and organize atomic public entries for locations, factions, skills, equipment, and custom libraries, one object per file.
 ---
 
-# 公共条目
+# Public Entries
 
-世界构筑第 2 层：按 `世界书/设定/条目库.yaml` 与 `能力.yaml` 铺设公共条目库，读取 `作者资料/通读/世界体系汇总.yaml`。目录分法、`技能/` 隐藏必填与完整红线见 [条目与红线](references/条目与红线.md)。
+Worldbuilding Layer 2: populate public entry libraries according to `世界书/设定/条目库.yaml`, `能力.yaml`, and `作者资料/通读/世界体系汇总.yaml`. See [Entries & Redlines](references/entries-and-redlines.md) for layout rules, hidden `技能/` requirements, and complete redlines.
 
-## 步骤
+## Steps
 
-1. **逐库平铺于 `世界书/` 根下**：一物、一技、一地、一势力一 `.txt`（文件名即 ID，内写 `{库名}ID` 与之相同）。
-   - `按上下级`（`地点` 固定）：子目录内配同名实例 `.txt`；声明 `上级类型` 时仅映射值为 `[]` 的类型放库根。地点另支持可选空间字段（`坐标`、`独立空间`、`通道`、`底图`），规划尺度、测距或绘 SVG 底图时交由可选技能 `ygg-map`。
-   - `按种类`：子目录层数等于 `分级` 长度，各级目录名与条目字段值一致。
-   - `技能/`：每条恰好匹配 `设定/能力.yaml` 中 1 条 `技能可用` 规则；命中 `等级门槛` 的补齐 `键字段` 与 `等级字段`。
-2. **抽同类共性进同名说明（≤300 字）**：共性法则放库根或分类同名 `.txt`，单条只写自身差异。注意说明文件与 `按上下级` 同名实例同受 11 个 `文本.系统视角` 词与 300 字预算检查。
-3. **写对象本身与领域边界**：独一件装备可标 `唯一: true`（不写进 `条目库.yaml`）；原主或当前归属留给事件与场景写入。
-4. **逐条自检**：确为单一可独立寻址对象，无本局状态越界、无 25 禁用词、无破折号与包裹标签，单行字段无换行。
+1. **Place libraries directly under `世界书/` root**: One item, skill, location, or faction per `.txt` (filename equals ID, matching `{lib}ID` inside).
+   - `按上下级` (mandatory for `地点`): Every subdirectory requires a same-named instance `.txt`. When `上级类型` is declared, only types mapped to `[]` may sit at library root. Locations also support optional built-in spatial fields (`坐标`, `独立空间`, `通道`, `底图`); delegate scale, distance checks, and SVG basemaps to `ygg-map`.
+   - `按种类`: Directory depth must equal the length of `分级`; each folder name matches the field value.
+   - `技能/`: Every skill must match **exact 1** rule in `设定/能力.yaml` `技能可用`. Rules using `等级门槛` make `键字段` and `等级字段` hidden required fields.
+2. **Factor shared traits into same-named guides (≤ 300 chars)**: Shared class rules go in the root or category same-named `.txt`; individual entries describe only their differences. Both guides and `按上下级` same-named instances are checked against the 11 `文本.系统视角` terms and 300-char budget.
+3. **Describe the object itself**: Mark one-of-a-kind gear with `唯一: true` (do not declare `唯一` in `条目库.yaml`). Leave former/current owners to events and scene updates.
+4. **Verify each entry**: Single addressable object, no session-state leaks, none of the 25 banned terms, no em-dashes or standalone wrapper tags, no newlines inside single-line fields.
 
-**完成标准**：第 3 层将引用的地点、势力、技能、装备 ID 全部落盘且符合上述规范。
+**Done when**: Every location, faction, skill, and equipment ID needed by Layer 3 exists on disk and complies with all rules above.
 
-## 出口门禁
+## Exit Gate
 
-- `ygg check <世界书目录> --static-only` 0 错误（未入 `PATH` 时用 `node <世界树仓库>/cli/ygg.mjs ...`）。
+- `ygg check <worldbook-dir> --static-only` returns 0 errors (use `node <yggdrasill-repo>/cli/ygg.mjs ...` if off `PATH`).
 
-通过后呈报：产出摘要（各库条目数）+ 检查结果 + 下一步建议（`ygg-skeleton`）。
+Report: entry counts per library + check result + next step (`ygg-skeleton`).

@@ -1,6 +1,6 @@
-# 零预设开局规格与参数速查
+# Zero-Preset Spec & Parameter Reference
 
-用 UTF-8 JSON 保存规格后执行 `ygg play sandbox-init <saveId> --spec spec.json`（未入 `PATH` 时用 `node <世界树仓库>/cli/ygg.mjs play ...`）。以下顶层结构中仅 `开局时间` 必填。
+Save the spec as UTF-8 JSON and run `ygg play sandbox-init <saveId> --spec spec.json` (or `node <yggdrasill-repo>/cli/ygg.mjs play ...` when off `PATH`). Only `开局时间` is required at top level.
 
 ```json
 {
@@ -43,52 +43,52 @@
 }
 ```
 
-- **纪年与基础字段**：缺省为 `纪元`、4 位年份、12 月、每月 30 天（月日两位数，逐月长短可用与 `月数` 等长的数组）。`世界概况` 与 `扮演准则` 可用字符串或映射；地点类型默认含区域/城镇/建筑/场所/荒野，势力含组织/家族/官方/民间，装备含武器/防具/器物/消耗品。
-- **`扮演偏好` 键兼容性**：首选顶层键 `扮演偏好`，仅写入 `session.json` 而不写入 `世界书/`；新字段 `textNorms`（缺省 `"inherit"`，跟随 `规范/配置.yaml`）、`style.mode`（`"inherit"` / `"off"` / `"custom"`）与 `narratorPersona.preset` 对缺字段旧存档自动平滑兼容，未配置 `规范/` 时行为与既有存档一致。兼容 `1.0.3` 旧引擎时可用同义键 `游玩偏好`，或直接改用 `--prefs <json或文件>` 与 `ygg play config <saveId>` 绕过键名差异。
-- **自建玩家约束**：`稳定体貌` 仅允许 `发色发型`、`瞳色`、`体型`、`特征` 四键；无 `自定义装备` 或 `自定义技能` 时直接省略对应键（避免传空数组 `[]`）；也可填 `{"模式":"扮演","扮演角色组":"林恩"}`。
-- **初始角色建档要点**：直接写正面说话样例与行为习惯（避免把想回避的反面腔调或动作写进人设触发反向激活）；`表现禁区` 每项用单「不」开头（如 `不用小名`，避免双重否定）；角色印象精炼控制在 600 字内，与「纯体感无面板」等约定冲突的数字等级不写入档案。
+- **Calendar & defaults**: Defaults to prefix `纪元`, 4 year digits, 12 months × 30 days (variable month lengths use an int array matching `月数`). `世界概况` and `扮演准则` accept string or map. Default location types: 区域/城镇/建筑/场所/荒野; faction: 组织/家族/官方/民间; equipment: 武器/防具/器物/消耗品.
+- **`扮演偏好` key compatibility**: Preferred top-level key is `扮演偏好` (stored in `session.json` only, never `世界书/`). Fields `textNorms` (default `"inherit"`), `style.mode` (`"inherit"`/`"off"`/`"custom"`), and `narratorPersona.preset` degrade cleanly on older saves. For legacy `1.0.3` engines, synonym key `游玩偏好` or `--prefs` / `ygg play config` also work.
+- **Custom player constraints**: `稳定体貌` allows only `发色发型`, `瞳色`, `体型`, `特征`. Omit `自定义装备`/`自定义技能` when empty (do not pass `[]`). Roleplay mode uses `{"模式":"扮演","扮演角色组":"林恩"}`.
+- **Initial character profile tips**: Write positive speech samples and habits directly (avoid describing unwanted tones that trigger reverse priming). Start each `表现禁区` item with a single `不` (no double negatives). Keep `角色印象` under 600 chars, and omit numeric levels that conflict with stat-less agreements.
 
-## `card-init` 与 `config` 常用参数速查
+## `card-init` & `config` Flag Reference
 
-完整参数以 `ygg play card-init --help` / `ygg play config --help` 为准。
+Verify full flags with `ygg play card-init --help` / `ygg play config --help`:
 
-| 命令 | 常用参数 |
+| Command | Common Flags |
 |---|---|
-| `ygg play card-init <saveId> --source <来源>` | `--plan <ID>`, `--worldline <ID>`, `--time <纪年>`, `--roleplay <角色组ID>` 或 `--player-spec <json>`, `--prefs <json或文件>`, `--living`（复制独立副本允许动态补条目）, `--force` |
-| `ygg play config <saveId>` | `--text-norms <inherit\|off\|builtin\|预设名>`, `--text-norms-custom <文本>`, `--clear-text-norms`, `--options on\|off`, `--options-mode text\|native`, `--style-mode inherit\|off\|custom`, `--style <文本>`, `--style-preset <预设>`, `--pov <人称>`, `--length <篇幅>`, `--clear-style`, `--narrator on\|off`, `--narrator-preset <预设>`, `--narrator-name <称呼>`, `--narrator-role <身份>`, `--narrator-traits <性格立场>`, `--narrator-voice <口吻>`, `--clear-narrator`, `--living on\|off`, `--prefs <json或文件>` |
+| `ygg play card-init <saveId> --source <source>` | `--plan <ID>`, `--worldline <ID>`, `--time <date>`, `--roleplay <groupID>` or `--player-spec <json>`, `--prefs <json-or-file>`, `--living` (copy writable Worldbook for dynamic entries), `--force` |
+| `ygg play config <saveId>` | `--text-norms <inherit\|off\|builtin\|preset>`, `--text-norms-custom <text>`, `--clear-text-norms`, `--options on\|off`, `--options-mode text\|native`, `--style-mode inherit\|off\|custom`, `--style <text>`, `--style-preset <preset>`, `--pov <pov>`, `--length <length>`, `--clear-style`, `--narrator on\|off`, `--narrator-preset <preset>`, `--narrator-name <name>`, `--narrator-role <role>`, `--narrator-traits <traits>`, `--narrator-voice <voice>`, `--clear-narrator`, `--living on\|off`, `--prefs <json-or-file>` |
 
-> 提示：`ygg play config` 仅原子更新 `session.json`，不受未结算 `pending` 阻塞。`--living on` 仅在存档拥有独立 `世界书/` 副本时允许；外挂只读世界书传 `--living on` 会返回退出码 `2`（`stage: "preferences"`），需动态扩写请改用 `card-init --living`。`--clear-text-norms` / `--clear-style` / `--clear-narrator` 均与对应字段参数及 `--prefs` 内同名非空键互斥。
+> Note: `ygg play config` atomically updates `session.json` only and is never blocked by `pending`. `--living on` works only on saves with a copied writable Worldbook; passing it on a read-only external mount exits `2` (`stage: "preferences"`) — use `card-init --living` instead. `--clear-*` flags are mutually exclusive with their sibling setters and matching keys in `--prefs`.
 
-## `<作品目录>/规范/` 多预设池、三级继承与 `ygg norms` 速查
+## `<project>/规范/` Preset Pool, Three-Tier Inheritance & `ygg norms`
 
-`规范/` 与 `世界书/`、`小说/` 平级存放，不计入 `世界书/` 哈希，也不打入酒馆角色卡包（66 文件运行指纹不变）：
+`规范/` sits sibling to `世界书/` and `小说/` without affecting the Worldbook hash or the 66-file package fingerprint:
 
 ```text
-<作品目录>/规范/
-├── 配置.yaml              # 作品共用默认：{ 文本规范: 关闭|内置默认|<预设名>, 文风: 不限定|<预设名> }
-├── 文本规范/<预设名>.md   # 可选 Frontmatter: 标题 / 简介
-├── 文风/<预设名>.md       # 可选 Frontmatter: 标题 / 简介 / 人称 / 篇幅
-└── 旁白/<预设名>.md       # 可选 Frontmatter: 称呼 / 身份 / 性格立场 / 口吻
+<project>/规范/
+├── 配置.yaml              # Shared defaults: { 文本规范: 关闭|内置默认|<preset>, 文风: 不限定|<preset> }
+├── 文本规范/<preset>.md   # Opt Frontmatter: 标题 / 简介
+├── 文风/<preset>.md       # Opt Frontmatter: 标题 / 简介 / 人称 / 篇幅
+└── 旁白/<preset>.md       # Opt Frontmatter: 称呼 / 身份 / 性格立场 / 口吻
 ```
 
-- **9 套内置只读预设**：文本规范 1 套（`内置默认`）；文风 6 套（`冷峻简练`、`轻对话感`、`电影感慢节奏`、`古风古典`、`克制悬疑`、`轻松群像`）；旁白示范 2 套（`客观史官`、`场外吐槽役`）。
-- **三级继承**：`规范/配置.yaml` 为作品共用默认；扮演存档 `session.json` 的 `textNorms: "inherit"` / `style.mode: "inherit"` 跟随作品默认，设为具体预设名、`off` 或 `custom` 时按本存档独立覆写（写作侧同理为 `支线.yaml` → `书目.yaml` → `规范/配置.yaml`）。
+- **9 built-in read-only presets**: 1 text norm (`内置默认`), 6 style presets (`冷峻简练`, `轻对话感`, `电影感慢节奏`, `古风古典`, `克制悬疑`, `轻松群像`), and 2 narrator demos (`客观史官`, `场外吐槽役`).
+- **Three-tier inheritance**: `规范/配置.yaml` holds project defaults; `session.json` `textNorms: "inherit"` / `style.mode: "inherit"` follow them (specific preset, `off`, or `custom` overrides per save). Writing uses `支线.yaml` → `书目.yaml` → `规范/配置.yaml`.
 
-| 命令 | 精确用法 |
+| Action | Syntax |
 |---|---|
-| `list` | `ygg norms list [项目目录] [--category <文本规范\|文风\|旁白>] [--json]` |
-| `show` | `ygg norms show [项目目录] <分类> <预设名> [--raw] [--json]`（`--raw` 导出可编辑底稿） |
-| `save` | `ygg norms save [项目目录] <分类> <预设名> (--file <文件> \| --content <文本>) [--title <标题>] [--summary <简介>] [--force] [--json]` |
-| `delete` | `ygg norms delete [项目目录] <分类> <预设名> [--json]`（只读内置不可删；删被绑定项会自动重置默认） |
-| `use` | `ygg norms use [项目目录] [--text-norms <关闭\|内置默认\|预设名>] [--style <不限定\|预设名>] [--json]` |
-| `import-st` | `ygg norms import-st [项目目录] --file <酒馆预设.json> [--all] [--category <文本规范\|文风\|旁白>] [--name <预设名>] [--title <标题>] [--summary <简介>] [--prompt-only] [--save] [--force] [--json]` |
+| `list` | `ygg norms list [project] [--category <文本规范\|文风\|旁白>] [--json]` |
+| `show` | `ygg norms show [project] <category> <name> [--raw] [--json]` |
+| `save` | `ygg norms save [project] <category> <name> (--file <file> \| --content <text>) [--title <title>] [--summary <summary>] [--force] [--json]` |
+| `delete` | `ygg norms delete [project] <category> <name> [--json]` (built-ins read-only; deleting a bound preset resets defaults) |
+| `use` | `ygg norms use [project] [--text-norms <关闭\|内置默认\|preset>] [--style <不限定\|preset>] [--json]` |
+| `import-st` | `ygg norms import-st [project] --file <preset.json> [--all] [--category <文本规范\|文风\|旁白>] [--name <name>] [--title <title>] [--summary <summary>] [--prompt-only] [--save] [--force] [--json]` |
 
-> 约束：分类参数亦接受 `text-norms` / `style` / `narrator`；禁止使用保留词（`关闭`、`off`、`inherit`、`跟随作品默认`、`不限定`、`builtin`、`内置默认`、`none`、`follow`）作为自定义预设名；拒绝符号链接与路径穿越。`ygg norms` 需 `Yggdrasill >= 1.2.0`。
+> Categories also accept `text-norms` / `style` / `narrator`. Reserved names (`关闭`, `off`, `inherit`, `跟随作品默认`, `不限定`, `builtin`, `内置默认`, `none`, `follow`) are forbidden for custom presets; symlinks and path traversal are rejected. Requires `Yggdrasill >= 1.2.0`.
 
-## 从普通 SillyTavern 角色卡快转规格
+## Quick-Converting Standard SillyTavern Cards
 
-`ygg play inspect <来源>` 返回 `kind: "sillytavern"` 时，将拆包内容（`cardCore` / `greetings` / `lorebook` 或 `--out` 目录）提炼为 `spec.json`：
+When `ygg play inspect <source>` returns `kind: "sillytavern"`, distill `cardCore`, `greetings`, and `lorebook` into `spec.json`:
 
-- **字段映射**：`card.name` → `标题`；`description`/`personality`/`scenario`/常驻世界观 → `世界概况` 与 `初始角色`；`system_prompt`/`post_history_instructions` 有效文风 → `扮演准则`；`first_mes` 或选定 `alternate_greetings` → `开场白` 与 `初始场景`；核心启用 `lorebook` → 初始地点/势力/装备/角色（其余留待扮演中动态扩展）。
-- **残片剥离**：彻底移除 HTML 状态栏与脚本（`<style>`, `<div>`, `<table>`, `<details>`, `<script>`）、EJS（`<% ... %>`, `getvar`, `setvar`, `getwi`）、MVU（`<UpdateVariable>`, `[InitVar]`, `_.set`, `stat_data`）、TavernHelper 与正则外壳；将 `{{user}}`/`{{char}}` 改为自然称谓或实际角色名。
-- **日期补全**：优先与玩家确认开局日期与扮演方式，或拟定符合 `纪年` 的年月日经确认后再执行 `sandbox-init`。
+- **Field mapping**: `card.name` → `标题`; `description`/`personality`/`scenario`/constant lore → `世界概况` & `初始角色`; valid style from `system_prompt`/`post_history_instructions` → `扮演准则`; `first_mes` or selected `alternate_greetings` → `开场白` & `初始场景`; core enabled `lorebook` → initial locations/factions/equipment/characters (leave the rest for dynamic expansion).
+- **Strip fragments**: Remove HTML panels/scripts (`<style>`, `<div>`, `<table>`, `<details>`, `<script>`), EJS (`<% ... %>`, `getvar`, `setvar`, `getwi`), MVU (`<UpdateVariable>`, `[InitVar]`, `_.set`, `stat_data`), TavernHelper, and regex shells. Replace `{{user}}`/`{{char}}` with natural nouns or character names.
+- **Fill start date**: Confirm opening date and play mode with the player (or propose a valid date) before running `sandbox-init`.

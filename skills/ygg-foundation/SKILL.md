@@ -1,31 +1,34 @@
 ---
 name: ygg-foundation
-description: 基础设定：建立作品纪年、规则分类、常用变量、世界概况与扮演准则时使用。
+description: Establish calendar, rule schemas, session variables, world overview, and roleplay guidelines for a Yggdrasill project.
 ---
 
-# 基础设定
+# World Foundation
 
-世界构筑第 1 层：基于第 0 层拍板后的总账建立第二层声明与全局文风。读取 `作者资料/通读/世界体系汇总.yaml` 与 `作者资料/通读/待作者拍板清单.md`。声明字段写法、`yggdrasill.yaml` 键名、单一来源原则与禁用词清单见 [声明与写作要点](references/声明与写作要点.md)。
+Worldbuilding Layer 1: build Layer-2 schema declarations and global narrative rules from the approved Layer-0 ledgers (`作者资料/通读/世界体系汇总.yaml` and `作者资料/通读/待作者拍板清单.md`).
+See [Schema & Writing Notes](references/schema-and-writing-notes.md) for field syntax, `yggdrasill.yaml` keys, single-source rules, and banned term lists.
 
-命令行优先 `ygg <命令>`（未入 `PATH` 时用 `node <世界树仓库>/cli/ygg.mjs <命令>`）。
+Prefer `ygg <cmd>` (or `node <yggdrasill-repo>/cli/ygg.mjs <cmd>` when off `PATH`).
 
-## 步骤
+## Steps
 
-新作品运行 `ygg init <项目目录>`（可选纪年参数见 `--help`）生成初始骨架；已有目录直接改写（可从 Yggdrasill 仓库 `defaults/设定/` 复制默认模板）：
+For a new project, run `ygg init <project-dir>` (calendar flags in `--help`). For an existing project, edit directly (default templates live in the main repo's `defaults/设定/`):
 
-1. **写入 `世界书/设定/`**：
-   - 无条件必需：`纪年.yaml`、`事件分类.yaml`、`本局变量.yaml`（无论有无装备库都写 `词表.装备状态`；无 `势力` 库时删改默认 `职位`）。
-   - 按需必需：`等级.yaml`、`能力.yaml`、`条目库.yaml`、`剧情标记.yaml`、`角色分类.yaml`（有角色组必写）、`文本规范.yaml`（只收紧不放宽第四层）。
-   - 可选：`空间.yaml`（需物理尺度、坐标测距或对齐底图时，交由 `ygg-map` 规划与核验）。
-2. **建 `世界书/世界概况/`**：全时期成立的公共背景，按单一独立主题拆 `.txt`（多世界线作品专属背景放 `世界书/世界概况/世界线/{世界线ID}/*.txt`）。
-3. **建 `世界书/扮演准则/`**：按单一独立主题写跨场景通用的叙述人称、单轮篇幅、对白比例与文风纪律，默认兼容自建玩家与多视角演绎。严守**单一来源**（正文与准则只写定位，种类/取值清单留给 `设定/` 自动生成）与**容器红线**：`扮演准则/` 每轮全量常驻，**严禁写入具名主角或单角色人设（如 `主角人设.txt`）、单角色互动细节或第一幕开局起手画面**。具名主角（无论原创或原作人物）一律作为标准角色组建入 `世界书/角色/{主角ID}/`（保留字 `玩家` 仅指无预设角色时的运行时匿名自建槽位）；默认扮演主角与第一幕 `开场白` 归项目根 `卡面.yaml` 及 `历史/开局方案/`。
-4. **按需建 `yggdrasill.yaml`**：只含 `运行参数` 顶层键（9 项合法键与默认值见参考页）。
+1. **Write `世界书/设定/`**:
+   - Unconditionally required: `纪年.yaml`, `事件分类.yaml`, `本局变量.yaml` (always include `词表.装备状态` even with no equipment library; adjust or remove default `职位` if there is no faction library).
+   - Required when used: `等级.yaml`, `能力.yaml`, `条目库.yaml`, `剧情标记.yaml`, `角色分类.yaml` (required once any character group exists), `文本规范.yaml` (may only tighten Layer-4 rules, never loosen them).
+   - Optional: `空间.yaml` (delegate scale, distance, and SVG basemap planning to `ygg-map`).
+2. **Create `世界书/世界概况/`**: Timeless public background split into one `.txt` per independent topic (worldline-specific background goes under `世界书/世界概况/世界线/{worldlineID}/*.txt`).
+3. **Create `世界书/扮演准则/`**: Cross-scene POV, turn length, dialogue ratio, and prose discipline — one `.txt` per topic, compatible with custom players and multi-POV play by default.
+   - Enforce **single-source** (leave enumerations in `设定/` for automatic template generation) and the **container redline**: because `扮演准则/` injects in full every turn, **never put named protagonist or single-character profiles (such as `主角人设.txt`), single-character interaction notes, or Act-1 opening scenes here**.
+   - Build every named protagonist as a standard group under `世界书/角色/{ProtagonistID}/` (reserved word `玩家` denotes only the anonymous runtime custom-player slot). Put default playable protagonist and Act-1 `开场白` in project-root `卡面.yaml` and `历史/开局方案/`.
+4. **Add `yggdrasill.yaml` as needed**: Top-level key `运行参数` only (9 valid keys and defaults in the reference page).
 
-**完成标准**：纪年与事件分类覆盖总账全部原子，能力与条目库覆盖后续引用；概况与准则符合越界清单、禁用词与破折号规范。
+**Done when**: Calendar and event categories cover all ledger atoms; abilities and libraries cover downstream references; overview and guidelines pass boundary-leak, banned-term, and em-dash rules.
 
-## 出口门禁
+## Exit Gate
 
-- `ygg check <世界书目录> --static-only` 0 错误。
-- 引导模式停下等作者拍板规则与文风；自动模式取保守方案记入待复核清单。
+- `ygg check <worldbook-dir> --static-only` returns 0 errors.
+- Guided mode pauses for creator sign-off on rules and tone; auto mode records conservative defaults for review.
 
-通过后呈报：产出摘要（声明清单 + 概况与准则文件）+ 检查结果 + 待拍板项 + 下一步建议（`ygg-entries`）。
+Report: declaration list + overview/guideline files + check result + open decisions + next step (`ygg-entries`).

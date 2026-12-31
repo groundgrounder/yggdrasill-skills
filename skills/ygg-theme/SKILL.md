@@ -1,40 +1,43 @@
 ---
 name: ygg-theme
-description: 外观定制：为导出角色卡配置声明式主题样式，执行离线校验与多端预览时使用。
+description: Configure declarative SillyTavern card themes, validate CSS safety offline, and preview across dark, light, and mobile viewports.
 ---
 
-# 外观定制
+# Theme Customization
 
-> 本技能依赖随包离线 Node 脚本，适用于具备终端执行能力的外部 Agent。
+> Requires terminal access to run the bundled offline Node script.
 
-角色卡的可选外观层（第 4 层后、`ygg-pack` 前，或既有卡样式调整）：仅在 `<项目目录>/外观/` 编写声明式 `主题.yaml` 与可选同目录 CSS，保持 `世界书/` 与 `世界书哈希` 不变。完整字段、17 个 `--ygg-*` 令牌、4 套基座、DOM 挂钩、暗亮配方与排查表见 [主题规范与令牌参考](references/主题规范与令牌参考.md)。
+Optional appearance layer for exported cards (after Layer 4, before `ygg-pack`, or when restyling an existing card): write declarative `主题.yaml` and optional sibling CSS only inside `<project>/外观/`, leaving `世界书/` and the Worldbook hash untouched.
+See [Theme Spec & Tokens](references/theme-spec-and-tokens.md) for all fields, 17 `--ygg-*` tokens, 4 bases, DOM hooks, dark/light recipes, and troubleshooting.
 
-## 四项工程红线
+## Four Engineering Redlines
 
-1. **声明式无 JS**：只写 `主题.yaml` 与同目录 CSS，不注入脚本、事件处理器或远程运行时。
-2. **不改写聊天原文**：依靠纯 CSS 与 DOM 包裹美化正文，保持 `chat[i].mes` 原样。
-3. **作用域与安全隔离**：避开 `http(s)://`、`@import`、`</style`、`javascript:`、`expression(`、`behavior:`、`-moz-binding`；校验器硬拦截 8 类裸全局选择器（`html`/`body`/`*`/`:root`/`#chat`/`#sheld`/`#top-bar`/`.mes`），其余规则仍须加 `[data-ygg-theme="<id>"]` 或 `.ygg-*` 前缀；合并 CSS ≤ 64 KB；变量键以 `--ygg-` 开头且值无 `{`/`}`。
-4. **保持世界书哈希不变**：外观文件固定在 `<项目目录>/外观/`，与 `世界书/` 隔离。
+1. **Declarative, zero JS**: Only `主题.yaml` and sibling CSS — no scripts, event handlers, or remote runtimes.
+2. **Never mutate chat text**: Style via pure CSS and DOM wrappers; leave `chat[i].mes` verbatim.
+3. **Scoped & safe CSS**: Forbid `http(s)://`, `@import`, `</style`, `javascript:`, `expression(`, `behavior:`, and `-moz-binding`.
+   Validator hard-blocks 8 bare global selectors (`html`/`body`/`*`/`:root`/`#chat`/`#sheld`/`#top-bar`/`.mes`); still scope all other rules with `[data-ygg-theme="<id>"]` or `.ygg-*`. Combined CSS ≤ 64 KB; token keys start with `--ygg-` and values omit `{`/`}`.
+4. **Preserve Worldbook hash**: Keep all theme files strictly inside `<project>/外观/`.
 
-## 工作流
+## Workflow
 
-1. **基座选型**：在 `modern`（现代通透）、`classic`（典雅书卷）、`fantasy`（奇幻手札）、`cyber`（赛博终端）中选择最贴近题材的 `base`。
-2. **编写 `<项目目录>/外观/`**：支持单主题（`外观/主题.yaml`）与多主题子目录（`外观/<目录>/主题.yaml`），配同目录 `样式.css`/`theme.css`（或用 `样式文件`/`cssFile` 指定）。必填不重复小写 `id`（避开保留字与内置基座名）与 `name`，主推主题标 `default: true`，按需覆写 `tokens` 与 `layout`（`每楼形态`/`正文美化`/`对白高亮`/`首行缩进`）。对白色推荐 `color-mix(in srgb, <主色> <比例>, var(--ygg-text))`。
-3. **离线校验**（从外部项目 `cwd` 调用时传入脚本实际路径）：
+1. **Pick a base**: Choose `modern`, `classic`, `fantasy`, or `cyber` matching the story tone.
+2. **Author `<project>/外观/`**: Supports single theme (`外观/主题.yaml`) and multi-theme subfolders (`外观/<dir>/主题.yaml`) with sibling `样式.css`/`theme.css` (or explicit `样式文件`/`cssFile`).
+   Require unique lowercase `id` (avoid reserved words and base names) and `name`; mark primary theme `default: true`; override `tokens` and `layout` (`每楼形态`/`正文美化`/`对白高亮`/`首行缩进`). Mix dialogue colors via `color-mix(in srgb, <accent> <pct>, var(--ygg-text))`.
+3. **Validate offline** (pass actual script path from external project `cwd`):
    ```sh
-   node <ygg-theme-skill目录>/scripts/theme-tool.mjs validate <项目目录或外观目录> [--json]
+   node <ygg-theme-skill-dir>/scripts/theme-tool.mjs validate <project-or-theme-dir> [--json]
    ```
-   修复全部错误（含顶层/嵌套/行内 YAML 重复键）并核清 `warnings` 未知顶层键告警。
-4. **离线多端预览**：
+   Fix all errors (including top/nested/inline YAML duplicate keys) and clear unknown top-level key warnings.
+4. **Preview across viewports**:
    ```sh
-   node <ygg-theme-skill目录>/scripts/theme-tool.mjs preview <项目目录或外观目录> --mode dark --out /tmp/ygg-preview-dark.html
-   node <ygg-theme-skill目录>/scripts/theme-tool.mjs preview <项目目录或外观目录> --mode light --out /tmp/ygg-preview-light.html
+   node <ygg-theme-skill-dir>/scripts/theme-tool.mjs preview <project-or-theme-dir> --mode dark --out /tmp/ygg-preview-dark.html
+   node <ygg-theme-skill-dir>/scripts/theme-tool.mjs preview <project-or-theme-dir> --mode light --out /tmp/ygg-preview-light.html
    ```
-   在暗色、亮色宿主与桌面（`1280×900`）/ 移动（`390×844`）视口核验正文、对白、`blockquote`/`<hr>`、`<code>` 不误染、三种状态栏形态与零水平溢出。
-5. **随卡打包核验**：执行 `ygg pack <项目目录>`（未入 `PATH` 时用 `node <世界树仓库>/cli/ygg.mjs pack`），确认嵌入主题且 `世界书哈希` 不变。
+   Check dark, light, desktop (`1280×900`), and mobile (`390×844`) for prose, dialogue, `blockquote`/`<hr>`, unpolluted `<code>`, all 3 status-bar layouts, and zero horizontal overflow.
+5. **Verify packaged output**: Run `ygg pack <project>` (or `node <yggdrasill-repo>/cli/ygg.mjs pack`) and confirm themes embed with an unchanged Worldbook hash.
 
-## 出口门禁
+## Exit Gate
 
-- `theme-tool.mjs validate` 退出码 `0`、0 错误且未知顶层键告警清零；
-- 暗/亮/移动端预览可读且无水平溢出；
-- `ygg pack` 构建成功且 `世界书哈希` 逐字节不变，临时预览 HTML 未留在项目目录。
+- `theme-tool.mjs validate` exits `0` with 0 errors and 0 unknown top-level key warnings.
+- Dark, light, and mobile previews are readable with zero horizontal overflow.
+- `ygg pack` succeeds with byte-identical Worldbook hash and no stray preview HTML inside the project folder.

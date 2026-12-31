@@ -1,52 +1,52 @@
-# 通读与事件拆解规范
+# Reading & Event Breakdown Spec
 
-本页供 `资料通读`（`ygg-read`）独立自包含查阅，沉淀第 0 层分批 Map 六张结构表细则、事件原子化 4 条机械拆分测试、5 份全局总账字段与三项出口自检标准。
+Self-contained reference for **Source Reading** (`ygg-read`), covering the six Map structural tables, the 4 mechanical split tests for event atomization, all five global ledger schemas, and the three Reduce exit audits.
 
-## 1. 分批 Map 六张结构表（`作者资料/通读/分卷/第XX卷.yaml`）
+## 1. Six Structural Tables (`作者资料/通读/分卷/第XX卷.yaml`)
 
-每次读取 1 卷或 3–5 章，每条记录均须附 `卷/章:起止行` 坐标（原创大纲路径 B 以大纲条目编号代坐标）：
+Read 1 volume or 3–5 chapters per batch. Tag every record with `vol/ch:start-end` line coordinates (for Path B original outlines, use outline item IDs):
 
-1. **时间与地点轨迹**：含地点上下级关系。
-2. **体系与规则碎片**：等级、能力、势力、重要技能与装备及其领域边界。
-3. **人物轨迹与状态变动**：含出生年（如有）、初始所在、两字及以上别名或称号（禁用单字别名）、角色包或分类线索及疑似切期节点。
-4. **事件原子**：逐条落实下方「事件原子化与 4 条机械拆分测试」，显式记录：
-   - 发生了什么、**事件地点**、**缺谁不行的最小化 `核心参与者`**（任一核心参与者未启用即排除整件事件；世界事件通常留空 `[]`，个人后果另拆事件，旁观者与路人留空）；
-   - 是否世界事件或个人后果、是否触发档案切期、是否关键多分支分岔点；
-   - 真正因果前置（时间先后只靠 `触发时间` 纪年，不把章节先后写成伪因果）、影响层 `主类型`、建议 `确认策略`（`自动确认` / `条件确认` / `仅作候选`）与结果；
-   - 纪年精度：缺月日时只写到年（避免编造 `01月01日`）；同一年内前置精确到日时，标注起点比较陷阱，交第 3 层按年末日或同精度处理。
-5. **名场面与台词坐标索引**：说话人 + 情境 + 原文起止行号 + 锚点首句（不搬全量台词）。
-6. **跨卷伏笔与分支推演种子**。
+1. **Timeline & Location Trace**: Including parent/child location hierarchy.
+2. **System & Rule Fragments**: Ranks, abilities, factions, notable skills, and equipment with their domain boundaries.
+3. **Character Trajectories & State Shifts**: Birth year (if given), initial location, aliases/titles (≥ 2 chars, no single-char aliases), character-pack/category hints, and suspected stage-profile switch nodes.
+4. **Atomic Events**: Apply the 4 mechanical split tests below to every row, explicitly recording:
+   - What happened, **event location**, and minimized **`核心参与者`** (disabling any core participant excludes the whole event; **world events normally stay `[]`**, personal consequences split out, bystanders/extras omitted);
+   - Whether it is a world event or personal consequence, whether it triggers a stage-profile switch, and whether it is a key multi-branch fork;
+   - True causal prerequisites (express chronological order strictly via `触发时间`, never fake causality from chapter order), impact-tier `主类型`, suggested `确认策略` (`自动确认` / `条件确认` / `仅作候选`), and outcomes;
+   - Calendar precision: write year-only when month/day are absent (never fabricate `01月01日`). If a same-year prerequisite is day-precise, flag the year-start comparison trap for Layer 3.
+5. **Key Scenes & Quote Index**: Speaker + situation + source line range + anchor first phrase (do not copy full dialogue pools yet).
+6. **Cross-Volume Foreshadowing & What-If Seeds**.
 
-顺序推进时同步维护 `作者资料/通读/活词表.yaml`（统一译名与称谓，防前后漂移）；超长篇可分卷并行 Map，Reduce 时统一消歧。
+Maintain `作者资料/通读/活词表.yaml` (living glossary) across sequential batches to keep names and terms consistent. Very long works may Map volumes in parallel and deduplicate during Reduce.
 
-## 2. 事件原子化与 4 条机械拆分测试
+## 2. Event Atomization & 4 Mechanical Split Tests
 
-一事件只承载一件可独立判定发生或未发生的因果节点；若出现并列连接词（「与/及/暨/并/兼/、」），须能给出「不可分割单一互动专名」豁免理由，否则按以下 **4 条机械一票否决拆分测试**拆分（命中任一条即拆）：
+Each event represents one causal node that can independently occur or not occur. If an entry contains conjunctions (`与/及/暨/并/兼/、` or "and"), either justify an "indivisible single interaction" exemption or split using the **4 mechanical veto tests** (failing any one requires splitting):
 
-1. **反事实独立成败测试**：A 发生而 B 不发生或走另一分支是否成立？成立必拆。
-2. **核心参与者正交测试**：拆开能否减少任一方 `核心参与者`？能少人必拆。
-3. **跨日跨地拆分铁律**：不同日或不同地的两事分开建事件，跨时段过程改用 `事件串`。
-4. **单焦点分支测试**：概要或结果含「先……随后……/同时完成另一事」且可独立分岔的必拆。
+1. **Counterfactual independent outcome test** (反事实独立成败): Could A happen while B does not, or while B takes another branch? If yes, split.
+2. **Core-participant orthogonality test**: Would splitting reduce `核心参与者` on either event? If yes, split.
+3. **Cross-day / cross-location rule**: Separate occurrences on different days or at different locations; link multi-step processes with an event arc (`事件串`).
+4. **Single-focus branch test**: If the summary or outcome reads "first X, then Y" or "also completes another task" with independently branchable parts, split.
 
-**准入门槛（三问至少中其一）**：出场前固定前史归入角色默认档案，不入事件表；拟入表事件至少满足其一：
-1. 触发 `变化` 或档案切期；
-2. 下游重要事件或分支的真实因果前提；
-3. 玩家可能亲历或介入改写的高光节点。
+**Admission Gate (pass at least 1 of 3)**: Fixed pre-appearance backstory belongs in the default character profile, not the event table. Every event must satisfy at least one:
+1. Triggers `变化` (state changes) or a stage-profile switch;
+2. Serves as a true causal prerequisite for downstream events or branches;
+3. Is a memorable moment the player may witness or alter.
 
-**`确认策略` 三分法**：`自动确认` 仅留幕后必发世界大事、政局变动与历史锚点；可被玩家绕开或截胡的个人遭遇、战斗、感情、拜师、社交用 `条件确认`；可选支线与隐藏趣味事件用 `仅作候选`。
+**`确认策略` Triad**: Reserve `自动确认` for off-screen inevitable world events, political shifts, and historical anchors. Use `条件确认` for skippable or interruptible personal encounters, duels, romance, mentorship, and social beats. Use `仅作候选` for optional side quests and hidden flavor events.
 
-## 3. 五份全局总账字段（`作者资料/通读/`）
+## 3. Five Global Ledgers (`作者资料/通读/`)
 
-| 文件 | 核心内容与核对要点 |
+| File | Core Content & Checkpoints |
 |---|---|
-| `世界体系汇总.yaml` | 区分「世界通则概览」与「可独立持有、习得或寻址的单一原子对象」；地点、势力、技能、装备拆回单件列出，不设人为条目上限 |
-| `人物总名单与分期方案.yaml` | 逐角色组列出生年（如有）、初始所在、两字及以上别名（禁用单字）、角色包/分类建议、是否多版本、分期方案与切期触发事件、建议 `初始化方式`（`显式确认` 或 `出场自动`） |
-| `全书年表与因果事件表.yaml` | 落实事件树五条红线 + 4 条机械拆分测试 + 核心参与者最小化；剔除前史与零变化流水账；标明事件地点、是否世界事件/个人后果、是否切期、是否多分支分岔点、`确认策略`、`主类型` 与真实纪年精度 |
-| `if分岔与开局提案.yaml` | 梳理关键分岔推演与候选开局方案 |
-| `待作者拍板清单.md` | 收口所有未决命名、分期、拼盘豁免与体系取值裁决 |
+| `世界体系汇总.yaml` | Separate "general world rules" from "atomic objects that can be independently owned, learned, or addressed". List locations, factions, skills, and equipment one by one with no artificial cap |
+| `人物总名单与分期方案.yaml` | Per character group: birth year (if known), initial location, aliases (≥ 2 chars, no single-char aliases), pack/category suggestion, single vs. multi-variant, stage plan & switch-trigger events, and suggested `初始化方式` (`显式确认` or `出场自动`) |
+| `全书年表与因果事件表.yaml` | Enforce 5 event-tree redlines + 4 mechanical split tests + minimized `核心参与者`. Drop backstory and zero-change filler. Mark location, world-event vs. personal consequence, profile switch, multi-branch fork, `确认策略`, `主类型`, and calendar precision |
+| `if分岔与开局提案.yaml` | Key What-If divergence points and candidate opening plans |
+| `待作者拍板清单.md` | Collect all unresolved naming, staging, bundle-exemption, and schema-value rulings |
 
-## 4. Reduce 三项出口自检
+## 4. Three Reduce Exit Audits
 
-1. **先验词倒查**：跨卷或跨回先验词全量倒查（除范围边界声明白名单外，0 混入未读卷章人物、地名与剧情）。
-2. **坐标全量回查**：分卷表 1–4 与 6 及 5 份全局总账的坐标内容全量回查（0 越界、0 错章错行）。
-3. **活词表完整性校验**：全部批次词条已合入 `活词表.yaml` 主体字典，计数与各批增量之和一致，0 占位句残留。
+1. **Anachronism scan**: Check across volumes/chapters for leaked names, places, or plot points from unread sections (outside explicit scope-boundary allowlists).
+2. **Coordinate verification**: Verify every coordinate in Tables 1–4, Table 6, and the 5 global ledgers resolves inside bounds with no wrong-chapter or wrong-line references.
+3. **Glossary integrity check**: Confirm every batch's entries are merged into `活词表.yaml`, counts match the sum of batch deltas, and zero placeholder sentences remain.

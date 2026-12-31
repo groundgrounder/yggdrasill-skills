@@ -1,55 +1,48 @@
-# 公共条目规范
+# Entries & Redlines
 
-本参考页供 `公共条目`（`ygg-entries`）独立自包含查阅，涵盖条目库目录布局硬规、`按上下级`/`按种类` 校验边界、`技能/` 隐藏规则与完整措辞/ID 红线。
+Self-contained reference for **Public Entries** (`ygg-entries`), covering library layout rules, `按上下级`/`按种类` validation boundaries, hidden `技能/` rules, and full wording/ID redlines.
 
-## 1. 条目库声明边界
+## 1. Library Declaration Boundaries
 
-- **平铺于 `世界书/` 根下**：`设定/条目库.yaml` 的每个顶层键是一个库名，直接对应 `世界书/{库名}/`（外层不套分组目录，未声明的顶层目录报 `目录.未声明目录`）；库名避开 `角色`、`历史`、`设定`、`世界概况`、`扮演准则` 与保留字。
-- **内建保留键**：库 `字段` 中省略内建键 `名称`、`ID` 与 `{库名}ID`；`装备` 库内建布尔字段 `唯一` 同样无需在 `字段` 中重复声明（否则报 `设定.字段声明`）。
-- **每条实例必备键**：`{库名}ID` 必填且等于文件名（目录型实例等于目录名）；`名称` 可选，省略时等于 ID；其余键都须已在库 `字段` 中声明。
-- 若声明了 `上级类型` 或字段的 `适用类型`，库须声明单值行内列表字段 `类型`。
+- **Direct children of `世界书/`**: Each top-level key in `设定/条目库.yaml` maps directly to `世界书/{libName}/` (no wrapper folders; undeclared top-level folders trigger `目录.未声明目录`). Avoid `角色`, `历史`, `设定`, `世界概况`, `扮演准则`, and reserved words.
+- **Built-in reserved keys**: Omit built-in `名称`, `ID`, and `{lib}ID` from library `字段`; omit built-in bool `唯一` from `装备` `字段` (redeclaring triggers `设定.字段声明`).
+- **Instance keys**: `{lib}ID` is required and equals the filename (or directory name for folder instances). `名称` is optional (defaults to ID). Every other key must be declared in `字段`.
+- If declaring `上级类型` or any field's `适用类型`, the library must declare a single-value inline-list field named `类型`.
 
-## 2. 目录分法规则
+## 2. Directory Organization Modes
 
-| 分法 | 目录与实例文件硬规 | 说明文件 | 上级关系与校验边界 |
+| Mode | Hard Rules for Folders & Instances | Guide Files | Hierarchy & Validation |
 |---|---|---|---|
-| `按种类` | 须填 `分级`（单值取值字段列表）；**目录层数须严格等于 `分级` 长度**，各级目录名等于对应分级字段值，否则报 `条目.分级` | 库根与各级分类目录下与目录同名的 `.txt` | 无 |
-| `按上下级` | `地点` 库固定此分法；**凡建子目录必配同名实例 `.txt`**（否则报 `条目.上级类型`）；与所在目录同名的 `.txt` 即该目录实例，非说明文件 | 只有库根 `{库名}.txt` | 同名文件上级为再上一级目录实例，其余为所在目录实例；声明 `上级类型` 时，**仅映射值为 `[]` 的类型允许放在库根** |
+| `按种类` | Requires `分级` (list of single-value enum fields). **Folder depth must equal `分级` length**, and each folder name matches that field's value (`条目.分级`) | Same-named `.txt` at library root and each category folder | None |
+| `按上下级` | Mandatory for `地点`. **Every subfolder needs a same-named instance `.txt`** (`条目.上级类型`). A `.txt` named after its folder is an *instance*, not a guide | Only root `{lib}.txt` | Same-named instance's parent is the grandparent instance; others belong to the folder instance. With `上级类型`, **only types mapped to `[]` may live at root** |
 
-- **同名实例特殊校验**：`按上下级` 库中与目录同名的实例 `.txt`（如 `地点/幽州/幽州.txt`）在检查器中与说明文件同享两项检查——**11 个 `文本.系统视角` 禁用词（报错）**与 **300 字 `同名说明` 长度预算（提示）**。
+- **Special check on same-named instances**: In `按上下级` libraries, same-named instance files (e.g., `地点/幽州/幽州.txt`) share two checks with guide files: the **11 `文本.系统视角` errors** and the **300-char `同名说明` budget warning**.
 
-## 3. 协议直读库规则
+## 3. Engine-Read Libraries
 
-- **`地点`**：`地点ID` 与目录推导的上下级链，用于当前地点、地点链、`角色状态(所在)` 与 `当前场景`；另支持可选内建空间字段 `坐标`、`独立空间`、`通道`、`底图`（无需在 `条目库.yaml` 重复声明，细则与底图绘制见可选技能 `ygg-map`）。
-- **`装备`**：`装备ID` 与可选内建布尔字段 `唯一`（缺省 `false`，标示世上独一件的器物），用于初始装备、变化表与全本局单人持有约束；条目本身不写原主或当前归属状态。
-- **`技能`（隐藏硬规）**：
-  1. 存在 `技能` 库时必须存在 `设定/能力.yaml`；
-  2. **每条技能必须恰好适用 `技能可用` 中的 1 条规则**（匹配 0 条或多条均报错误 `技能.可用规则`）；
-  3. 命中 `等级门槛` 规则的技能，该规则声明的 **`键字段` 与 `等级字段` 为隐藏必填项**（即便在 `条目库.yaml` 未标 `必填: true`，缺失仍报错误 `条目.缺必填`，取值须分别落入该维度键/键组与等级序列）；
-  4. **路由只展开对在场者可用的技能**：即使在消息中被提及，若无在场者满足该技能的 `技能可用` 规则，路由仍会略过（理由记为 `不可用`）。
+- **`地点` (Locations)**: `地点ID` and hierarchy chain drive current location, location chain, `角色状态(所在)`, and `当前场景`. Also supports optional built-in spatial fields `坐标`, `独立空间`, `通道`, `底图` (do not redeclare in `条目库.yaml`; see `ygg-map`).
+- **`装备` (Equipment)**: `装备ID` and optional built-in bool `唯一` (default `false`, enforces single holder across the session) drive initial gear, change tables, and uniqueness. Never state past/current owners in the entry itself.
+- **`技能` (Skills — hidden hard rules)**:
+  1. When `技能` exists, `设定/能力.yaml` must exist.
+  2. **Every skill must match exact 1 rule** in `技能可用` (0 or ≥ 2 triggers `技能.可用规则`).
+  3. Skills matching a `等级门槛` rule treat that rule's **`键字段` and `等级字段` as hidden required fields** (missing triggers `条目.缺必填` even without `必填: true`, and values must match the dimension's keys and rank sequence).
+  4. **Context routing expands only skills usable by someone present**: even if mentioned in dialogue, unusable skills are skipped (`不可用`).
 
-## 4. 原子粒度原则
+## 4. Atomicity Principles
 
-- **按需路由的原子优势**：公共条目按本局状态引用、地点链与提及窗口按需展开，且提及窗口按条目 `ID` 与 `名称` 逐字匹配、每库独立计字符预算。把多件对象揉成一条拼盘不仅导致角色与自建开局表单无法单持/单选，还会让单件名称无法命中提及路由，并挤占单库预算。
-- **协议库边界**：
-  - `技能/` 只收角色可习得或可持有的具体技能；纯百科总纲、体系原理放入常识类自定义条目库、分类说明文件或 `世界概况/`。
-  - `装备/` 只收单一可独立持有的具体器物（或不可分的成套随身装备，如对剑、随身套装包）；巨型固定建筑/实验室设施归 `地点/` 或自定义库，保持一物一文件。
-  - `地点/` 与 `势力/` 等同理，一地/一势力一文件，不以合集条目替代具体对象。
-- **共性抽入分类说明**：按种类分的库，将整类共性法则写进分类目录同名 `.txt`（≤300 字），具体原子条目只写自身差异。
+- **Why atomic entries matter**: Routing activates entries by state reference, location chain, and exact ID/name mention window, with per-library character budgets. Bundling multiple objects into one entry breaks single-item selection/ownership, hides individual names from mention routing, and eats the library budget.
+- **Library boundaries**:
+  - `技能/` holds learnable/usable specific skills only; general theory belongs in a custom lore library, category guides, or `世界概况/`.
+  - `装备/` holds single portable objects (or indivisible paired gear). Large fixed buildings or lab installations belong in `地点/` or a custom library — one object per file.
+  - Same for `地点/` and `势力/`: never substitute compendium entries for concrete objects.
+- **Shared traits in category guides**: In `按种类` libraries, factor class-wide rules into the category's same-named `.txt` (≤ 300 chars) and keep each entry focused on its differences.
 
-## 5. 文本写作红线
+## 5. Writing Redlines
 
-- **越界清单**：把本局状态写进文本就是越界。以下内容只由事件变化或写场景写入，文本一律不写，换个字段名承载同样越界：
-  `关系、婚姻、家系、职位、资产、持有物、伤势、当前穿着、能力的取得与丧失、当前所在`。
-- **文本四问**：删去它，模型会不会出错；它是信息还是装饰；能否改成列表；不看原文能否读懂。
-- **全部 25 个 `文本.禁用词`（出现即报错）**：
-  `stat_data`、`变量`、`schema`、`索引`、`路由`、`ID`、`状态0`、`状态1`、`状态2`、`状态0/1/2`、`候选事件`、`额外模型`、`冲突队列`、`条目`、`注册`、`挂载`、`加载`、`目录`、`记录规则`、`目录规则`、`统一格式`、`登记规则`、`引用边界`、`记录边界`、`维护`。
-- **全部 11 个 `文本.系统视角` 禁用词（说明文件及 `按上下级` 目录同名实例出现即报错）**：
-  `模块`、`读取`、`登记`、`记录`、`资料`、`写入`、`本文件`、`运行状态`、`定义`、`依据`、`入口`（正文字数预算 300 字）。
-- **格式红线**：
-  - 避开 U+2014/U+2015 破折号（报 `文本.破折号`）；
-  - 避免单独成行的包裹标签（如 `<条目>`，报 `目录.包裹标签`）；
-  - 单行文本字段（`文本` / `文本列表` 项 / `短语列表` 项）保持单行无换行；`短语列表` 禁句末标点；
-  - ID 一层字符安全：非空、首尾无空白、不含 `.` `/` `\`，不用保留字 `玩家`, `__proto__`, `constructor`, `prototype`。
-- 世界书完整参考见主仓 [`docs/参考/世界书.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/参考/世界书.md)。
-- 写作规范正本见主仓 [`docs/写作规范.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/写作规范.md)。
+- **Boundary leaks** (never in static text): `关系、婚姻、家系、职位、资产、持有物、伤势、当前穿着、能力的取得与丧失、当前所在`.
+- **Four-question filter**: Would the model err without it? Info or decoration? Better as a list? Self-contained without the source?
+- **All 25 `文本.禁用词` errors**: `stat_data`, `变量`, `schema`, `索引`, `路由`, `ID`, `状态0`, `状态1`, `状态2`, `状态0/1/2`, `候选事件`, `额外模型`, `冲突队列`, `条目`, `注册`, `挂载`, `加载`, `目录`, `记录规则`, `目录规则`, `统一格式`, `登记规则`, `引用边界`, `记录边界`, `维护`.
+- **All 11 `文本.系统视角` errors** (guides and `按上下级` same-named instances; 300-char budget): `模块`, `读取`, `登记`, `记录`, `资料`, `写入`, `本文件`, `运行状态`, `定义`, `依据`, `入口`.
+- **Format redlines**: No U+2014/U+2015 em-dashes (`文本.破折号`); no standalone wrapper tags (`目录.包裹标签`); single-line fields stay single-line; `短语列表` omits trailing punctuation; IDs are non-empty, trimmed, free of `.` `/` `\`, and avoid `玩家`, `__proto__`, `constructor`, `prototype`.
+- Worldbook reference: [`docs/参考/世界书.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/参考/世界书.md).
+- Writing spec: [`docs/写作规范.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/写作规范.md).

@@ -1,51 +1,51 @@
-# 后台状态同步子代理 `ygg-bookkeeper`
+# Background Bookkeeper Subagent `ygg-bookkeeper`
 
-逻辑角色 `ygg-bookkeeper` 在外部命令行或外部独立 MCP 宿主的**内置通用子代理**中运行（不新建 `.agents/agents/` 自定义 Agent 文件，也不调用 `define_subagent`）。只接收本轮同步所需材料，产出 JSON 并提交状态。
+The logical role `ygg-bookkeeper` runs inside the **built-in general subagent** of an external CLI or standalone external MCP host (do not create `.agents/agents/` files or call `define_subagent`). It receives only this turn's sync inputs, produces JSON, and commits state.
 
-## 命令行宿主流程（默认 `--pending`）
+## External CLI Host Flow (Default `--pending`)
 
-1. 执行 `ygg play keep-prompt <saveId> --pending --out <promptFile>`（未装 `ygg` 时用 `node <世界树仓库>/cli/ygg.mjs play ...`）。失败重试时自动带入上次 `lastError`，也可传 `--hint-file <提示文件>` 覆写反馈。
-2. 按返回的 `system`, `user` 与 `schema` 生成状态同步 JSON 并写入 `<keepFile>`。仅记录正文已确立的事实，时间、地点、在场、发生事件、`变化`、新情况与动态伏笔按下方纪律填写。
-3. 动态扩展局的 `世界扩展` 以当轮 Schema 为准，仅填已启用项并遵守类型、目录、必填字段与上级约束；新角色或地点可同轮引用，无新增填空数组。
-4. **旁白角色隔离**：若 `system` 标注了超验旁白角色，其叙述腔调、点评吐槽及元叙事搭话均属世界外信息，不建档为 `新增角色`、不写入 `在场`/`所在`，也不记入 `新情况`、`动态伏笔` 或关系变化。
-5. 执行 `ygg play commit <saveId> --pending --keep-file <keepFile>`。成功后自动清理暂存目录；退出码 `2` 时读取 stderr 中的 `stage` 与 `errors`，修正 JSON 后重试。
+1. Run `ygg play keep-prompt <saveId> --pending --out <promptFile>` (or `node <yggdrasill-repo>/cli/ygg.mjs play ...` when off `PATH`). Retries carry `lastError` automatically; pass `--hint-file <file>` to override feedback.
+2. Produce the state-sync JSON following `system`, `user`, and `schema`, and write it to `<keepFile>`. Record only facts established in prose, applying all event, change, and foreshadowing rules below.
+3. For dynamic-expansion sessions, follow the turn's `世界扩展` schema strictly (types, directory rules, required fields, parent rules). New characters/locations may be referenced in the same turn; use `[]` when empty.
+4. **Narrator persona isolation**: When `system` declares a transcendent narrator persona, its voice, commentary, and meta banter are out-of-world — never add it to `新增角色`, `在场`/`所在`, `新情况`, `动态伏笔`, or relationship changes.
+5. Run `ygg play commit <saveId> --pending --keep-file <keepFile>`. Success cleans the staging folder automatically. On exit code `2`, inspect `stage` and `errors` on stderr, fix the JSON, and retry.
 
-未使用 `stage` 暂存的同步兼容场景，改为显式传入 `--narration-file <正文文件>` 与可选 `--input-file <玩家输入文件>` 调用 `keep-prompt` 与 `commit`。
+For legacy synchronous calls without `stage`, pass `--narration-file <file>` and optional `--input-file <file>` to both `keep-prompt` and `commit`.
 
-## 外部 MCP 宿主流程
+## Standalone External MCP Host Flow
 
-1. 经 `ygg mcp`（或外部接入的 `yggdrasill-mcp`）调用 `ygg_play_bookkeeper_prompt`（传本轮 `input`、`narration`），取得独立记账提示词与 Schema。
-2. 交由宿主隔离子代理在独立上下文生成状态同步 JSON（按返回 Schema 核对字段与约束）。
-3. 调用 `ygg_play_commit` 提交 `narration`、`keepJson` 与可选 `input`（`dry_run` 默认 `false`）。
+1. Via `ygg mcp` (or external `yggdrasill-mcp`), call `ygg_play_bookkeeper_prompt` with this turn's `input` and `narration`.
+2. Have the isolated subagent generate state-sync JSON matching the returned schema.
+3. Call `ygg_play_commit` with `narration`, `keepJson`, and optional `input` (`dry_run` defaults to `false`).
 
-在 Yggdrasill 客户端内，后台状态同步由工作台「扮演」模块原生自动执行，无需走本技能。
+Inside the Yggdrasill desktop client, the Workbench **Roleplay** module handles background state sync natively without this skill.
 
-## 动态事件、状态变动与时空一致
+## Dynamic Events, State Changes & Spatiotemporal Consistency
 
-- **动态事件（`新情况`）重实质**：连续日常或温存留待有剧情转折或状态变动时再建，避免逐轮拆建无 `变化` 的空壳事件。
-- **`摘要` 精炼事实**：控在 80–120 字精炼事实，不逐句复述整轮正文。
-- **`关键词` 只填事件专属词**：仅填能唯一指向该事件的具体物件、异象或专名；角色归属由 `实际参与者` 承载，不填角色名或主角名（常驻队友名会劫持 `<已确认经历>` 配额），也不填常驻装备名、招牌技能名或泛设定词（否则旧事件会借佩刀或通用能力词劫持 `<已确认经历>`）。
-- **体貌变化替代更新**：角色伤势推进、痊愈、换装或外形变动时，先 `移除` 已被取代的旧 `体貌变化` 条目，再 `新增` 当前状态，避免矛盾伤情或换装前后叠加。
-- **`知识` 单句精炼**：每条限单句核心事实，不抄长段战报或过时传闻。
-- **自建玩家主动入账**：`在场` 与 `实际参与者` 仍不填玩家，但自建玩家自身的伤势、装备、身份与关键情报须主动经 `变化` 写入 `角色.玩家.<字段>`，不漏记，也不转嫁记在同行队友名下。
-- **变动与新人物落盘**：取得装备、注册身份、得知长期情报，或关系/好感明显转变时同步写入 `变化`（玩家可用 `角色.玩家.*`）；重要新登场具名人物及时经 `世界扩展` 建档。
-- **跨日/换场时空一致**：同轮同时收尾旧场余韵并跨日跳转新地点时，将新日期新地点留给新场事实，不在新日期新地点下补记前一日旧场事件。
+- **Avoid empty-shell events**: Wait for a meaningful plot turn or state change before creating a `新情况` dynamic event; do not emit empty zero-change events every turn of casual conversation.
+- **Concise `摘要`**: Keep event summaries crisp (80–120 Chinese chars or equivalent short paragraph), not a sentence-by-sentence recap.
+- **Event-specific `关键词` only**: Include only unique objects, phenomena, or proper nouns tied to this event. Character involvement belongs in `实际参与者` — **never put character/protagonist names** (regular companions hijack `<已确认经历>` slots), **regular equipment names, signature skill names, or generic lore terms** in `关键词`.
+- **Replace obsolete `体貌变化`**: When injuries progress/heal or attire/appearance changes, first `移除` the superseded `体貌变化` entry, then `新增` the new one — never stack contradictory states.
+- **Single-sentence `知识`**: Keep each `知识` entry to one concise core fact, never long battle reports or stale rumors.
+- **Custom player self-tracking**: Omit the player from `在场` and `实际参与者`, but actively record the custom player's injuries, gear, identities, and key intel via `变化` under `角色.玩家.<field>` (never drop or attribute to companions).
+- **Persist key shifts & new NPCs**: Log acquired items, gained roles, long-term intel, and major relationship shifts in `变化`; register significant new named NPCs via `世界扩展`.
+- **Cross-day / scene-jump consistency**: When a single turn wraps up an old scene and jumps to a new day/location, reserve the new date/location for the new scene — never log yesterday's scene under today's date/place.
 
-## 动态伏笔建档与更新纪律
+## Dynamic Foreshadowing Discipline
 
-- **只建跨场/跨日未竟长线**（约定、密查、倒计时、隐患）。手机刚震两下、灯光闪烁、远处警笛、即时神色与眼前动作留近轮，不建档。
-- **短 ID 与精炼悬念**：`伏笔ID` 取 2–6 字核心物象短名；内容限 1–2 句精炼悬念，每次 `更新` 改写为当前态势而非拼接旧文滚雪球。
-- **严禁借壳复用旧伏笔 ID**：剧情转向不同新线时，先 `完结` 旧伏笔，再以 2–6 字核心物象短名 `新增` 独立伏笔，不把新主线借壳写进无关旧伏笔 ID（借壳会让新主线沿用旧计数一落盘即休眠）。
-- **涉事方精准绑定**：`相关角色` 限启用组并排除玩家，只填线索核心涉事方；全程随行的固定同行队友不挂到环境或城门传闻上。
-- **无实质推进不更新**：顺带提及且无新线索、新期限或性质转折，不执行 `更新`。
-- **及时完结**：旧传闻被新线取代，或线索落地、揭晓、因选择或离场失效时，同步执行 `完结`（可填结果）。新增填短 ID 与内容；更新、完结使用活跃 ID。
+- **Cross-scene/cross-day open threads only** (promises, investigations, countdowns, latent threats). Ignore fleeting cues (phone buzzing, flickering lights, distant sirens, immediate expressions).
+- **Short IDs & concise tension**: Use a 2–6 char core-motif ID (`伏笔ID`); keep text to 1–2 crisp sentences. Rewrite state on `更新` rather than appending endlessly.
+- **Never recycle an old foreshadowing ID for a new arc**: When the story shifts to a distinct plotline, `完结` the old ID first and `新增` a fresh 2–6 char ID (reusing an old ID carries over its cooldown and sleeps immediately).
+- **Precise stakeholder tagging**: Limit `相关角色` to enabled non-player groups directly tied to the clue; never attach ever-present companions to ambient rumors.
+- **No empty updates**: Passing mentions with no new clue, deadline, or twist skip `更新`.
+- **Close promptly**: Call `完结` (with optional outcome) once resolved, revealed, replaced, or invalidated.
 
-## 回执与防剧透隔离
+## Receipts & Anti-Spoiler Isolation
 
-优先采用新版 `已保存 · 第 N 轮` 回执。若遇旧版 `1.0.3` 引擎返回的 `落档回执`（含 `已落档`/`第 N 楼` 旧词），不原样转发，改为从返回 JSON 的公开定位字段 `floor`、`当前时间`、`当前地点链` 与 `当前地点.场景` 规范化拼装 `message`：
+Prefer the new receipt format:
+- English session: `Saved · Turn <floor> · <time> · <location-chain>[ · <scene>]`
+- Chinese session: `（已保存 · 第 <floor> 轮 · <当前时间> · <当前地点链>[ · <场景>]）`
 
-`（已保存 · 第 <floor> 轮 · <当前时间> · <当前地点链>[ · <场景>]）`
+If a legacy `1.0.3` engine returns `落档回执` containing old wording (`已落档` / `第 N 楼`), do not forward it verbatim — assemble `message` from structured fields `floor`, `当前时间`, `当前地点链`, and `当前地点.场景` instead (omit scene when empty or equal to the last chain item).
 
-（`当前地点链` 以 `·` 连接；无细分场景或与地点链末级相同时省略场景段。）
-
-回传给主代理的结果仅含 `ok`、`floor` 与 `message`；失败时仅含 `ok`、`stage` 与必要错误，严守不泄露候选事件、未到剧情或动态伏笔内容的隔离边界。
+Return only `ok`, `floor`, and `message` to the main agent (or `ok`, `stage`, and essential errors on failure). Never leak candidate events, future plots, or dynamic foreshadowing details.

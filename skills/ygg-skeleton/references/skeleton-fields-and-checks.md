@@ -1,180 +1,153 @@
-# 故事骨架规范
+# Skeleton Fields & Checks
 
-本参考页供 `故事骨架`（`ygg-skeleton`）独立自包含查阅，覆盖 `核心参与者` 五重硬机制、完整变化表操作矩阵、`none` 终身排斥、触发时间起点陷阱、三值求值与分支推演四原则、事件树五条红线与 4 条机械拆分测试、角色组/档案解析/初始化硬规则及事件串/世界线/开局校验。
-
----
-
-## 1. `核心参与者` 五重硬机制（最小化填报）
-
-`核心参与者` 不是“出场人员名单”或“旁观者列表”，而是直接绑定五重运行时硬机制的开关：
-
-1. **事件发生硬前提（最高优先级排除）**：任一核心参与者在本局未启用 → 整个事件直接判为 `已排除`（优先级高于时间窗口与门槛，在封卷、历史求解、待登记与扮演均生效）。因此只列**缺之事件即不成立**的角色组；**世界事件通常保持 `核心参与者: []`**，旁观者与路人一律留外，防止关掉一个配角连坐整条故事线瘫痪。
-2. **候选路由准入**：扮演期候选事件仅在「有核心参与者在场」「事件 `地点` 与地点链有交集」「`核心参与者` 为空 `[]`」三者之一成立时进入上下文；同级排序中，**在场核心参与者人数越多越靠前**。
-3. **`实际参与者` 来源**：封卷补入与待登记自动确认的事件，其 `实际参与者` 直接取 `核心参与者`（扮演中由正文确认时为 `核心参与者` 与命令另列参与者的并集）。`实际参与者` 决定谁被计为 `角色已出场`、谁触发 `出场自动` 初始化，以及该事件后续作为谁的「共同经历 / 在场者经历」被路由召回。
-4. **变化表角色启用担保**：任一分支 `变化` 路径或映射键写到的角色组，必须要么在 `核心参与者` 中，要么由「事件门槛 + 本分支门槛」以正极性保证其已启用（仅 `角色启用`、`角色版本`、`角色已出场`、`角色状态`、`同处` 5 种条件可提供担保），否则静态检查直接报错误 `变化.角色未保证启用`。
-5. **开局前端必选锁定**：被选入开局 `历史选择`（值非 `未发生`）的事件，其全部 `核心参与者` 会被开局前端强制锁定为必选启用角色组，玩家无法关闭。
+Self-contained reference for **Story Skeleton** (`ygg-skeleton`), covering the 5 hard `核心参与者` mechanics, change-table matrix, `none` lifetime exclusion, year-start comparison trap, 3-value logic, 5 event-tree redlines, 4 mechanical split tests, character-group/profile resolution, and arc/worldline/opening validation.
 
 ---
 
-## 2. 角色组规则（`角色/{角色组ID}/角色组.yaml`）
+## 1. Five Hard Mechanics of `核心参与者` (Core Participants — Minimize!)
 
-- **具名主角必建标准角色组**：原创或原作具名主角均须建立标准角色组 `角色/{主角ID}/`（可配 `分类: 主角`、`初始化方式: 出场自动` 与 `初始所在`），严禁写入 `扮演准则/`。第 3 节 `核心参与者`（不含 `玩家`）与第 6 节 `变化` 禁写 `玩家` 仅排除匿名自建模式的字面保留字 `玩家`；具名主角角色组 ID 可正常用于角色组、`初始所在`、事件与 `卡面.yaml` 的 `扮演角色组`。
+`核心参与者` is not a cast list or bystander list — it drives 5 hard runtime mechanics:
 
-### 字段定义
-
-- **角色组字段**（按序）：`显示名`（省略取角色组ID）、`别名`（两字及以上，**禁用单字别名**；同组含各版本内不得重复，跨组重复报提示）、`角色包`、`分类`（须取 `设定/角色分类.yaml`）、`默认启用`（布尔）、`默认版本`、`初始化方式`（`显式确认` / `出场自动`）、`初始所在`（地点ID）、`版本`（列表，每项含 `版本ID`、`显示名`、`别名`、`简介`）、`档案`（非空列表，与 `档案/` 下子目录一一对应）。
-- **单版本 vs 多版本硬规则**：
-  - 未写 `版本` 的单版本角色组：省略 `默认版本` 与档案项 `适用版本`（版本ID自动等于角色组ID）；
-  - 只要写了 `版本`（即使列表只有 1 项）：`默认版本` 与每份档案项的 `适用版本` **均必填**。
-- **档案项字段**：`档案ID`（等于 `档案/` 下子目录名）、`适用版本`、`默认`（布尔，每版本至多 1 份默认档案；默认档案省略 `生效条件`）、`前置档案`、`生效条件`（非默认档案必填，须含正向引用的 `事件确认` 或正向引用的 `世界线` 至少其一，仅用封卷可求值条件，且引用本档案生效前已确立的状态）、`初始能力`、`初始装备`（非空列表，每项只含 `{装备ID, 状态, 位置}`，装备ID不重复，状态取 `词表.装备状态`）。
-- 每份档案目录必须有 `角色印象.txt`。存在 `角色/{组}/基本信息.txt` 公共基线时，分期 `基本信息.txt` 只写增量，无变化可省略整个文件。否则分期须有完整 `基本信息.txt`。分期目录只允许这两种文件。
-- `初始能力` 沿 `前置档案` 链从早到晚继承覆写。等级映射按键合并，单值等级覆写，集合整表替换并允许 `[]` 清空。`初始装备` 不隐式继承，各期按需显式登记。
-
-### 初始化生命周期
-
-- **`初始化方式` 缺省为 `显式确认`**：未写 `出场自动` 时，首次在 `写场景` 中把从未出场的角色组写为 `在场: true` 会触发协议错误 `协议.场景`（必须先执行 `确认初始化`）；长篇群像卡对非关键配角推荐按需显式声明 `初始化方式: 出场自动`。
-- **终生只初始化一次，切期不再初始化**：首次登场初始化写入 `初次登场·{角色组ID}`（分支 `初始化`）并置 `已初始化: true`（空起点同样置真）；之后切期不再初始化。
-- **只补缺失、不覆写、不强抢**：等级维度只填无值键、集合维度只在本局无该字段时写入、装备只在本局未持有时加入；已在 `能力移除记录` 中的字段**不补回**；`唯一: true` 且已被他人持有的装备**跳过不强抢**。
-
-### 档案解析规则
-
-- **`前置档案` 只表示先后取代，不表示优先级**：解析时仅沿适用于本版本的档案追溯前置链（遇不适用档案即停止），成立的档案若是另一成立档案前置链上的祖先则被取代；前置链保持无环且与本档案适用版本有交集。
-- **平行切期互斥**：同一版本下多份互不为前置关系的非默认档案若能同时成立，检查器报错误 `抽样.档案冲突`；运行时发生档案冲突或无成立档案（解析异常）时，**整份档案不进入上下文**（只输出角色组ID与显示名）。
-- **4096 组合上限**：抽样检查档案互斥时，同版本所有档案生效条件引用的事件状态组合超过 **4096 种**，报提示 `抽样.组合过多` 并跳过该版本，宜精简同一角色组跨期条件所引事件数。
+1. **Hard exclusion prerequisite (highest priority)**: Disabling any core participant excludes the entire event (`已排除`), overriding time window and gates during sealing, solving, pending commits, and live play. List only groups **without whom the event cannot happen**. **World events normally use `核心参与者: []`** so disabling one supporting character never collapses the story arc.
+2. **Candidate routing admission**: During roleplay, candidate events enter context only if a core participant is present, the event's `地点` intersects the location chain, or `核心参与者` is `[]`. Higher count of present core participants ranks earlier.
+3. **`实际参与者` source**: Sealed and auto-confirmed events copy `核心参与者` directly as `实际参与者` (during play, unioned with explicitly named participants). `实际参与者` governs `角色已出场`, `出场自动` initialization, and shared-experience routing recall.
+4. **Change-table enablement guarantee**: Every character group targeted by a branch's `变化` path or map key must either sit in `核心参与者` or be positively guaranteed enabled by event + branch gates (only `角色启用`, `角色版本`, `角色已出场`, `角色状态`, `同处` provide guarantees), else static check raises `变化.角色未保证启用`.
+5. **Opening UI mandatory lock**: Selecting an event (value ≠ `未发生`) in opening `历史选择` locks all of its `核心参与者` as mandatory-enabled groups.
 
 ---
 
-## 3. 事件结构（`历史/事件/{事件ID}/事件.txt`）
+## 2. Character Group Rules (`角色/{groupID}/角色组.yaml`)
 
-- **必填字段**：`事件ID`（等于目录名）、`事件概要`、`主类型`、`标签`、`事件结果`、`触发时间`（`{最早, 最晚}`）、`确认策略`（`自动确认` / `条件确认` / `仅作候选`）、`核心参与者`（不含 `玩家`）、`默认分支`、`分支`。
-- **可选字段**：`事件标题`、`影响范围`、`地点`（**不是门槛**，仅用于路由挑选相关经历与候选事件）、`门槛`、`关联事件`（仅作者查阅，避免自引用）、`叙事条件`、`公开信息`、`隐秘信息`。
-- **分支字段**：
-  - 必填：`分支ID`（事件内不重复）、`分支条件`（条件文本，各分支须可区分）、`分支结果`；
-  - 可选结构：`门槛`（`自动确认` 事件只要有分支带门槛，就**必须有不带门槛的兜底分支**，否则报 `分支.缺兜底`）、`变化`（`{路径, 操作, 值}` 列表）；
-  - **分支专属四文本字段（可选）**：`事件概要`、`影响范围`、`公开信息`、`隐秘信息`。组装**已确认经历与待登记**时，所走分支声明的字段**直接覆盖**事件顶层同名字段（不拼接），未声明才回退顶层；**候选阶段隐藏**任何分支专属字段（防剧透未走分支）。
-- **分支选择顺序**：事件门槛成立但没有任何分支门槛成立时，事件为 `不适用`（封卷排除）；封卷与待登记选分支时，**仅当 `默认分支` 门槛成立才优先选它**，否则按书写顺序取第一条门槛成立的分支，都不成立则选不出分支。
+- **Named protagonists must be standard character groups**: Create every original or adapted named protagonist under `角色/{ProtagonistID}/` (e.g., `分类: 主角`, `初始化方式: 出场自动`, `初始所在`) — never inside `扮演准则/`. Prohibitions against `玩家` in `核心参与者` and `变化` block only the literal reserved word `玩家` (anonymous custom-player slot); named protagonist IDs work normally everywhere including `卡面.yaml` `扮演角色组`.
+
+### Field Definitions
+
+- **Group fields**: `显示名` (defaults to ID), `别名` (≥ 2 chars, **no single-char aliases**; unique within group across variants), `角色包`, `分类` (from `设定/角色分类.yaml`), `默认启用` (bool), `默认版本`, `初始化方式` (`显式确认` / `出场自动`), `初始所在` (location ID), `版本` (list of `{版本ID, 显示名, 别名, 简介}`), `档案` (non-empty list matching `档案/` subfolders).
+- **Single-variant vs. multi-variant**:
+  - No `版本` key → omit `默认版本` and profile `适用版本` (`版本ID` equals `角色组ID`).
+  - Writing `版本` (even 1 item) → both `默认版本` and every profile's `适用版本` are required.
+- **Profile item fields**: `档案ID` (matches subfolder), `适用版本`, `默认` (bool, max 1 per variant; default profile omits `生效条件`), `前置档案`, `生效条件` (required on non-default profiles; must contain at least 1 positive `事件确认` or positive `世界线`, using sealing-evaluable conditions referencing prior state), `初始能力`, `初始装备` (non-empty list of `{装备ID, 状态, 位置}`, unique IDs, status from `词表.装备状态`).
+- Every profile folder requires `角色印象.txt`. When a group-root `基本信息.txt` baseline exists, stage `基本信息.txt` holds deltas only (omit if unchanged); otherwise each stage holds a complete `基本信息.txt`. No other files belong in stage folders.
+- `初始能力` inherits/overrides along `前置档案` (rank maps merge by key, single ranks overwrite, sets replace whole list and allow `[]`). `初始装备` never inherits implicitly — declare explicitly per stage.
+
+### Initialization Lifecycle
+
+- **`初始化方式` defaults to `显式确认`**: Setting a never-appeared group to `在场: true` in `写场景` raises `协议.场景` unless initialized first via `确认初始化`. Large casts should opt non-critical supporting characters into `出场自动`.
+- **Initialized once per lifetime**: Writes `初次登场·{groupID}` (branch `初始化`) and sets `已初始化: true`; stage switches never re-initialize.
+- **Fill-missing only, never overwrite or steal**: Fills missing rank keys/sets/gear only; never restores keys in `能力移除记录`; skips `唯一: true` gear already held elsewhere.
+
+### Profile Resolution Rules
+
+- **`前置档案` expresses chronological replacement, not priority**: Follows only profiles valid for the current variant; any active ancestor is superseded. Keep chains acyclic and overlapping variant scope.
+- **Parallel stage mutual exclusion**: Two non-default profiles without a predecessor link that can be active simultaneously trigger `抽样.档案冲突`. At runtime, conflict or zero active profiles drop the entire profile body (leaving only ID and display name).
+- **4096 combination cap**: If event states referenced by a variant's stage conditions exceed 4096 combinations, sampling warns `抽样.组合过多` and skips that variant.
 
 ---
 
-## 4. `触发时间` 语义
+## 3. Event Structure (`历史/事件/{eventID}/事件.txt`)
 
-- **时间窗口**：支持写到年（`{前缀}{年}年`）或写到日（`{前缀}{年}年{MM}月{DD}日`），避免写到月；`最早` 与 `最晚` 均必填且窗口非空（`最早` 起点 < `最晚` 终点）。事件本身无时长，跨时段过程用 `事件串`。
-- **纪元前写法**：`{前缀}前{年}年` 或 `{前缀}前{年}年{MM}月{DD}日`（连续负整数轴，`前001年` 紧邻 `000年`），避免 `前000年`。
-- **年精度按首日起点比较陷阱**：检查器校验 `事件树.前置超出窗口`（所有路径前置 `最早` 起点 > 本事件 `最晚` 起点）与 `事件树.前置倒流`（所有路径前置 `最晚` 起点 > 本事件 `最晚` 起点）时，**写到年的时间一律按该年首日（`01月01日`）计起点**。
-  - 若同一年内前置事件精确到日（如 `中平001年04月01日`），后续事件若缺月日只写到年（`中平001年`），其起点 `01月01日` 早于前置 `04月01日`，检查器将报错。
-  - **正确边界**：原作未交代具体月日时保持年精度而不编造 `01月01日`；但同一年内若存在精确到日的前置事件而须把后续事件窗口放宽至该年末，后续事件 `最晚` 须写到**年末日**（如 `12月30日`）或与前置保持同精度。
-- **历史求解顺序**：封卷与待登记按 `触发时间.最晚` 的**起点升序**（同刻按事件ID码点序）求解；若较晚事件写入的变化才使较早事件门槛成立，封卷报错误 `封卷.时间顺序冲突`（扮演待登记则跳过排除）。
+- **Required**: `事件ID` (matches folder), `事件概要`, `主类型`, `标签`, `事件结果`, `触发时间` (`{最早, 最晚}`), `确认策略` (`自动确认` / `条件确认` / `仅作候选`), `核心参与者` (no `玩家`), `默认分支`, `分支`.
+- **Optional**: `事件标题`, `影响范围`, `地点` (**not a gate**, routing relevance only), `门槛`, `关联事件` (author ref only, no self-ref), `叙事条件`, `公开信息`, `隐秘信息`.
+- **Branch fields**:
+  - Required: `分支ID` (unique within event), `分支条件` (distinguishable condition text), `分支结果`.
+  - Optional structural: `门槛` (an `自动确认` event with any gated branch **must include an ungated fallback branch**, else `分支.缺兜底`), `变化` (`{路径, 操作, 值}` list).
+  - **Four branch-override text fields (optional)**: `事件概要`, `影响范围`, `公开信息`, `隐秘信息`. On **confirmed/pending** events, declared branch fields **override** top-level fields (no concatenation); **hidden during candidate stage** to prevent spoilers.
+- **Branch selection order**: If the event gate holds but no branch gate holds, status is `不适用` (excluded). Sealing/pending prefers `默认分支` *only* if its gate holds; otherwise selects the first passing branch in file order.
 
 ---
 
-## 5. 条件求值规则
+## 4. `触发时间` Semantics
 
-- **组合词**：`all`（全部成立）、`any`（任一成立）、`none`（全部不成立），值须为非空条件列表；条件不能为 `null`。偶数层 `none` 内 `事件确认` 为正向引用，奇数层 `none` 内为排斥。
-- **全部 12 类条件**：
-  | 条件类型 | 参数 | 封卷可求值 | 关键边界 |
+- **Window**: Year-only (`{前缀}{year}年`) or day precision (`{前缀}{year}年{MM}月{DD}日`); avoid month-only. Both `最早` and `最晚` required (`最早` start < `最晚` end). Events have no duration — use `事件串` for spans.
+- **BCE syntax**: `{前缀}前{year}年` or `{前缀}前{year}年{MM}月{DD}日` (`前001年` precedes `000年`; never `前000年`).
+- **Year-start comparison trap**: When checking `事件树.前置超出窗口` and `事件树.前置倒流`, **year-only dates use `01月01日` as their start**. If an earlier prerequisite in the same year is day-precise (e.g., `04月01日`) and a later event uses year-only, `01月01日 < 04月01日` triggers an error. Fix by setting the later event's `最晚` to year-end day (e.g., `12月30日`) or matching precision — never fabricate `01月01日` for unknown source dates.
+- **Solving order**: Ascending by `触发时间.最晚` start (tie-break: code point). Later-written state enabling an earlier event raises `封卷.时间顺序冲突`.
+
+---
+
+## 5. Condition Evaluation Rules
+
+- **Combinators**: `all` (AND), `any` (OR), `none` (NOR) — non-empty lists, never `null`. Even-nested `none` makes `事件确认` positive; odd-nested `none` makes it an exclusion.
+- **All 12 condition types**:
+  | Condition | Params | Sealing-Evaluable | Key Boundary |
   |---|---|---|---|
-  | `角色启用` | `角色组ID` | 是 | 可作变化启用担保 |
-  | `角色版本` | `角色组ID`、`版本ID` | 是 | 启用且选定该版本；可作变化启用担保 |
-  | `事件确认` | `事件ID`、可选 `分支ID` | 是 | 有效本局状态为 1（含待登记）；`none` 下为终身排斥 |
-  | `事件串状态` | `事件串ID`、`状态`（`未开始`/`进行中`/`已结束`） | 是 | 表达“某过程之前/进行中”优先用它而非 `none` |
-  | `当前时间` | `比较`（`小于`/`大于等于`）、`值`（纪年） | 是 | 表达“在某时点之前”用它而非 `none` |
-  | `剧情标记` | `标记ID`、`比较`（`等于`/`不等于`）、`值` | 是 | 标记缺失为未知 |
-  | `角色状态` | `角色组ID`、`字段`、`属于`（列表） | 是 | **仅支持 `所在`（支持下级地点向上包含匹配）与二层带取值表的角色字段**（映射写到键，未写过默认取值表首项）；数值（好感度）、集合（身份/知识）、自由文本与能力维度改用其他条件；可作变化启用担保 |
-  | `同处` | `角色组ID`（至少 2 个） | 是 | 任一未启用为不成立，任一所在未知为未知；依赖地点库；可作变化启用担保 |
-  | `角色已出场` | `角色组ID` | 是 | 视为在场、已初始化或已确认事件实际参与者；可作变化启用担保 |
-  | `世界线` | `世界线ID` | 是 | 本局选定该世界线；须已声明世界线 |
-  | `当前场景` | `地标`、`场景` | **否** | 仅可用于 `仅作候选` 事件（`自动确认`/`条件确认` 与档案生效条件仅限封卷可求值条件） |
-  | `在场实力人数` | `最低实力`、`最少人数`、可选 `排除角色组` | **否** | 同上；须在 `能力.yaml` 声明 `综合实力: true` |
+  | `角色启用` | `角色组ID` | Yes | Guarantees enablement |
+  | `角色版本` | `角色组ID`, `版本ID` | Yes | Guarantees enablement |
+  | `事件确认` | `事件ID`, opt `分支ID` | Yes | Effective state == 1; inside `none`, lifetime exclusion |
+  | `事件串状态` | `事件串ID`, `状态` (`未开始`/`进行中`/`已结束`) | Yes | Prefer over `none` for ordering |
+  | `当前时间` | `比较` (`小于`/`大于等于`), `值` (date) | Yes | Prefer over `none` for "before date" |
+  | `剧情标记` | `标记ID`, `比较` (`等于`/`不等于`), `值` | Yes | Missing flag is unknown |
+  | `角色状态` | `角色组ID`, `字段`, `属于` (list) | Yes | **Only `所在` (matches ancestors) and Layer-2 enum fields** (map keyed to entry); guarantees enablement |
+  | `同处` | `角色组ID` (≥ 2) | Yes | Disabled → false; unknown location → unknown; guarantees enablement |
+  | `角色已出场` | `角色组ID` | Yes | Present, initialized, or confirmed participant; guarantees enablement |
+  | `世界线` | `世界线ID` | Yes | Requires declared worldlines |
+  | `当前场景` | `地标`, `场景` | **No** | Allowed on `仅作候选` events only |
+  | `在场实力人数` | `最低实力`, `最少人数`, opt `排除角色组` | **No** | Same; requires `综合实力: true` in `能力.yaml` |
 
-- **三值逻辑（成立 / 不成立 / 未知）**：
-  - 封卷前一律为未知；变量缺失（如角色组无本局 `所在` 且未设 `初始所在`）或无当前地点时为未知；
-  - `all` 有不成立→不成立，否则有未知→未知；`any` 有成立→成立，否则有未知→未知；**`none(未知)` 仍为未知**；
-  - 门槛、分支门槛与档案生效条件遇**未知一律按不成立处理**。因此依赖 `所在` / `同处` 分流的事件，必须为相关角色组配置 `初始所在`。
-- **`none` 终身排斥铁律**：
-  - `none` 下的 `事件确认` 是**终身不可逆排斥**——事件甲确认后，协议每次提交都会重跑排斥检查，若被排斥事件乙后来确认导致甲门槛变不成立，将直接触发 `协议.排斥冲突`（封卷触发 `封卷.配置冲突`）；
-  - **只想表达“在乙发生之前”时**，改用 `当前时间` 或 `事件串状态` 而非 `none`。
+- **Three-value logic (`true` / `false` / `unknown`)**: `none(unknown)` stays `unknown`; gates and profile conditions treat `unknown` as `false`. Always set `初始所在` for groups referenced by `所在`/`同处`.
+- **`none` lifetime exclusion rule**: Once event A confirms, every subsequent commit re-checks its `none` exclusions; if excluded event B confirms later, `协议.排斥冲突` fires (or `封卷.配置冲突` at sealing). Use `当前时间` or `事件串状态` when you only mean "before B".
 
 ---
 
-## 6. `变化` 表操作矩阵
+## 6. `变化` (Change Table) Matrix
 
-每条变化为 `{路径, 操作, 值}`（部分移除操作禁带 `值`）。路径有 3 种根：`世界.剧情标记.{标记ID}`、`世界.{二层世界字段}`、`角色.{角色组ID}.{字段}`（含 `所在`、`装备.{装备ID}`、能力维度），一律写到要改的那一格。
+Each entry is `{路径, 操作, 值}`. Path roots: `世界.剧情标记.{flagID}`, `世界.{layer2WorldField}`, `角色.{groupID}.{field}` (including `所在`, `装备.{itemID}`, and ability dimensions).
 
-| 目标字段种类 | 路径写法 | 允许操作 | `值` 要求与运行语义 |
+| Field Kind | Path | Allowed Ops | Value & Runtime Semantics |
 |---|---|---|---|
-| 剧情标记 | `世界.剧情标记.{标记ID}` | `设定` | 必填；须在声明取值中 |
-| 单值（取值/引用/文本/`所在`） | 写到该字段 | `设定` | 必填；`所在` 须为地点ID |
-| 集合（身份/知识/集合能力维度） | 写到集合字段 | `新增`、`移除` | **均必填成员 `值`**（集合 `移除` 必填 `值`）；逐项增删而非 `设定` 整体覆盖 |
-| 映射（关系/职位/自定义映射） | 写到键，如 `关系.{角色组ID}` | `设定`、`新增`、`移除` | `新增` 仅键不存在时写入；**映射 `移除` 省略 `值`** |
-| 数值与数值映射（如好感度） | 写到字段或键 | `增加`、`减少` | **仅用 `增加`/`减少`**；值为正整数且 ≤ `单次增减上限`（缺省 100），无值从 0 起算并截断在上下限内 |
-| 等级维度（单值等级 / 等级映射） | 单值写到维度；映射写到键 | `提升`、`设定`、`移除` | `提升` 只升不降（防重放降级，清除移除记录）；`设定` 明确降级；**`移除` 省略 `值`** 并记入 `能力移除记录` |
-| 装备 | `角色.{角色组ID}.装备.{装备ID}` | `新增`、`设定`、`移除` | `新增`/`设定` 值为 `{状态, 位置}`（`状态` 取 `词表.装备状态`）；**`移除` 省略 `值`** |
+| Story flag | `世界.剧情标记.{flagID}` | `设定` | Required; must be declared value |
+| Scalar (enum/ref/text/`所在`) | Field path | `设定` | Required; `所在` must be location ID |
+| Set (identity/knowledge/set dim) | Set field path | `新增`, `移除` | **`值` required for both**; item-level add/remove only |
+| Map (relations/positions/custom) | Key path, e.g., `关系.{groupID}` | `设定`, `新增`, `移除` | `新增` writes only if missing; **omit `值` on `移除`** |
+| Number / numeric map | Field or key path | `增加`, `减少` | Positive int ≤ `单次增减上限` (default 100); starts from 0 if unset, clamped |
+| Rank dim (single / rank map) | Dim or key path | `提升`, `设定`, `移除` | `提升` never downgrades (clears removal record); `设定` allows downgrade; **omit `值` on `移除`** (records `能力移除记录`) |
+| Equipment | `角色.{groupID}.装备.{itemID}` | `新增`, `设定`, `移除` | `{状态, 位置}` for `新增`/`设定`; **omit `值` on `移除`** |
 
-- **`唯一: true` 装备预设行为**：在预设事件中，若全本局任一角色已持有该 `唯一: true` 装备，`新增` 操作**跳过不强抢**；需要强制易主（夺宝/继承/移交）时，必须用 `设定`（写入时自动从原持有者移除）或先显式 `移除` 原主。
-- **写入禁区**：
-  - 协议维护字段 `能力移除记录` 与 `已初始化` 留给引擎维护（手动写入报 `变化.协议字段`）；
-  - 预设事件路径、映射键与引用角色组的值**避开保留字 `玩家`**（报 `变化.玩家`）；
-  - 变化表字段与 `事件结果` 受双向支撑提示（`事件.结果缺支撑` / `事件.结果遗漏`），保留支撑名 `档案切期` 表示本事件分支被某档案 `生效条件` 正向引用。
+- **`唯一: true` gear in presets**: `新增` skips if anyone already holds it. To transfer ownership forcibly, use `设定` (auto-removes from prior holder) or explicitly `移除` first.
+- **Write bans**: Never write engine-owned `能力移除记录` or `已初始化` (`变化.协议字段`). Never use reserved word `玩家` in preset paths, keys, or refs (`变化.玩家`). `事件结果` and changes cross-check via `事件.结果缺支撑` / `事件.结果遗漏` (reserved supporter `档案切期`).
 
 ---
 
-## 7. 分支推演设计原则
+## 7. What-If Design Principles
 
-1. **只写真因果**：门槛只写“没有它这件事就不成立”，时间先后留给 `触发时间`；
-2. **`核心参与者` 最小化**：只列缺之事件不成立的角色组，**世界事件保持 `核心参与者: []`**；
-3. **世界事件分离设计法**：世界事件到时间就发生，无核心参与者，只写世界层面变化（如剧情标记、世界字段）；它对不同人物的影响另拆为各自的**个人后果**事件，门槛是世界事件已确认，各分支门槛读取当时的 `所在`、`同处`、`关系` 或能力并配不带门槛的**兜底分支**；
-4. **关键节点多分支**：核心转折点提供多条可区分的分支，下游事件按实际所走的分支 ID 设门槛。
-- **状态驱动轻引导**：自由扮演中的预设外经历以动态事件与角色知识作软记忆即可；对幕后 `自动确认` 易穿帮的关键节点（空间分流、核心人物重大状态、故事线转折前提），门槛优先读取 `所在`、`同处`、`角色状态`、`剧情标记`、`事件串状态`，让动态事件改写的状态或提前结束的事件串自然接上事件树。
-- **初见事件防重入**：初登场或初见类预设事件建议在 `门槛` 中加 `none: [{角色已出场: {角色组ID: ...}}]`，使玩家提前遇见该角色后不再重复触发初见，同时不影响该角色后续离场自主推进其他事件（扮演期若核心参与者正与玩家同行于事件地点范围之外，协议会自动判 `不适用` 防止物理分身，离场后即恢复完整自主性）。
+1. **True causality only**: Order goes in `触发时间`, not fake gates.
+2. **Minimize `核心参与者`**: **World events stay `[]`**.
+3. **Separate world events from personal consequences**: World event writes world-level state only; separate personal-consequence events gate on the world event and branch on `所在`, `同处`, `关系`, or ability with an ungated fallback.
+4. **Multi-branch key turns**: Downstream events gate on exact branch IDs.
+- **State-driven guidance**: Key gates read `所在`/`同处`/`角色状态`/`剧情标记`/`事件串状态` so dynamic play naturally reconnects to the tree.
+- **First-meeting anti-reentry**: Guard first-meeting events with `none: [{角色已出场: {角色组ID: ...}}]` so meeting early skips redundant replays without disabling later autonomous events.
 
 ---
 
-## 8. 事件树五条红线
+## 8. Five Event-Tree Redlines
 
-建树须逐条守住五条语义结构红线（`ygg check` 0 错误不代表结构健康）：
-
-1. **事件原子化（禁「A与B」拼盘）+ 4 条一票否决机械拆分测试**：一个事件只承载一件可独立判定发生/未发生的因果节点，禁把无关甲乙两事用「与/及/暨/并/兼」等硬捆成拼盘（如晋升与成婚、学艺与宴会），也不把新增无关剧情顺手塞进既有事件分支。遇拿不准的节点，逐条过 **4 条机械拆分测试**（命中任一条即必须拆为独立原子事件，或将琐事降格进档案/舍弃）：
-   - **① 反事实独立成败测试**：A 发生而 B 不发生（或 B 走另一分支）在世界内是否成立？成立必拆；
-   - **② `核心参与者` 正交测试**：拆成两件后，能否减少任一方的 `核心参与者` 人数？能少人必拆；
-   - **③ 跨日/跨地拆分铁律**：发生在不同日期或不同地点的两件事各自建事件，跨时段过程改用 `事件串`；
-   - **④ 单焦点分支测试**：概要或分支结果出现“先……随后……/同时完成另一事”且两段可独立分岔的必拆。
-   仅不可分割的单一互动专名（如双人同盟定约本身）可豁免拆分。
-2. **准入门槛（禁前史与零变化日常硬升事件）**：出场前固定前史写进角色默认档案，不建历史事件；建事件前须过「三问至少中其一」（① 会触发 `变化` 或档案切期；② 是下游重要事件/分支的真实因果前提；③ 是玩家可能亲历或介入改写的标志性高光事件），三者皆无的纯日常章回流水账不入树。
-3. **真因果铁律（严分因果门槛与时间先后）**：时间先后只靠 `触发时间` 表达；`世界`/`势力` 级事件与主角个人日常解耦，使玩家停用核心角色或远离初始故事线时宏观大事仍可运转。
-4. **善用 `确认策略` 三分法（避免全员盲写 `自动确认`）**：
-   | 确认策略 | 开局封卷行为 | 扮演期行为 | 典型适用场景 |
+1. **Atomization + 4 mechanical split tests** (no "A and B" bundles): ① counterfactual independent outcome; ② `核心参与者` orthogonality; ③ cross-day/cross-location split (use `事件串` for spans); ④ single-focus branch. Only indivisible named interactions exempt.
+2. **Admission gate**: Backstory in default profile; events must pass ≥ 1 of 3 checks (changes/profile switch, causal prerequisite, player-alterable highlight).
+3. **True causality**: Time order in `触发时间`; decouple world/faction events from protagonist errands.
+4. **`确认策略` triad**:
+   | Policy | Sealing | Roleplay | Best For |
    |---|---|---|---|
-   | `自动确认` | 按门槛自动补齐历史 | 窗口到期即使玩家不在场也自动确认（待登记） | 世界大事、政局变动、幕后暗线与关键历史锚点 |
-   | `条件确认` | 按门槛自动补齐历史 | 须由叙事模型实际演到才确认，窗口结束未演到即自然排除 | 长篇作品大量采用：个人战斗、感情、拜师、社交、可被玩家绕开或截胡的遭遇事件 |
-   | `仅作候选` | 不参与开局历史补齐 | 仅在扮演中特定场景/条件下触发（仅此策略允许使用封卷不可求值条件） | 可选支线、特定场景触发与隐藏趣味事件 |
-5. **`主类型` 归类原则**：`主类型` 按实际影响层归类，不把个人成长或家庭琐事误标 `势力`；原作未交代具体月日时只写到年（避免编造 `01月01日`，同一年内存在精确到日前置时按第 4 节年末日/同精度边界处理）。
+   | `自动确认` | Fills history if gated | Confirms when window closes even off-screen | World events, politics, hidden plots, anchors |
+   | `条件确认` | Fills history if gated | Confirms only if played out; expires otherwise | Personal duels, romance, mentorship, skippable beats |
+   | `仅作候选` | Skipped at sealing | Triggered only in matching scene/conditions | Optional side quests & hidden flavor |
+5. **`主类型` & calendar precision**: Match actual impact tier; year-only when month/day unknown (avoid fabricated `01月01日`).
 
 ---
 
-## 9. 关联对象配置
+## 9. Related Objects
 
-- **`历史/事件串/{事件串ID}.yaml`**：含 `概述`、`事件`（顺序不表示先后，**每个事件至多属于 1 个串**）、`结局`（`{事件ID}` 或 `{事件ID, 分支ID}`）。**起点由工具推出（不手写，每串至少 1 个起点）**；进行中事件串不受经历预算限制，每轮常驻上下文，因此 **`概述` 留白结局**。
-- **`历史/世界线/{世界线ID}.yaml`**（可选）：`概述`（必填）、`默认`（可选布尔，全局至多一条 `true`）、`角色组`（可选覆写）；可另配 `世界概况/世界线/{世界线ID}/*.txt`。
-- **`历史/开局选项.yaml`**：`自由组合`（布尔，**缺省 `false`**）、`选项`（列表，每项 `{事件ID, [问题], 选项}`，避开 `仅作候选` 事件；省略 `问题` 回退事件标题/ID）。写法克制简练：
-  ```yaml
-  - 事件ID: 三张决意取天下
-    选项:
-      乘势取天下: 乘势举事取天下
-      温和传教: 止于传教，不举兵
-      未发生: 三张未起事
-  ```
-- **`历史/开局方案/{方案ID}.yaml`**：`概述`（必填）、`世界线`（**多世界线作品必填，单世界线世界书省略**）、`开局时间`、`开局地点`（地点ID）、`角色组`、`历史选择`（**只能用 `开局选项.yaml` 已声明的事件与选项**，且所选事件 `触发时间.最晚` 终点 ≤ 方案 `开局时间` 起点）。角色组覆写优先级：`角色组.yaml < 世界线 < 方案 < 输入`。
-- **项目根 `卡面.yaml`（开局配合）**：与 `历史/开局方案/` 配合承载作品默认 `开局.玩家`（如 `{模式: 扮演, 扮演角色组: <主角ID>}`）、第一幕 `开场白` 及可选 `开场命令` / `按方案`，供客户端「扮演」模块与酒馆导出共用。切勿把第一幕开局起手画面写进每轮常驻的 `世界书/扮演准则/`。
-- **`作者资料/出处/*.yaml` 事件级记录**：每项只含 `事件ID`、`来源`。
-- **通用命名硬禁**：
-  - ID 一层字符安全：非空、首尾无空白、不含 `.` `/` `\`、不用保留字（`玩家`, `__proto__`, `constructor`, `prototype`）；
-  - `.yaml` 中面向模型或玩家的字段（角色组/版本 `显示名`、`别名`、`简介`；事件串 `概述`；世界线 `概述`；开局选项 `问题` 与选项文字；开局方案 `概述`）**同样受 25 个禁用词与 U+2014/U+2015 破折号检查**。
+- **`历史/事件串/{arcID}.yaml`**: `概述` (no ending spoilers — stays in context every turn!), `事件` (max 1 arc per event), `结局` (`{事件ID}` or `{事件ID, 分支ID}`). Starts are inferred (≥ 1 required).
+- **`历史/世界线/{worldlineID}.yaml`** (optional): `概述` (req), `默认` (max 1 `true`), optional `角色组` overrides; optional `世界概况/世界线/{id}/*.txt`.
+- **`历史/开局选项.yaml`**: `自由组合` (bool, default `false`), `选项` (`{事件ID, [问题], 选项}`; no `仅作候选` events).
+- **`历史/开局方案/{planID}.yaml`**: `概述` (req), `世界线` (req if multi-worldline, omit if single), `开局时间`, `开局地点`, `角色组`, `历史选择` (only keys declared in `开局选项.yaml`, ending ≤ opening start). Override order: `角色组.yaml < 世界线 < 方案 < input`.
+- **Project-root `卡面.yaml`**: Holds default `开局.玩家` (e.g., `{模式: 扮演, 扮演角色组: <ProtagonistID>}`), Act-1 `开场白`, and optional `开场命令`/`按方案`, shared by desktop **Roleplay** and ST export. Never put Act-1 openings inside `世界书/扮演准则/`.
+- **`作者资料/出处/*.yaml` event records**: `{事件ID, 来源}` only.
+- **Naming & display bans**: IDs safe (no `.` `/` `\`, no reserved `玩家`/`__proto__`/`constructor`/`prototype`). YAML display strings (`显示名`, `别名`, `简介`, `概述`, `问题`, options) obey all 25 banned terms and em-dash rules.
 
-## 10. 第 3 层出口命令
+## 10. Layer-3 Exit Commands
 
-- 综合校验：`ygg check <世界书目录> [--json]`（重点复核 `事件.疑似拼盘` 与 `事件.世界事件含核心参与者` 提示）
-- 分支推演：`ygg if <世界书目录> [--worldline <世界线ID>] [--plan <方案ID>] [--exclude <事件ID>]... [--branch <事件ID>:<分支ID>]... [--disable-group <角色组ID>]... [--json]`
-- 首次登场与状态预览：`ygg preview <世界书目录> <角色组ID> [--worldline <世界线ID>] [--time <纪年>] [--plan <方案ID>] [--show-state] [--json]`
-- 事件树查看与导出：在 Yggdrasill 客户端工作台查看事件树，或使用 `ygg tree <世界书目录> [--out <文件路径>] [--stats-only] [--json]`
-- 角色参考表见主仓 [`docs/参考/角色.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/参考/角色.md)。
-- 事件参考表见主仓 [`docs/参考/事件.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/参考/事件.md)。
+- `ygg check <worldbook-dir> [--json]` (review `事件.疑似拼盘` and `事件.世界事件含核心参与者`)
+- `ygg if <worldbook-dir> [--worldline <id>] [--plan <id>] [--exclude <eventID>]... [--branch <eventID>:<branchID>]... [--disable-group <groupID>]... [--json]`
+- `ygg preview <worldbook-dir> <groupID> [--worldline <id>] [--time <date>] [--plan <id>] [--show-state] [--json]`
+- `ygg tree <worldbook-dir> [--out <file>] [--stats-only] [--json]` (or inspect visually in the client Workbench)
+- References: [`docs/参考/角色.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/参考/角色.md), [`docs/参考/事件.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/参考/事件.md).

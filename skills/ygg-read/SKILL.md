@@ -1,32 +1,34 @@
 ---
 name: ygg-read
-description: 资料通读：通读长篇素材或原创大纲，建立分卷坐标账本与五份全局总账时使用。
+description: Read long-form source texts or original outlines to build volume coordinate ledgers and five global summaries without modifying the Worldbook.
 ---
 
-# 资料通读
+# Source Reading
 
-世界构筑第 0 层，即两遍读法的第一遍（分批 Map 抽坐标 + Reduce 消歧归并）；第二遍在第 4a/4b 层按坐标回查原文精写。本层仅写入 `作者资料/通读/`，保持 `世界书/` 原样不动。
+Worldbuilding Layer 0 — Pass 1 of the two-pass reading workflow (batched Map extraction + Reduce deduplication). Pass 2 re-reads source coordinates in Layers 4a/4b to craft prose. Write only to `作者资料/通读/` and leave `世界书/` untouched.
 
-六张结构表细则、4 条机械拆分测试、5 份总账字段与三项出口自检见 [通读与事件拆解规范](references/通读与事件拆解规范.md)。
+See [Reading & Event Breakdown Spec](references/reading-and-event-breakdown.md) for the six structural tables, the 4 mechanical split tests, all five global ledger schemas, and the three exit audits.
 
-## 路径 A：长篇原作
+## Path A: Long-Form Source Material
 
-1. **备料**：核对 `来源资料/` 分卷或分章纯文本，冻结版本并确认覆盖范围与切分粒度。
-   - 完成标准：来源文本就位，范围经作者确认。
-2. **分批 Map**：每批读 1 卷或 3–5 章，写入 `作者资料/通读/分卷/第XX卷.yaml`（抽 6 张结构表，每条附 `卷/章:起止行` 坐标），同步更新 `作者资料/通读/活词表.yaml`。
-   - 事件原子表逐条过 **4 条机械拆分测试**（反事实独立成败、核心参与者正交、跨日跨地必拆、单焦点分支）与准入三问，**世界事件默认 `核心参与者: []`**、个人后果另拆，缺月日仅写到年。
-   - 完成标准：批内每章无遗漏扫描，坐标与 `活词表.yaml` 已落盘后再进下一批（保存即支持断点续跑）。
-3. **Reduce 消歧归并**：全部分卷收齐后去重消歧，产出 `作者资料/通读/` 下 5 份全局总账（`世界体系汇总.yaml`、`人物总名单与分期方案.yaml`、`全书年表与因果事件表.yaml`、`if分岔与开局提案.yaml`、`待作者拍板清单.md`），并执行三项出口自检。
-   - 完成标准：跨卷别名已消歧，未决裁决全部入 `待作者拍板清单.md`，先验词倒查、坐标回查与活词表校验全部通过。
+1. **Prepare sources**: Confirm plain-text volumes/chapters under `来源资料/`, freeze the version, and confirm coverage scope and batch granularity.
+   - Done when: Source files are in place and scope is confirmed.
+2. **Batched Map extraction**: Read 1 volume or 3–5 chapters per batch and write `作者资料/通读/分卷/第XX卷.yaml` (6 structural tables, each row tagged with `vol/ch:start-end` line coordinates). Update `作者资料/通读/活词表.yaml` (living glossary) after every batch.
+   - Test every atomic event against the **4 mechanical split tests** (counterfactual independent outcome, core-participant orthogonality, cross-day/cross-location split, single-focus branch) and the 3 admission checks.
+     **Keep `核心参与者: []` by default for world events**, split personal consequences separately, and use year-only precision when month/day are absent.
+   - Done when: Every chapter in the batch is scanned and coordinates plus `活词表.yaml` are saved (enables resume on interrupt).
+3. **Reduce & deduplicate**: Once all volumes are read, merge aliases and output the 5 global ledgers under `作者资料/通读/`: `世界体系汇总.yaml`, `人物总名单与分期方案.yaml`, `全书年表与因果事件表.yaml`, `if分岔与开局提案.yaml`, and `待作者拍板清单.md`.
+   Run the three exit audits before completing Layer 0.
+   - Done when: Cross-volume aliases are resolved, all open rulings sit in `待作者拍板清单.md`, and anachronism, coordinate, and glossary checks pass.
 
-## 路径 B：原创设定大纲
+## Path B: Original Outline
 
-经作者访谈补齐设定后，直接按参考规范产出同构的 5 份全局总账；无原文行号时以大纲条目编号代坐标。
+Interview the creator to fill gaps, then emit the same 5 global ledgers directly. Replace line numbers with outline item IDs as coordinates.
 
-## 出口门禁
+## Exit Gate
 
-- 覆盖完整、坐标与活词表三项自检 0 异常；
-- 事件表通过 4 条机械拆分测试，含并列词的条目已逐条写明「不可分割单一互动专名」豁免理由或完成拆分；无前史/流水账硬升事件，核心参与者最小化，策略三分法与纪年精度合规；
-- 引导模式停下等作者拍板；自动模式按创作引导传入口径取保守方案记入待复核清单。
+- Coverage is complete; all three Reduce audits report 0 anomalies.
+- Event tables pass the 4 mechanical split tests; entries containing conjunctions either split or cite an explicit "indivisible single interaction" exemption. No backstory/filler promoted to events; `核心参与者` minimized; policy triad and calendar precision compliant.
+- Guided mode pauses for creator sign-off; auto mode records conservative defaults for review.
 
-门禁通过后呈报：产出摘要（卷数、人物数、事件原子数、总账清单）+ 拼盘豁免明细（如有）+ 待拍板清单 + 下一步建议（`ygg-foundation`）。
+Report: artifact summary (volumes, characters, atomic events, ledgers) + any bundle exemptions + open decisions + next step (`ygg-foundation`).

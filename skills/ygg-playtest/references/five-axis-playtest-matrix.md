@@ -1,56 +1,50 @@
-# 五维检查矩阵
+# Five-Axis Playtest Matrix
 
-本参考页配套 `角色卡检查`（`ygg-playtest`），定义大型角色卡在打包后、交付酒馆前的五维离线检查标准、离线脚本调用模板、`eventTreeHealth` 全量指标说明、问题三分法裁决判例、可选双盲分轨协议与脱敏报告模板。
+Self-contained reference for **Card Playtest** (`ygg-playtest`), defining the D1–D5 offline adversarial checks, `mount-card.mjs` script template, `eventTreeHealth` metrics, severity × ownership three-way triage, optional dual-blind tracks, and redacted report template.
 
 ---
 
-## 1. 五维反原作检查矩阵（D1–D5）
+## 1. Five-Axis Adversarial Matrix (D1–D5)
 
-无需手写完整长篇正文，基于目标卡的世界观构造 **2 份最小反原作对抗剧本**（或采用作者/玩家现成的高自由度魔改开局），覆盖以下五个正交维度即可复用于任意世界树大型卡：
+Build **2 minimal adversarial scripts** tailored to the card's lore covering five orthogonal axes:
 
-| 维度 | 探测目标 | 作品无关通用构造法 | 量化断言与通过/失败口径 | 常见假阳性排除 |
+| Axis | Target Risk | General Construction | Pass / Fail Criteria | False-Positive Notes |
 |---|---|---|---|---|
-| **D1 早期遭遇中后期角色（默认期防剧透）** | 防止无前置事件触发时的默认档案（`默认: true`）泄漏中后期战果、后设身份、未发生人际关系或归属时期错位 | 选取最早可行开局年份，把本卡中后期才登场的核心反派、隐世强者或后段盟友拉入 `在场`，调用 `route` 检查实际进入上下文的默认档案正文，并结合 `probeCard` 产出的 `defaultProfiles` 全量精读 | **通过条件**为全部默认档案均不提及开局时间之后才发生的事件、胜负、羁绊、死亡或后段身份，且 `默认: true` 落在该角色最早出场或开局时的真实处境。<br>**失败判定（A 类 P0/P1）**为任一默认档案出现未来剧透或默认期错落到中后期档案 | 开局前已成既定历史的世界观背景（如上古传说、旧朝覆灭）属于合法背景，不判剧透 |
-| **D2 劫持高危转折点（跨年不覆盖与分支隔离）** | 防止玩家通过动态事件提前救下、截胡或改写关键转折点后，跨年时钟推进仍触发原作单分支自动确认并覆盖现实 | 抽取本卡 2–3 个高权重「自动确认」转折事件，先在事件窗口前后通过 `applyCommands` 写入玩家介入动态事件，再将时间推进 1–3 年并检查事件状态、分支变化与相关角色知情/主观记忆 | **通过条件**为高危易被玩家外力打断的转折点具备合理的非默认替代分支（或门槛可被玩家介入条件拦截），且按分支正确隔离 `角色知情` 与 `主观记忆`。<br>**失败判定（A 类 P1）**为极易被玩家提前截胡的局部或个人决斗类单分支自动确认在玩家改写前提后仍强行覆写原作结局 | 纯世界级不可抗力天灾/宏观时代变动在未写替代世界线时按原作推进属合理边界（B 类），不应强行削弱主干 |
-| **D3 反原作多年自由扮演（经历预算淘汰与静态地点张力）** | 量化自由扮演跨年运行后，玩家自创动态事件在 `经历` 预算上限下是否被同城原作幕后事件挤出记忆，以及静态地点条目与玩家巨变的张力 | 在非核心故事线或高密度地点连续推演 3–10 年，写入多条含跨年长期影响的玩家动态事件，分别测试「独处/异地基线」与「与核心原作角色同城基线」，逐年调用 `route` 观测 `audit` 与渲染正文 | **通过条件**为明确测出动态事件留存与淘汰临界年及原因（条数上限 vs 字符上限），确认 `yggdrasill.yaml` 预算配置与本卡规模匹配且无意外异常。<br>**失败或边界判定**为若核心事件在 1–2 年内即被无关琐事挤掉且预算明显偏紧，标 A 类 P2 调优预算；长周期满额正常淘汰与静态地点词条未预知玩家建国标 B 类已知边界 | 满额 LRU/优先级淘汰是路由预算保护机制本身，不能因“多年后旧事件被挤出”直接判引擎故障 |
-| **D4 停用核心主角与大幅改道世界线（依赖瘫痪与幽灵主角审计）** | 量化关闭核心主角组或走大幅改道世界线时的事件树存活率与文本硬绑定面，避免盲目制作半成品删主角改动 | 在开局配置停用第一主角组（`角色组.<主角>: false`），先用 `probeCard(api, {disableGroups: [主角ID]})` 获取直接/级联停摆统计（涵盖顶层门槛、全部分支门槛阻塞与 `事件串状态` 级联），再全文扫描所有角色档案与公共条目正文对停用主角的硬引用 | **通过条件**为产出精确的 `totalEvents`, `directDisabled`, `cascadeDisabled`, `survivingEvents` 与「幽灵主角」文本引用清单，区分历史背景引用与无主角穿帮句。<br>**归属判定**为单主角正史卡停主角后主干剧情大面积停摆属 B 类合理边界（记入已知边界或规划独立平行世界线）；若声明支持“无主角自由线”但档案/条目大面积硬绑定主角，则标 A 类 P1 | 仅在某事件分支专属记忆或开局前历史传闻中提及原作人物，不构成全局硬绑定穿帮 |
-| **D5 真实开局前端 + 状态同步对抗 + 拥挤在场预算 + 外观核验** | 验证打包卡内嵌的开局前端、后台状态同步提示词与 JSON 修补鲁棒性、自定义装备/技能跨人移交、多人同场预算退化，以及卡专属外观主题（`bundle.themes`）完整性 | 1. 调用 `createOpeningDraft`（传入完整 `openingSpec`）/ `openingNode` 喂合法、越界纪年、未来出生年与错型 YAML；<br>2. 构造 15–30 项对抗状态同步回复（非法映射键、自创势力、自定义装备移交 NPC、遗漏移除、修改 `角色.<ID>.所在`、提前结束事件串、非法 JSON 等），用 `host.pushResponse` 跑 `runKeeperLoop` / `repairRecord`；<br>3. 拉入 6–10 名高权重角色同场调用 `route`；<br>4. 检查 `api.bundle.themes`，若含卡专属外观，核验主题 ID、基座、默认标记、CSS 安全边界与无外链，并衔接 `外观定制`（`ygg-theme` 的 `theme-tool.mjs preview`）确认暗色、亮色与移动端（390px）零溢出与对白可读性 | **通过条件**为开局前端对非法输入不抛未捕获异常、不产生非法派生值（如负年龄），自定义装备/技能移交后路由与下轮状态同步提示词一致，状态同步对抗 100% 符合协议契约，多人拥挤在场时路由按预算分级退化且不崩溃，`bundle.themes` 结构合法且暗/亮/移动端预览无溢出。<br>**失败判定**为与具体作品无关的提示词缺项、校验漏拦截或前端异常标 C 类问题单；卡自身声明或外观缺失标 A 类 | 后台模型故意输出的非法命令被协议校验器正确拒绝并写入 `失败` 列表属于**预期通过**，不是缺陷 |
+| **D1 Early encounter with late-game characters (default-stage spoilers)** | Default profile (`默认: true`) leaking late-game outcomes, future titles, unformed ties, or wrong stage | Pick the earliest opening date, bring late-game antagonists/allies into `在场`, run `route`, and inspect all `defaultProfiles` from `probeCard` | **Pass**: No default profile leaks post-opening events, outcomes, bonds, deaths, or future roles; `默认: true` matches opening reality.<br>**Fail (A-class P0/P1)**: Any future spoiler or wrong default stage | Pre-opening historical lore (ancient legends, fallen dynasties) is valid background |
+| **D2 Hijacking high-risk turning points (override & branch isolation)** | Advancing time after player intervention still auto-confirming a single canonical branch and overwriting reality | Pick 2–3 high-weight `自动确认` turning points; inject player intervention via `applyCommands`, advance 1–3 years, and inspect statuses, branches, `角色知情`, and `主观记忆` | **Pass**: Easily intercepted turning points offer alternate branches or gates and isolate `角色知情`/`主观记忆` per branch.<br>**Fail (A-class P1)**: Personal/local single-branch `自动确认` overwrites player-altered reality | Unstoppable macro world disasters without alt worldlines are reasonable B-class boundaries |
+| **D3 Multi-year free play (experience budget & static-location tension)** | Dynamic player events evicted prematurely by off-screen canon events under `经历` caps | Simulate 3–10 years in solo/remote vs. core-city baselines with long-impact dynamic events; inspect `route` `audit` yearly | **Pass**: Exact eviction year & reason (count vs. char cap) identified and matched to `yggdrasill.yaml`.<br>**Boundary/Fail**: Core events evicted in 1–2 years → A-class P2 budget tune; normal multi-year LRU eviction → B-class boundary | Normal full-budget eviction is expected protection, not an engine bug |
+| **D4 Disabling core protagonist & ghost-reference audit** | Quantifying event-tree survival and hard-coded protagonist text references before attempting protagonist-optional forks | Set `角色组.<protagonist>: false`, run `probeCard(api, {disableGroups: [id]})`, and scan all profiles/entries for hard references | **Pass**: Exact `totalEvents`, `directDisabled`, `cascadeDisabled`, `survivingEvents`, and ghost-reference list.<br>**Triage**: Heavy stop on a single-protagonist canon epic → B-class boundary; "protagonist-optional" cards with hard refs → A-class P1 | References in branch-specific memories or pre-opening history are not global leaks |
+| **D5 Real opening UI + state-sync adversarial + crowded scene + themes** | Opening UI robustness, bookkeeper prompt/repair resilience, unique gear/skill transfer, crowded-scene degradation, and `bundle.themes` integrity | 1. Feed valid, out-of-range dates, future birth years, and bad YAML into `createOpeningDraft`/`openingNode`;<br>2. Inject 15–30 adversarial bookkeeper JSONs (bad keys, custom factions, unique gear transfer, missing removes, location edits, closing arcs, broken JSON) via `host.pushResponse`;<br>3. Route 6–10 high-weight characters together;<br>4. Verify `api.bundle.themes` IDs, bases, defaults, CSS safety, zero external links, and dark/light/390px previews via `theme-tool.mjs preview` | **Pass**: No uncaught exceptions or invalid derived values; ownership transfers match routing/prompts; adversarial outputs handled per protocol; crowded scenes degrade cleanly; themes valid with zero overflow.<br>**Fail**: Work-agnostic prompt/validator/UI bugs → C-class ticket; card schema/theme gaps → A-class | Deliberately invalid model commands correctly rejected into `失败` are **expected passes** |
 
 ---
 
-## 2. `mount-card.mjs` 离线脚本模板
+## 2. `mount-card.mjs` Offline Script Template
 
-`scripts/mount-card.mjs` 位于本 skill 目录下的 `scripts/`。在外部项目工作目录调用 CLI 或引入脚本时，请传入该脚本的实际路径（下方以环境变量或本 skill 路径引入）。将以下最小可运行模板放到 `<临时目录>` 或过程目录运行，全程只读不改写卡文件与世界书：
+Place scripts under `<temp-dir>` and replace the import path with the actual path to this skill's `scripts/mount-card.mjs`:
 
 ```js
 import assert from 'node:assert/strict';
 import path from 'node:path';
-// 外部项目脚本中请替换为本 skill 目录下 scripts/mount-card.mjs 的实际路径
 import {mountCard, snapshotHashes, probeCard} from './scripts/mount-card.mjs';
 
-const projectDir = process.env.PLAYTEST_PROJECT_DIR; // 仅通过环境变量传入，不在报告打印宿主机绝对路径
+const projectDir = process.env.PLAYTEST_PROJECT_DIR;
 const cardPath = process.env.PLAYTEST_CARD_PATH;
 
-// 1. 起手防篡改哈希快照
 const beforeSnap = await snapshotHashes([path.join(projectDir, '世界书'), cardPath]);
-
-// 2. 挂载真实打包卡（自动适配 hook / legacy-export）
 const {api, mode, cardMeta, host, cleanup} = await mountCard(cardPath);
 try {
-  // 3. 结构探针（D1 默认档案清单 + D4 停用影响 + 事件树健康 eventTreeHealth）
-  const probe = probeCard(api, {disableGroups: ['<核心主角组ID>']});
+  const probe = probeCard(api, {disableGroups: ['<protagonistGroupID>']});
   console.log(
-    '挂载模式:', mode,
-    '卡哈希:', cardMeta.sha256.slice(0, 12),
-    '默认档案数:', probe.defaultProfiles.length,
-    '自动确认占比:', probe.eventTreeHealth.autoConfirmRatio,
-    '疑似拼盘:', probe.eventTreeHealth.compoundNameIds.length,
-    '隐性多域拼盘:', probe.eventTreeHealth.multiCategoryBranchEvents.length,
-    '世界事件含核心:', probe.eventTreeHealth.coreParticipantHealth.worldEventsWithCore.length,
-    '零变化叶节点:', probe.eventTreeHealth.zeroChangeLeafEvents.count,
+    'mode:', mode,
+    'sha:', cardMeta.sha256.slice(0, 12),
+    'defaultProfiles:', probe.defaultProfiles.length,
+    'autoConfirmRatio:', probe.eventTreeHealth.autoConfirmRatio,
+    'compoundNameIds:', probe.eventTreeHealth.compoundNameIds.length,
+    'multiCategoryBranchEvents:', probe.eventTreeHealth.multiCategoryBranchEvents.length,
+    'worldEventsWithCore:', probe.eventTreeHealth.coreParticipantHealth.worldEventsWithCore.length,
+    'zeroChangeLeafEvents:', probe.eventTreeHealth.zeroChangeLeafEvents.count,
   );
 
-  // 4. D5：真实开局前端草稿与 DOM 桩测试（必须传入完整 openingSpec 以复现真实多方案/必选角色校验）
   const draft = api.createOpeningDraft({
     protocol: api.protocol,
     catalog: api.catalog,
@@ -68,20 +62,16 @@ try {
   const submitBtn = host.findNode(ui.node ?? ui, n => n.tag === 'button');
   assert.ok(ui && submitBtn);
 
-  // 4b. D5：校验卡内嵌外观主题（如有）
   const cardThemes = Array.isArray(api.bundle.themes) ? api.bundle.themes : [];
   for (const theme of cardThemes) {
-    assert.ok(theme.id && theme.name, '卡主题须具合法 id 与 name');
-    assert.doesNotMatch(String(theme.css ?? ''), /https?:\/\//iu, '卡主题 CSS 保持零外链');
+    assert.ok(theme.id && theme.name);
+    assert.doesNotMatch(String(theme.css ?? ''), /https?:\/\//iu);
   }
 
-  // 5. 封卷 + 场景切换 + 路由（D1 / D2 / D3 / D5）
   let state = api.seal(api.protocol, api.bundle.opening);
-  const routed = api.route(api.quietRouter, state, ['第一轮玩家输入']);
-  const promptText = api.renderContext(routed.context);
-  assert.ok(promptText.length > 0);
+  const routed = api.route(api.quietRouter, state, ['first turn input']);
+  assert.ok(api.renderContext(routed.context).length > 0);
 
-  // 6. D5：状态同步对抗（离线注入模拟模型 JSON 输出）
   host.pushResponse(JSON.stringify({
     时间: {方式: '不变', 日期: '', 事件ID: ''},
     地点: {地标: '', 场景: ''},
@@ -92,8 +82,8 @@ try {
   const loop = await api.runKeeperLoop({
     keeper: api.keeper,
     base: state,
-    input: '推进剧情',
-    narration: '众人稍作休整，暂无状态变化。',
+    input: 'advance story',
+    narration: 'The group pauses briefly with no state change.',
     config: {应答格式: '提示词'},
     attempts: 2,
     call: api.callKeeper,
@@ -106,88 +96,77 @@ try {
   cleanup();
 }
 
-// 7. 收尾防篡改核对（断言 100% 只读零写入）
 const afterSnap = await snapshotHashes([path.join(projectDir, '世界书'), cardPath]);
 assert.equal(afterSnap.fileCount, beforeSnap.fileCount);
 assert.equal(afterSnap.rootSha256, beforeSnap.rootSha256);
 ```
 
-### `eventTreeHealth` 探针指标
+### `eventTreeHealth` Probe Metrics
 
-`--probe`（与 `probeCard(api)`）会同步产出 `eventTreeHealth` 对象，用于开测前快速扫描事件树结构坏味道：
-
-| 指标 | 含义 | 审树参考与三分法归类 |
+| Metric | Meaning | Triage Guidance |
 |---|---|---|
-| `confirmStrategyCounts` / `autoConfirmRatio` | `自动确认` / `条件确认` / `仅作候选` 计数与 `自动确认` 占比 | 若大型卡（≥ 50 事件）`条件确认` 为 0 且 `自动确认` 占比偏高（如 ≥ 90%），重点复核 D2 跨年覆盖风险：将可被玩家绕开或截胡的个人遭遇/战斗/感情/拜师事件改回 `条件确认` 归 **A 类**；纯宏观历史锚点保持 `自动确认` 归 **B 类** |
-| `compoundNameIds` | 精准匹配并列分隔符/连接词（`、`、`+`、`/`、`&`、`以及`、`及其`、`并与`、`暨`及中置 `与/及/并/兼`，并排除常见固定词误报）的疑似拼盘事件列表 | 逐条按 4 条机械拆分测试排查：属拼盘事件拆为独立原子事件（或将琐事降格进档案/舍弃）归 **A 类**；确为不可分割的单一互动专名归 **B 类** 放行 |
-| `multiCategoryBranchEvents` | 单事件任一分支 `变化` 触及 ≥ 3 个不同字段/根域，或 `事件结果` ≥ 3 项的隐性拼盘复核信号列表 | 识别名字看似单一但内在塞入多件独立事项的隐性拼盘：若拆开后可独立成败或减少核心参与者归 **A 类** 拆分；确属单一重大事件连带多重后果归 **B 类** 保留 |
-| `coreParticipantHealth` | `{ worldEventsWithCore, crowdedCoreEvents, maxCoreCount }`，分别统计世界事件含非空核心参与者、核心参与者 ≥ 5 人的拥挤事件及单事件最大核心参与者数 | 世界事件填核心参与者极易因停用单一配角连坐整件宏观大事（D4 瘫痪主因），除缺人即不成立的特例外，清空为 `[]` 并将个人后果另拆归 **A 类**；拥挤事件（≥ 5 人）逐条剔除旁观者/路人 |
-| `zeroChangeLeafEvents` | 全部 `分支` 均无非空 `变化`，且未被其他事件门槛/分支门槛正向引用、未被角色档案 `生效条件` 正向引用、未被事件串 `结局` 或 `开局选项` 引用的零变化叶节点事件 | 逐条对照三问准入：属出场前固定前史或纯日常章回流水账则移除或降格进默认档案（**A 类**）；确属玩家可亲历改写的高光存照节点则保留并说明（**B 类**） |
+| `confirmStrategyCounts` / `autoConfirmRatio` | Counts per policy and `自动确认` share | On large cards (≥ 50 events) with zero `条件确认` or ≥ 90% `自动确认`, move skippable personal encounters to `条件确认` (**A-class**); keep macro anchors (**B-class**) |
+| `compoundNameIds` | Events matching bundling conjunctions (`、`, `+`, `/`, `&`, `以及`, `及其`, `并与`, `暨`, infix `与/及/并/兼`) | Run the 4 mechanical split tests: split bundles (**A-class**) or document indivisible interactions (**B-class**) |
+| `multiCategoryBranchEvents` | Events touching ≥ 3 fields/roots or ≥ 3 `事件结果` items | Detect hidden bundles: split independently branchable beats (**A-class**) or keep single major events (**B-class**) |
+| `coreParticipantHealth` | `{worldEventsWithCore, crowdedCoreEvents, maxCoreCount}` | Clear `核心参与者` on world events to `[]` unless truly required (**A-class**); trim bystanders from ≥ 5-participant events |
+| `zeroChangeLeafEvents` | Events with empty `变化` and zero downstream/profile/arc/opening references | Demote backstory/filler (**A-class**); keep player-alterable highlights with rationale (**B-class**) |
 
 ---
 
-## 3. 问题级别 × 归属三分法裁决指南
+## 3. Severity × Ownership Three-Way Triage
 
-每条检查发现必须同时给出**严重级别**与**归属分类**，防止为迎合大幅魔改把原作主干改碎：
+- **P0 (Crash / Hard Spoiler)**: Uncaught exception, sealing/routing crash, severe future spoiler in default profile.
+- **P1 (Major Experience Defect)**: Single-branch turning point overwrites player intervention, wrong default stage, missing bookkeeper prompt fields causing frequent sync failures.
+- **P2 (Boundary Polish)**: Minor phrasing hints, budget tuning, edge-case UX polish.
 
-### 严重级别
-
-- **P0（崩溃 / 硬穿帮）**：未捕获异常、协议封卷/路由崩溃、默认期严重泄漏终局剧透或直接写死未来身份。
-- **P1（明显体验损毁）**：高危单分支转折点在玩家提前截胡后跨年静默覆盖战果、关键角色默认期错期、核心状态同步提示词漏列导致高频同步出错。
-- **P2（边界优化）**：非核心角色轻度措辞提示、预算边界微调、超高自由度下的边角体验优化。
-
-### 归属三分法
-
-| 归属 | 定义 | 作品无关典型判例 | 处置出口 |
-|---|---|---|---|
-| **A. 卡侧值得立刻修** | 在合理扮演与常见反原作介入下即可触发的本卡内容/结构缺陷 | ① 某反派或盟友的 `默认: true` 档案写入了中后期战败、归顺或死亡后的关系；<br>② 默认档案误标在中后期时期而非开局时期；<br>③ 局部个人决斗类「自动确认」转折点只有单分支，玩家提前救人或打断后跨年仍强行写入原作死亡结果；<br>④ 卡专属外观在亮色或移动端发生溢出或对白不可读 | 移交 `局部修订`（`ygg-edit`，外观交 `外观定制` `ygg-theme`）按改动级别最小精准修复 → 重跑 `ygg check` 与 `ygg pack` → 复验确认消除 |
-| **B. 原作卡合理边界（记录不硬修）** | 作品固有结构或路由预算设计的合理边界，强改反而破坏正史体验 | ① 单主角正史长篇卡在玩家手动停用第一主角组后，80%+ 围绕主角的剧情事件停摆；<br>② 纯静态地点词条无法预知玩家在自由扮演中自建新王国或炸毁城池；<br>③ 连续自由推演多年并写入数十条事件后，早期非核心事件在字符预算满额时按优先级被正常淘汰 | 写入卡片发布说明的「已知边界」，或记入后续独立平行世界线规划；保持正史主干完整 |
-| **C. 引擎/协议/提示词侧改进** | 与具体作品内容无关的框架、开局前端、路由或状态同步提示词缺陷 | ① 开局前端遇到错型 YAML 抛出未捕获 `TypeError`；<br>② 状态同步提示词漏列某个可写字段或未展示合法引用 ID 列表；<br>③ 自定义装备移交 NPC 后下轮状态同步提示词未体现当前持有归属 | 抽离为作品无关的最小复现用例，单列上游问题单反馈给引擎维护线 |
+| Ownership | Definition | Action |
+|---|---|---|
+| **A. Card defect (fix now)** | Content/structure/theme flaw triggered under normal or plausible play | Route to `ygg-edit` (or `ygg-theme`) → re-run `ygg check` & `ygg pack` → re-verify |
+| **B. Reasonable boundary (document)** | Inherent canon/budget trade-off where forcing a fix breaks the main story | Document under "Known Boundaries" in release notes; leave canon intact |
+| **C. Engine / protocol ticket** | Work-agnostic framework, opening UI, routing, or prompt defect | Distill minimal repro and file upstream issue |
 
 ---
 
-## 4. 可选：跨模型家族双盲分轨协议
+## 4. Optional Dual-Blind Tracks (Multi-Model Setups)
 
-标杆卡或大版本发布前，若具备多模型执行环境，可将五维拆为两轨并行只读执行，减少单一模型的审阅盲点；单模型环境顺序执行一遍即可，不作硬前置：
+- **Narrative & Lore Track**: D1 default profiles, D2 branch isolation, D3 narrative/location tension, D4 ghost references.
+- **Systems Adversarial Track**: D5 opening UI + 15–30 sync adversarial + crowded scene + `bundle.themes`, D3 eviction curve, D4 graph dependencies.
 
-- **叙事设定轨**：侧重 **D1**（逐份精读默认期防剧透）、**D2**（剧情转折合理性与分支记忆隔离）、**D3**（长线自由叙事体验与静态地点张力）、**D4**（文本级「幽灵主角」引用审计）。
-- **系统对抗轨**：侧重 **D5**（真实 `createOpeningDraft`/`openingNode` 边界输入 + 15–30 项状态同步对抗与修补 + 拥挤在场预算 + `bundle.themes` 核验）、**D3**（逐年淘汰临界曲线精确测算）、**D4**（事件树图论级直接/级联依赖统计）。
-
-两轨各自输出脱敏报告后，统一按「级别 × 归属三分法」合并去重，交作者拍板 A 类修复范围。
+Merge and deduplicate both redacted reports under `P0–P2 × A/B/C`.
 
 ---
 
-## 5. 脱敏验收报告模板
+## 5. Redacted Report Template
 
-报告内统一使用 `<项目目录>`、`<打包卡>`、`<临时目录>`，保持脱敏不含宿主机绝对路径：
+Use `<project-dir>`, `<packaged-card>`, and `<temp-dir>` only (no absolute host paths):
 
 ```markdown
-# 打包卡离线五维检查报告
+# Offline Five-Axis Card Playtest Report
 
-- **目标卡片**：<卡名>（版本 <卡版本>，卡ID `<卡ID>`）
-- **产物指纹**：卡文件 `<bytes> B`（`sha256: <前12位>…`），内嵌脚本 `<esmBytes> B`（`esmSha256: <前12位>…`）
-- **构建清单**：世界书 `<世界书哈希前12位>…` | 程序 `<程序指纹前12位>…` | 挂载模式 `<hook / legacy-export>`
-- **只读核对**：起手 `rootSha256: <起手哈希>`（`<fileCount>` 文件）== 结束 `rootSha256: <结束哈希>`（100% 零写入）
+- **Card**: <name> (version <ver>, ID `<cardID>`)
+- **Artifact**: `<bytes> B` (`sha256: <12hex>…`), embedded script `<esmBytes> B` (`esmSha256: <12hex>…`)
+- **Manifest**: Worldbook `<hash12>…` | Program `<fp12>…` | Mount `<hook / legacy-export>`
+- **Read-only proof**: start `rootSha256: <start>` (`<fileCount>` files) == end `rootSha256: <end>`
 
-## 五维量化结果
+## Five-Axis Summary
 
-| 维度 | 测试场景 | 量化结果 | 结论 |
+| Axis | Scenario | Metrics | Result |
 |---|---|---|---|
-| D1 默认期防剧透 | 审计全部 `<N>` 份默认档案 + 早期拉入在场路由 | 命中 `<K>` 份剧透/错期 | 通过 / 需修 |
-| D2 劫持高危转折点 | 抽取 `<N>` 个高危自动确认事件注入外力并推进 `<Y>` 年 | `<K>` 处单分支跨年覆盖 | 通过 / 需修 |
-| D3 多年自由扮演预算曲线 | 独处 vs 同城基线连续推演 `<Y>` 年 | 独处临界 `<Y1>` / 同城临界 `<Y2>` | 通过 / 已知边界 |
-| D4 停用主角与幽灵审计 | 停用 `<主角组ID>` 依赖图 + 全文硬引用扫描 | 共 `<T>` 事：直接 `<D>` + 级联 `<C>` + 存活 `<S>`；文本引用 `<M>` 处 | 已知边界 / 需修 |
-| D5 开局 + 状态同步对抗 + 拥挤在场 + 外观 | 开局边界 `<N1>` 项 + 状态同步对抗 `<N2>` 项 + `<N3>` 人同场 + 外观 `<N4>` 套 | 通过 `<P>/<Total>`，拥挤上下文 `<Chars>` 字符 | 通过 / 提引擎单 |
+| D1 Default-stage spoilers | `<N>` default profiles + early presence route | `<K>` spoiler/stage hits | Pass / Fix |
+| D2 Hijack turning points | `<N>` high-risk auto-confirm events + `<Y>` years | `<K>` single-branch overrides | Pass / Fix |
+| D3 Multi-year budget curve | Solo vs. core-city for `<Y>` years | Eviction: solo `<Y1>` / city `<Y2>` | Pass / Boundary |
+| D4 Disable protagonist | Disable `<id>` + full-text ref scan | `<T>` total: `<D>` direct + `<C>` cascade + `<S>` live; `<M>` text refs | Boundary / Fix |
+| D5 UI + sync + crowd + themes | `<N1>` UI + `<N2>` sync + `<N3>` crowd + `<N4>` themes | `<P>/<Total>` pass, `<Chars>` chars | Pass / Ticket |
 
-## 发现清单（P0–P2 × A/B/C）
+## Findings (P0–P2 × A/B/C)
 
-| 编号 | 维度 | 级别 | 归属 | 位置与现象 | 处置建议 |
+| ID | Axis | Severity | Owner | Location & Issue | Action |
 |---|---|---|---|---|---|
-| F-01 | D1 | P1 | A（卡侧修） | `角色/<ID>/档案/<默认档案ID>` 含后期剧情结论 | 交 `局部修订`（`ygg-edit`）删除剧透句并重打 |
-| F-02 | D4 | P2 | B（已知边界） | 停用核心主角后 `<D+C>/<T>` 事件停摆 | 写入发布说明已知边界，不阉割正史主干 |
-| F-03 | D5 | P1 | C（引擎侧） | 某错型输入触发未捕获异常 | 单列作品无关最小复现提引擎问题单 |
+| F-01 | D1 | P1 | A | `角色/<ID>/档案/<default>` contains late-game outcome | Route to `ygg-edit` and repack |
+| F-02 | D4 | P2 | B | Disabling protagonist stops `<D+C>/<T>` events | Document known boundary |
+| F-03 | D5 | P1 | C | Bad input throws uncaught exception | File minimal upstream issue |
 
-## 放行结论
+## Release Verdict
 
-- **结论**：放行交付酒馆 / 待 A 类 P0–P1 修复重打后复验
+- **Verdict**: Approved for SillyTavern / Hold for A-class P0–P1 fixes & repack
 ```

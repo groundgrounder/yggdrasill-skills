@@ -1,84 +1,72 @@
-# 事件正文规范
+# Scene Fields & Redlines
 
-本参考页供 `事件正文`（`ygg-scenes`）独立自包含查阅，覆盖事件与角色位置字段、候选 vs 已确认可见性隔离表、分支覆盖 vs 角色位置合并对比、状态字段分工、原台词细则与完整措辞/格式红线。
+Self-contained reference for **Event Scenes** (`ygg-scenes`), covering event and character-perspective fields, candidate vs. confirmed visibility isolation, branch override vs. perspective merge, state-field division, canonical quote rules, and writing redlines.
 
-## 1. 字段定义
+## 1. Field Definitions
 
-### 事件级正文字段（`历史/事件/{事件ID}/事件.txt`，正文字数预算 800 字）
+### Event Prose Fields (`历史/事件/{eventID}/事件.txt`, 800-Char Budget)
 
-- 顶层文本：`事件标题`（省略等于事件ID）、`事件概要`（必填）、`影响范围`、`叙事条件`（条件文本）、`公开信息`（非空无重复单行列表）、`隐秘信息`（非空无重复单行列表）。
-- 分支文本：`分支条件`（必填，条件文本）、`分支结果`（必填），以及可选的分支专属四字段（`事件概要`、`影响范围`、`公开信息`、`隐秘信息`）。
-- **中性命名**：事件ID与标题用世界内中性短语，身份转变（如成为护卫、任职）写进变化表，不单建事件；静态正文不写确认状态与出处；`事件串` 的 `概述` 在进行中每轮常驻上下文，**留白结局防剧透**。
-- **防回弹**：新增无关剧情另建独立事件，保持既有事件分支聚焦。
+- Top-level prose: `事件标题` (defaults to ID), `事件概要` (req), `影响范围`, `叙事条件` (condition text), `公开信息` (non-empty unique single-line list), `隐秘信息` (non-empty unique single-line list).
+- Branch prose: `分支条件` (req, condition text), `分支结果` (req), and optional branch-specific four fields (`事件概要`, `影响范围`, `公开信息`, `隐秘信息`).
+- **Neutral naming**: Use neutral in-world phrases for IDs and titles. Put status shifts (e.g., becoming a guard) inside `变化`. Never write confirmation states or citations inside static prose. Keep `事件串` `概述` spoiler-free.
+- **No scope creep**: New unrelated plot beats become separate events.
 
-### 角色位置字段（`历史/事件/{事件ID}/角色/{角色组ID}.txt`，不能有表外键）
+### Character Perspective Fields (`历史/事件/{eventID}/角色/{groupID}.txt`, No Extra Keys)
 
-| 字段 | 必填 | 写法 |
+| Field | Req | Format |
 |---|---|---|
-| `事件ID` | 是 | 等于事件目录名 |
-| `角色组ID` | 是 | 等于文件名（已有的角色组） |
-| `角色概要` | 是 | 单行文本 |
-| `角色定位` | 是 | 非空、无重复短语列表（禁句末标点） |
-| `适用分支` | 否 | 非空、无重复分支ID列表（省略即全部分支） |
-| `介入条件` | 否 | 单行文本（条件文本） |
-| `角色知情` | 否 | 非空、无重复单行文本列表 |
-| `主观记忆` | 否 | 非空、无重复单行文本列表 |
-| `按分支` | 否 | 分支ID → 非空映射，允许四个可选键 `角色概要`、`角色定位`、`角色知情`、`主观记忆`，值形态同顶层。分支ID须存在，声明了 `适用分支` 时须在清单内 |
-| `事件触发语料` | 否 | 列表，子字段：`触发情境`(必填, 条件文本)、`候选台词`(必填, 非空无重复文本列表)、`表达目的`(否, 文本)、`情绪或语气`(否, 文本)、`触发限制`(否, 非空无重复条件文本列表) |
+| `事件ID` | Yes | Matches event folder name |
+| `角色组ID` | Yes | Matches filename (existing group) |
+| `角色概要` | Yes | Single-line text |
+| `角色定位` | Yes | Non-empty unique phrase list (no trailing punctuation) |
+| `适用分支` | No | Non-empty unique branch ID list (omit = all branches) |
+| `介入条件` | No | Single-line condition text |
+| `角色知情` | No | Non-empty unique single-line list |
+| `主观记忆` | No | Non-empty unique single-line list |
+| `按分支` | No | Branch ID → map allowing 4 optional keys: `角色概要`, `角色定位`, `角色知情`, `主观记忆` (must be within `适用分支` if declared) |
+| `事件触发语料` | No | List of `{触发情境 (req), 候选台词 (req, unique list), 表达目的 (opt), 情绪或语气 (opt), 触发限制 (opt list)}` |
 
-## 2. 候选 vs 已确认可见性隔离表（关键防剧透）
+## 2. Candidate vs. Confirmed Visibility Isolation (Anti-Spoiler)
 
-路由根据事件有效状态按阶段隔离字段，写错字段会导致候选期缺触发线索或提前剧透：
-
-| 对象 / 字段 | **候选阶段**（尚未发生） | **已确认经历 / 待登记**（已发生） | 常见错位禁忌 |
+| Object / Field | **Candidate Stage** (Not Yet Happened) | **Confirmed / Pending** (Happened) | Common Pitfall |
 |---|---|---|---|
-| 事件顶层 `事件概要`/`影响范围`/`公开信息` | 输出 | 输出（若所走分支未覆写） | 结局留在 `分支结果`/分支专属字段 |
-| 事件顶层 `叙事条件`、可用分支 `分支ID`/`分支条件`/`分支结果` | 输出（仅门槛成立的分支） | `分支结果` 输出；`叙事条件`/`分支条件` 不输出 | — |
-| 事件 `隐秘信息` | **不输出** | 输出（若所走分支未覆写） | 触发前置线索放在 `叙事条件`/`公开信息` |
-| **事件分支专属四字段**（`事件概要`/`影响范围`/`公开信息`/`隐秘信息`） | **不输出** | **覆盖顶层同名字段（不拼接）** | 未声明才回退顶层；避免分支推演回顾串入初始故事线 |
-| 角色位置顶层 `角色定位`/`介入条件`/`事件触发语料` | 输出（仅在场者，且**`适用分支` 须与可用分支有交集**） | 仅 `角色定位` 进入正文上下文，取所走分支的覆写值或顶层值 | 结局留在 `按分支` 或已确认字段 |
-| 角色位置顶层 `角色概要`/`角色知情`/`主观记忆` | **不输出** | 只在场且适用于所走分支时输出，应用下列覆写与追加规则 | **触发线索放 `介入条件`/`触发情境`**，成功记忆只放对应分支 |
-| 角色位置 `按分支` 的 `角色概要`、`角色定位` | **不输出** | 所走分支的值**覆写**顶层同名字段 | 只写该分支中实际发生的处境与身份 |
-| 角色位置 `按分支` 的 `角色知情`、`主观记忆` | **不输出** | 与外层同名列表**合并追加** | 共用部分留在顶层 |
+| Top-level `事件概要`/`影响范围`/`公开信息` | Shown | Shown (unless overridden by branch) | Keep outcomes in `分支结果` or branch overrides |
+| Top-level `叙事条件`, eligible `分支ID`/`分支条件`/`分支结果` | Shown (passing-gate branches only) | `分支结果` only; conditions omitted | — |
+| Event `隐秘信息` | **Hidden** | Shown (unless overridden) | Put trigger cues in `叙事条件`/`公开信息` |
+| **Branch four override fields** (`事件概要`/`影响范围`/`公开信息`/`隐秘信息`) | **Hidden** | **Overrides top-level (no concat)** | Falls back to top-level when omitted |
+| Perspective top-level `角色定位`/`介入条件`/`事件触发语料` | Shown (if present and `适用分支` overlaps) | `角色定位` only (overridden or top-level) | Keep outcomes in `按分支` or confirmed fields |
+| Perspective top-level `角色概要`/`角色知情`/`主观记忆` | **Hidden** | Shown for taken branch if present | Put trigger cues in `介入条件`/`触发情境` |
+| Perspective `按分支` `角色概要`/`角色定位` | **Hidden** | **Overrides** top-level | Write branch-actual situation only |
+| Perspective `按分支` `角色知情`/`主观记忆` | **Hidden** | **Appends** to top-level | Keep shared facts at top level |
 
-- **机制对比务必牢记**：
-  - **事件分支专属四字段**：**覆盖**事件顶层同名字段，**不拼接**；
-  - **角色位置 `按分支`**：候选阶段四个分支子字段均不输出。已确认经历与待登记只取所走分支，覆写概要与定位并追加知情与记忆。
+- **Key distinction**: **Event branch 4-field overrides** *replace* top-level fields (no concat). **Perspective `按分支`** is hidden during candidate stage; once confirmed, it *overrides* `角色概要`/`角色定位` and *appends* `角色知情`/`主观记忆`.
 
-## 3. 状态字段分工表（防重复与防爆预算）
+## 3. State-Field Division (Avoid Duplication & Budget Bloat)
 
-| 内容性质 | 存放字段 | 上下文特征与去重规则 |
+| Fact Type | Target Field | Context & Dedupe Rule |
 |---|---|---|
-| 与势力挂钩的职务 | 变化表 `职位` | 随在场角色本局状态每轮输出 |
-| 与势力无关的社会身份（如“外乡人”） | 变化表 `身份` | 随在场角色本局状态每轮输出 |
-| 会影响以后行为的长期事实 | 变化表 `知识` | **每轮必入上下文，不受经历预算限制**——只收影响后续行为的长期事实；**已写入 `知识` 的事实，`角色知情` 不再重复** |
-| 全局剧情开关与分支条件 | 变化表 `剧情标记` | 随世界当前状态每轮输出 |
-| 当事人记得的经过与主观感受 | 角色位置 `主观记忆` | 只在经历或待登记中输出适用于所走分支的在场者记忆 |
-| 只与本次事件相关的局部知情/误判 | 角色位置 `角色知情` | 只在经历或待登记中输出适用于所走分支的在场者知情。角色知道或猜测不等于世界事实已经成立 |
+| Faction-linked office | Change `职位` | Injected every turn with present character state |
+| Non-faction social role (e.g., "outsider") | Change `身份` | Injected every turn with present character state |
+| Long-term fact altering future choices | Change `知识` | **Always in context (bypasses experience budget)** — long-term facts only; **never duplicate in `角色知情`** |
+| Global story switch / branch flag | Change `剧情标记` | Injected every turn with world state |
+| Participant's memory & feelings | Perspective `主观记忆` | Shown only when confirmed/pending and present |
+| Event-local knowledge or misconception | Perspective `角色知情` | Same; knowing/believing ≠ world fact |
 
-## 4. 原台词规则
+## 4. Canonical Dialogue Rules
 
-- **归属排序**：原台词逐字收进**实际说话角色**的角色位置 `候选台词`，排在作者自拟台词之前；出处写进 `作者资料/出处/*.yaml`（`{事件ID, 角色组ID, 台词, 来源}`），**静态正文不写确认状态与出处**。别人对他说的话写进他的 `角色知情` 或 `主观记忆`；名单外说话人的台词不收录。
-- **原文优先**：**原作已有适用台词时，不另写同义台词**；台词**不能单独确认事实**（台词涉及的事实须已在事件正文或已确认结果中）；仅在原作无适用台词（新增分支、未覆盖情境、扩展角色）时由作者撰写，并符合当期档案表达规律。
-- **原台词检查豁免**：已登记在 `作者资料/出处/` 台词记录中的逐字原台词，**破折号按原文保留**（检查器仅提示不报错），且**豁免 `文本.写法` 陈旧写法提示**。
-- **特殊情形默认口径**（作者可在拍板清单另定）：
-  - **联合齐声**：多人共誓或齐声对白逐人收录进各说话角色的 `候选台词`，并分别登记台词出处；
-  - **无朗读情节的书面信文原文**：归写信者（存在朗读情节时归实际朗读角色）。
-- 原台词与冻结原作原文的逐字核对不在 `ygg` 工具自动范围内，可由作者用一次性只读脚本比对 `作者资料/出处/` 与 `来源资料/` 完成核对。
+- **Attribution & order**: Place canonical lines verbatim into the **actual speaker's** `候选台词` before author-written lines, and record `{事件ID, 角色组ID, 台词, 来源}` in `作者资料/出处/*.yaml` (never inline). Lines spoken *to* a character go into `角色知情`/`主观记忆`. Drop unlisted speakers.
+- **Source first**: Do not write redundant paraphrases when a canonical quote fits. Quotes **cannot establish facts alone** — facts must exist in event prose or confirmed outcomes. Write new lines from the stage profile only when no source line exists.
+- **Exemptions**: Verbatim quotes registered in `作者资料/出处/` keep source em-dashes (warn only, no error) and are exempt from `文本.写法` cliché warnings.
+- **Default rules**: Unison lines go to every speaker with separate citations; unread letters go to the author (aloud letters go to the reader).
+- Verify quotes against frozen source text using a disposable read-only script (`ygg` does not inspect source files automatically).
 
-## 5. 文本写作红线
+## 5. Writing Redlines
 
-- **条件文本五槽**：改 `叙事条件`、`分支条件`、`介入条件`、`触发情境`、`触发限制` 之前，先写下五槽适用范围；改后逐槽对照，范围变了就退回原文，或拆给结构级处理（`check` 与 `if` 均不判适用范围）。
-  `对象`（适用于哪些人）、`地点`（在哪些地点成立）、`时间`（在哪段时期成立）、`分支`（在哪些分支下成立）、`触发情形`（什么情形触发）。
-- **越界清单**：文本一律不写 `关系、婚姻、家系、职位、资产、持有物、伤势、当前穿着、能力的取得与丧失、当前所在`。
-- **文本四问**：删去它，模型会不会出错；它是信息还是装饰；能否改成列表；不看原文能否读懂。
-- **全部 25 个 `文本.禁用词`（出现即报错）**：
-  `stat_data`、`变量`、`schema`、`索引`、`路由`、`ID`、`状态0`、`状态1`、`状态2`、`状态0/1/2`、`候选事件`、`额外模型`、`冲突队列`、`条目`、`注册`、`挂载`、`加载`、`目录`、`记录规则`、`目录规则`、`统一格式`、`登记规则`、`引用边界`、`记录边界`、`维护`。
-- **全部 9 个 `文本.写法` 陈旧写法提示词（非原台词命中即提示）**：
-  `似乎`、`几乎`、`仿佛`、`如同`、`宛如`、`嘴角微微上扬`、`眼中闪过一丝`、`心湖泛起涟漪`、`万念俱灰`。
-- **格式硬规**：非原台词避开 U+2014/U+2015 破折号（报 `文本.破折号`）；避免单独成行的包裹标签（报 `目录.包裹标签`）；单行文本字段保持单行无换行；`短语列表`（如 `角色定位`）禁句末标点（`。！？；`）。
-- **常用检查命令**：
-  - `ygg check <世界书目录>`、`ygg format <世界书目录> --check`、`ygg tree <世界书目录> --stats-only`；
-  - 上下文校准：`ygg context <世界书目录> --plan <方案ID> --location <地标ID> --present <角色组ID>...`（按审计结果调优项目根 `yggdrasill.yaml`）。
-- 事件参考见主仓 [`docs/参考/事件.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/参考/事件.md)。
-- 写作规范见主仓 [`docs/写作规范.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/写作规范.md)。
+- **Five-slot condition check** (for `叙事条件`, `分支条件`, `介入条件`, `触发情境`, `触发限制`): record `对象`, `地点`, `时间`, `分支`, `触发情形` before and after editing (revert or escalate if scope drifted).
+- **Boundary leaks** (never in static text): `关系、婚姻、家系、职位、资产、持有物、伤势、当前穿着、能力的取得与丧失、当前所在`.
+- **Four-question filter**: Would the model err without it? Info or decoration? Better as a list? Self-contained without the source?
+- **All 25 `文本.禁用词` errors**: `stat_data`, `变量`, `schema`, `索引`, `路由`, `ID`, `状态0`, `状态1`, `状态2`, `状态0/1/2`, `候选事件`, `额外模型`, `冲突队列`, `条目`, `注册`, `挂载`, `加载`, `目录`, `记录规则`, `目录规则`, `统一格式`, `登记规则`, `引用边界`, `记录边界`, `维护`.
+- **All 9 `文本.写法` cliché warnings** (exempt on cited quotes): `似乎`, `几乎`, `仿佛`, `如同`, `宛如`, `嘴角微微上扬`, `眼中闪过一丝`, `心湖泛起涟漪`, `万念俱灰`.
+- **Formatting**: No non-quote em-dashes (`文本.破折号`); no standalone wrapper tags (`目录.包裹标签`); single-line fields stay single-line; `短语列表` omits trailing punctuation.
+- **Common commands**: `ygg check <worldbook-dir>`, `ygg format <worldbook-dir> --check`, `ygg tree <worldbook-dir> --stats-only`, and `ygg context <worldbook-dir> --plan <planID> --location <landmarkID> --present <groupID>...` (tune `yggdrasill.yaml`).
+- References: [`docs/参考/事件.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/参考/事件.md), [`docs/写作规范.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/写作规范.md).

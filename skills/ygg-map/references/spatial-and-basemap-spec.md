@@ -1,26 +1,26 @@
-# 空间与底图规范
+# Spatial & Basemap Spec
 
-本参考页供 `空间地图`（`ygg-map`）独立自包含查阅，涵盖 `设定/空间.yaml` 6 键与三类常见尺度示例、地点 4 个内建空间字段、双宿主工具参数与返回对照、静态安全 SVG 子集、7 个语义 CSS 变量、去重复界面核对项以及 `地图/` 目录与位图校准协作说明。
+Self-contained reference for **Spatial Map** (`ygg-map`), covering `设定/空间.yaml` (6 keys + 3 scale presets), 4 built-in location spatial fields, dual-host tool parameters, static-safe SVG subset, 7 semantic CSS variables, UI de-duplication checklist, and `地图/` bitmap calibration.
 
-## 1. `设定/空间.yaml`（可选，6 键）
+## 1. `设定/空间.yaml` (Optional, 6 Keys)
 
-`世界书/设定/空间.yaml` 规定全书共用的物理长度尺度、时间基准与行程速率。单位名须非纯数字，且不含空白或斜线。
+Defines shared physical length scale, time base, and travel rates. Unit names must not be pure numbers, whitespace, or contain slashes.
 
-| 键 | 必填 | 写法与约束 |
+| Key | Req | Rules |
 |---|---|---|
-| `基准单位` | 是 | 纯数字长度所用的基准单位，如 `步`、`米`、`天文单位` |
-| `单位换算` | 是 | 非空映射，倍率为有限正数，`基准单位` 的倍率须为 `1` |
-| `时间基准` | 是 | 耗时的时间单位，如 `日`、`小时`、`年` |
-| `行程速率` | 是 | 行程名到「正数 长度单位/时间单位」的非空映射；长度单位须已声明 |
-| `默认行程` | 是 | 已声明的行程名，比较耗时时列在首位 |
-| `地形系数` | 否 | 地形名到有限正数的映射，缺省系数为 `1` |
+| `基准单位` | Yes | Base unit for bare numbers, e.g., `步`, `米`, `天文单位` |
+| `单位换算` | Yes | Non-empty map of unit → positive finite multiplier (`基准单位` must be `1`) |
+| `时间基准` | Yes | Base time unit for durations, e.g., `日`, `小时`, `年` |
+| `行程速率` | Yes | Non-empty map of mode → `"<num> <len-unit>/<time-unit>"` (length unit must be declared) |
+| `默认行程` | Yes | Declared travel mode listed first when comparing durations |
+| `地形系数` | No | Map of terrain → positive finite multiplier (default `1`) |
 
-**时间折算规则**：一天按 `1 日 = 12 时辰 = 24 小时 = 1440 分钟` 折算，`时` 与 `分` 分别等同于 `小时` 与 `分钟`。自定时间基准时，速率分母须与 `时间基准` 相同。
+**Time conversion**: `1 日 = 12 时辰 = 24 小时 = 1440 分钟` (`时` = `小时`, `分` = `分钟`). Custom time bases require matching rate denominators.
 
-### 三类常见尺度示例
+### Three Scale Examples
 
 ```yaml
-# 古风示例
+# Ancient / Historical
 基准单位: 步
 单位换算: {步: 1, 丈: 2, 里: 300}
 时间基准: 日
@@ -30,7 +30,7 @@
 ```
 
 ```yaml
-# 现代示例
+# Modern
 基准单位: 米
 单位换算: {米: 1, 公里: 1000}
 时间基准: 小时
@@ -40,7 +40,7 @@
 ```
 
 ```yaml
-# 星际示例
+# Interstellar
 基准单位: 天文单位
 单位换算: {天文单位: 1, 光年: 63241}
 时间基准: 年
@@ -49,75 +49,70 @@
 地形系数: {航道: 0.8, 星云: 1.8}
 ```
 
-## 2. 地点内建空间字段（4 项，均可选）
+## 2. Built-in Location Spatial Fields (4 Optional Fields)
 
-以下字段由协议直接读取，勿在 `设定/条目库.yaml` 重复声明。长度可写纯数字（按 `基准单位`）或带已声明单位的数值（如 `-180里`）。路由组装上下文时会剥离原始坐标并改为注入焦点空间切片。
+Read directly by the engine — do not redeclare in `设定/条目库.yaml`. Lengths accept bare numbers (in `基准单位`) or unit-qualified values (e.g., `-180里`). Context routing strips raw coordinates and injects a focus spatial slice instead.
 
-| 字段 | 写法与语义 |
+| Field | Format & Semantics |
 |---|---|
-| `坐标` | `[x, y]` 或 `[x, y, z]`，轴向统一东、北、上为正，省略 `z` 默认 `0`。相对直接父节点逐级累加得到全局坐标；缺坐标的节点保持未定位，其下级从最近有坐标的上级或原点起算 |
-| `独立空间` | 布尔值，缺省 `false`。为 `true` 时该节点及其子树自成独立空间，从新原点起算（自身偏移也在新空间内），不与外部空间计算直线距离 |
-| `通道` | 列表，写目标地点 ID 或 `{目标: 函谷关, 地形: 官道, 双向: true, 方式: 渡口}`。仅 `目标` 必填；默认双向，对端显式声明优先；`地形` 须已在 `地形系数` 声明 |
-| `底图` | `{文件: 城内.svg, 范围: [西, 南, 东, 北]}`。`范围` 相对本层原点，须满足 `西 < 东` 且 `南 < 北`。世界根画布的 `底图` 写在 `世界书/地点/地点.txt` |
+| `坐标` | `[x, y]` or `[x, y, z]`; East/North/Up positive (`z` defaults to `0`). Relative to direct parent, summed for global position. Unplaced nodes inherit from the nearest positioned ancestor or origin |
+| `独立空间` | Bool (default `false`). When `true`, starts a separate coordinate origin (own offset included) with no straight-line distance to outside spaces |
+| `通道` | List of location IDs or `{目标: 函谷关, 地形: 官道, 双向: true, 方式: 渡口}` (`目标` required; bidirectional default; peer declaration wins; `地形` must exist in `地形系数`) |
+| `底图` | `{文件: 城内.svg, 范围: [West, South, East, North]}` relative to layer origin (`West < East` and `South < North`). Root basemap goes in `世界书/地点/地点.txt` |
 
-**距离与可达规则**：
+**Distance & reachability**:
+- Same continuous space: 3D straight-line distance + 8-point compass bearing + vertical delta.
+- Route edge cost = straight-line distance × terrain multiplier (default `1`). Shortest path breaks ties by hop count, then location ID code point.
+- Cross-space or unplaced-endpoint routes record reachability only (no distance/duration estimate).
 
-- 同一连续空间内，直线距离按三维坐标计算，附平面八方位与垂直高差；
-- 每段通道等效距离 = 该段直线距离 × 地形系数（缺省 `1`）；最短路按等效距离计算，相同时依次按跳数与地点 ID 码点排序；
-- 跨独立空间或端点缺坐标的通道仅表示可达性，不估算直线距离或总耗时。
+## 3. Dual-Host Tool Mapping
 
-## 3. 双宿主工具对照
+`ygg map` requires `Yggdrasill >= 1.1.0` (or `node <yggdrasill-repo>/cli/ygg.mjs map ...` off `PATH`). All subcommands support `--help`/`-h` and `--json`.
 
-`ygg map` 子命令需 `Yggdrasill >= 1.1.0`；未入 `PATH` 时可将 `ygg` 替换为 `node <世界树仓库>/cli/ygg.mjs`。全部 `ygg map` 子动作均支持 `--help` / `-h` 与 `--json`。
-
-| 功能 | 外部 CLI | 客户端内置 Agent | 关键参数与返回 |
+| Purpose | External CLI | Desktop Built-in Agent | Key Params & Output |
 |---|---|---|---|
-| 空间树与绑定 | `ygg map tree <世界书目录> [--json]` | `ygg_map_tree()` | 返回空间配置、根底图、空间分区、节点（相对与全局坐标、`z`、底图）与通道边 |
-| 测距与耗时 | `ygg map distance <世界书目录> <起点ID> <终点ID> [--rate <行程名>] [--json]` | `ygg_map_distance(from_id, to_id, rate?)` | 返回同空间标记、直线方位/距离/高差、通道最短路与各速率耗时；`--rate` 仅列指定行程 |
-| 焦点切片 | `ygg map slice <世界书目录> <焦点ID> [--worldline <ID>] [--time <纪年>] [--plan <ID>] [--state <JSON>] [--present <ID>]... [--max-nearby <N>] [--json]` | `ygg_map_slice(focus_id, options?)` | 输出当前位置链、邻近与出口、直接下级与角色分布；CLI 下 `--state` 不与 `--worldline`/`--time`/`--plan` 同用 |
-| 画布对照表 | `ygg map canvas <世界书目录> [父地点ID] [--width <N>] [--height <N>] [--padding <R>] [--json]` | `ygg_map_canvas(parent_id?, space_id?, width?, height?, padding_ratio?)` | 返回 `boundsBase`、`boundsFormatted`、`viewBox`、`scale`、`nodes[].svgPos`、`edges`（含起止 `svgPos`）与 `themeTokens`；宽/高范围 `200–8000`（默认宽 `1000`，高按纵横比自动取整），`padding` 范围 `0–1`（默认 `0.15`） |
-| 校验与保存 | `ygg map validate-svg <SVG文件路径> [--json]` | `ygg_map_save_svg_basemap(file, svg_content, bounds, location_id?)` | CLI 离线校验并返回全部错误；内置 Agent 校验后原子写入 `地图/<file>` 并绑定对应层 `底图`（`location_id` 省略或 `__world__` 表示世界根） |
-| 静态校验 | `ygg check <世界书目录> --static-only` | `ygg_check()` | 校验声明、字段引用、底图文件与 SVG 安全规则 |
+| Tree & bindings | `ygg map tree <worldbook-dir> [--json]` | `ygg_map_tree()` | Spatial config, root basemap, partitions, relative/global coords, `z`, basemaps, edges |
+| Distance & time | `ygg map distance <worldbook-dir> <fromID> <toID> [--rate <mode>] [--json]` | `ygg_map_distance(from_id, to_id, rate?)` | Same-space flag, bearing/distance/delta, shortest path, durations |
+| Focus slice | `ygg map slice <worldbook-dir> <focusID> [--worldline <id>] [--time <date>] [--plan <id>] [--state <json>] [--present <id>]... [--max-nearby <n>] [--json]` | `ygg_map_slice(focus_id, options?)` | Location chain, nearby/exits, direct children, character distribution (`--state` excludes `--worldline`/`--time`/`--plan`) |
+| Canvas mapping | `ygg map canvas <worldbook-dir> [parentID] [--width <n>] [--height <n>] [--padding <r>] [--json]` | `ygg_map_canvas(parent_id?, space_id?, width?, height?, padding_ratio?)` | `boundsBase`, `boundsFormatted`, `viewBox`, `scale`, `nodes[].svgPos`, `edges`, `themeTokens` (`width`/`height` `200–8000`, default width `1000`; `padding` `0–1`, default `0.15`) |
+| Validate / save | `ygg map validate-svg <svg-file> [--json]` | `ygg_map_save_svg_basemap(file, svg_content, bounds, location_id?)` | CLI validates offline; built-in validates, writes `地图/<file>`, and binds `底图` atomically (`location_id` omitted or `__world__` = root) |
+| Static check | `ygg check <worldbook-dir> --static-only` | `ygg_check()` | Validates schemas, refs, basemap files, and SVG safety |
 
-**坐标翻转说明**：物理坐标 `x` 向东为正、`y` 向北为正；SVG 画布 `svgY` 向下翻转（`svgY = (北 - y) / (北 - 南) * height`）。绘制时直接使用 `canvas` 返回的 `nodes[].svgPos` 与 `edges[].fromSvgPos`/`toSvgPos`，无需手工重算。
+**Y-axis flip**: Physical `x` grows East and `y` grows North; SVG `svgY` flips downward (`svgY = (North - y) / (North - South) * height`). Use returned `nodes[].svgPos` and `edges[].fromSvgPos`/`toSvgPos` directly.
 
-## 4. 静态安全 SVG 子集
+## 4. Static-Safe SVG Subset
 
-底图 SVG 须符合以下静态安全约束，保存前由 `validate-svg` 或 `ygg_map_save_svg_basemap` 自动核验：
+Verified automatically by `validate-svg` and `ygg_map_save_svg_basemap`:
 
-1. **根元素**：须以 `<svg ...>` 为根元素并闭合（允许前导 `<?xml ...?>` 声明与注释）。
-2. **禁止活动元素与外部声明**：禁 `<script>`、`<foreignObject>`、`<iframe>`、`<object>`、`<embed>`、`<animate*>`、`<set>`、`<discard>`（含带命名空间前缀的写法），禁 `<!ENTITY>`、`<!DOCTYPE>` 与 `<?xml-stylesheet`。
-3. **禁止事件属性**：禁 `on*=` 形式的内联事件属性（如 `onclick=`、`onload=`）。
-4. **仅允许本地片段引用**：`href`、`src` 与 `url(...)` 仅允许 `#id` 本地片段引用；禁 `http://`、`https://`（起始标签上标准的 `http://www.w3.org/2000/svg` 与 `http://www.w3.org/1999/xlink` 命名空间声明除外）、`javascript:`、`vbscript:`、`data:text/html`、`data:image/svg+xml`、`@import`、`image-set(`、`xml:base=`、反斜线 `\` 与数值转义实体 `&#`。
+1. **Root element**: Closed `<svg ...>` root (optional leading `<?xml ...?>` and comments).
+2. **No active elements or external declarations**: Forbid `<script>`, `<foreignObject>`, `<iframe>`, `<object>`, `<embed>`, `<animate*>`, `<set>`, `<discard>` (including namespace-prefixed tags), `<!ENTITY>`, `<!DOCTYPE>`, and `<?xml-stylesheet`.
+3. **No event handlers**: Forbid inline `on*=` attributes (`onclick=`, `onload=`, etc.).
+4. **Local fragment refs only**: `href`, `src`, and `url(...)` allow `#id` only. Forbid `http://`, `https://` (except standard SVG/XLink xmlns declarations), `javascript:`, `vbscript:`, `data:text/html`, `data:image/svg+xml`, `@import`, `image-set(`, `xml:base=`, backslashes `\`, and numeric entities `&#`.
 
-## 5. 语义 CSS 变量（7 项）
+## 5. Seven Semantic CSS Variables
 
-底图配色统一使用 CSS 语义变量，以便同一份 SVG 自动适配暖纸亮色与深炭暗色双主题。下表十六进制色值仅作对比度与层级参考，**SVG 文件内写 `var(--ygg-*)`，避免硬编码 `#F7F4EE`、`#FFFFFF` 等浅白底色**。
+Use CSS semantic variables so one SVG adapts cleanly to both warm-paper light mode and deep-charcoal dark mode. Hex values are contrast references only — **always write `var(--ygg-*)` inside SVG files, never hardcode `#F7F4EE` or `#FFFFFF`**.
 
-| CSS 变量 | 亮色参考 | 暗色参考 | 推荐用途 |
+| CSS Variable | Light Ref | Dark Ref | Recommended Use |
 |---|---|---|---|
-| `var(--ygg-paper)` | `#F7F4EE` | `#171614` | 画布纸面底色 |
-| `var(--ygg-land)` | `#EAE3D2` | `#24221E` | 陆地、台地与建筑底色 |
-| `var(--ygg-water)` | `#C8D8E4` | `#273847` | 水系、江河、湖海色 |
-| `var(--ygg-ink)` | `#22201D` | `#EDEAE2` | 主墨色（山脊、边界、主标注） |
-| `var(--ygg-ink-muted)` | `#6A655D` | `#9C968B` | 次墨色（等高线、辅线、次标注） |
-| `var(--ygg-accent)` | `#A36A2B` | `#CFA05E` | 关隘、要道与重点强调色 |
-| `var(--ygg-border)` | `#D8D1C4` | `#3A362F` | 图框边线与细分隔线 |
+| `var(--ygg-paper)` | `#F7F4EE` | `#171614` | Canvas paper backdrop |
+| `var(--ygg-land)` | `#EAE3D2` | `#24221E` | Landmasses, plateaus, building footprints |
+| `var(--ygg-water)` | `#C8D8E4` | `#273847` | Rivers, lakes, seas |
+| `var(--ygg-ink)` | `#22201D` | `#EDEAE2` | Primary ink (ridges, borders, main labels) |
+| `var(--ygg-ink-muted)` | `#6A655D` | `#9C968B` | Secondary ink (contours, minor lines, sub-labels) |
+| `var(--ygg-accent)` | `#A36A2B` | `#CFA05E` | Passes, major roads, key accents |
+| `var(--ygg-border)` | `#D8D1C4` | `#3A362F` | Map frame and hairline dividers |
 
-## 6. 底图去重复 UI 核对项
+## 6. UI De-Duplication Checklist
 
-客户端地图视图已自带交互节点、比例尺、指北针与坐标提示，SVG 底图保持纯净地理或平面底图内容：
+The client map canvas already renders interactive pins, scale bar, compass rose, and coordinates:
 
-- **建议绘制**：海岸线与地形轮廓、山脉与等高线、河流湖海、疆域/城区/墙体边界、古道或街道纹路、风貌纹饰、轻地貌标注（如山名、河名、关隘方位提示）。
-- **省略不画**：指北针、比例尺刻度条、地点圆点与交互徽章、图例框、原始坐标数值与边框标题栏。
+- **Include**: coastlines, terrain contours, mountains, rivers/lakes, borders/walls, roads/streets, subtle terrain textures, light geographic labels.
+- **Omit**: compass rose, scale bar, location pin dots/badges, legend boxes, raw coordinate numbers, frame title banners.
 
-## 7. `地图/` 目录、位图导入与人机接力
+## 7. `地图/` Directory, Bitmaps & Human-AI Handoff
 
-- **存放位置**：所有底图统一置于项目根目录 `<项目目录>/地图/`（与 `世界书/`、`小说/`、`外观/` 平级），不放入 `世界书/`，天然纳入本地备份与同步。
-- **支持格式**：`.svg`（矢量推荐）、`.png`、`.jpg`、`.jpeg`、`.webp`。相对路径不得含 `..`、反斜线 `\`、空字符、绝对路径或以 `.` 开头的隐藏段。
-- **渐进补全与人机接力**：
-  - 未填 `坐标` 的地点不会阻塞绘图或检查，在客户端地图下方网格集中展示，作者可随时拖入画布并自动回写相对物理坐标；
-  - 导入手绘或外部位图后，可在客户端直接填写 `[西, 南, 东, 北]`，或使用**双点锚定 / 标尺校准**（选定两个已知地点或拉一条已知物理长度的标尺）自动反算 `底图.范围`，无需人工心算像素比例。
-- **规范正本**：
-  - 主仓 [`docs/参考/世界书.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/参考/世界书.md)（`空间` 与 `地点内建空间字段`）
-  - 主仓 [`docs/参考/命令.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/参考/命令.md)（`map`）
+- **Location**: `<project>/地图/` (sibling to `世界书/`, `小说/`, `外观/`; excluded from `世界书/`).
+- **Formats**: `.svg` (recommended), `.png`, `.jpg`, `.jpeg`, `.webp`. Relative paths forbid `..`, `\`, NUL, absolute paths, or dot-prefixed hidden segments.
+- **Progressive completion**: Unplaced locations sit in the tray below the canvas ready for drag placement. Imported bitmaps accept explicit `[West, South, East, North]` bounds or **two-point anchoring / ruler calibration** in the client.
+- Specs: [`docs/参考/世界书.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/参考/世界书.md), [`docs/参考/命令.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/参考/命令.md).

@@ -1,31 +1,33 @@
 ---
 name: ygg-edit
-description: 局部修订：世界书建成后按影响范围局部修改声明、事件、角色或正文并校验时使用。
+description: Revise an existing Worldbook locally by impact tier (theme, schema, structural, or text) and run only the required checks.
 ---
 
-# 局部修订
+# Targeted Revision
 
-处理世界书建成后的局部改动：按最高受影响级别一次连贯改完，只跑最小必要检查。按级检查矩阵、`trace` 对象键、改 `核心参与者` 连锁影响、旧存档 A/B/C 兼容评估、`作者资料/` 存放规范与红线见 [按级编辑与检查矩阵](references/按级编辑与检查矩阵.md)。
+Handle targeted changes to a built Worldbook: classify by highest affected tier, apply one coherent edit, and run the minimal required checks.
+See [Edit Tiers & Checks](references/edit-tiers-and-checks.md) for the check matrix, `trace` keys, `核心参与者` ripple checks, A/B/C save compatibility, `作者资料/` conventions, and redlines.
 
-## 改动定级（混合改动取最高级）
+## Edit Tiers (Mixed Edits Take Highest Tier)
 
-| 级 | 范围与出口 |
+| Tier | Scope & Exit |
 |---|---|
-| 外观级（分流） | `<项目目录>/外观/`（不改 `世界书哈希`）→ 直接交 `ygg-theme` |
-| 设定级（第二层） | `设定/` 第二层声明（`纪年`/`等级`/`能力`/`事件分类`/`条目库`/`本局变量`/`剧情标记`/`角色分类`） |
-| 结构级（第三层） | 事件、分支、门槛、变化、核心参与者、事件串、世界线、开局、角色组、档案生效条件、条目 ID 与引用 |
-| 文本级（第四/五层） | 档案正文、事件概要与条件文本、角色位置、条目正文、概况、准则及 `设定/文本规范.yaml`（确认未放宽第四层） |
+| Theme (route out) | `<project>/外观/` (does not change Worldbook hash) → hand off to `ygg-theme` |
+| Schema (Layer 2) | `设定/` declarations (`纪年`/`等级`/`能力`/`事件分类`/`条目库`/`本局变量`/`剧情标记`/`角色分类`) |
+| Structural (Layer 3) | Events, branches, gates, changes, `核心参与者`, arcs, worldlines, openings, character groups, profile conditions, entry IDs & refs |
+| Text (Layer 4/5) | Profiles, event prose & conditions, perspectives, entries, overview, guidelines, and `设定/文本规范.yaml` (confirm Layer 4 is not loosened) |
 
-外部 `.jsonl` 聊天记录导入转交 `ygg-canonize`；第一层引擎机制不在单作品修订范围。
+External `.jsonl` chat imports route to `ygg-canonize`. Layer-1 engine mechanics are outside single-project edits.
 
-## 修订流程
+## Revision Workflow
 
-1. **改前留基线**：先跑 `ygg check <世界书目录> --static-only --json`（或完整 `check`）记下已有错误与提示，并评估旧存档 **A/B/C 兼容级别**（改 ID、删角色组/标记、改过去事件触发 C 级只读）。
-2. **设定级**：`剧情标记:<ID>` 与 `条目:<库>:<ID>` 先 `ygg trace`；等级/能力/条目库/词表在临时副本删改运行 `check --static-only --json` 获取反向清单并全文检索旧值，经作者确认迁移值后改真实文件；改后跑完整 `check` 与相关 `ygg if`。
-3. **结构级**：改前用 `ygg trace` 列出全部引用；改 `核心参与者` 另核四重连锁影响（排除面、变化担保、开局锁定、路由召回）。改后同步所有引用并跑完整 `check`、相关 `if`/`preview` 与 `format --check`。
-4. **文本级**：条件文本改前后逐槽对照五槽范围（变了就退回或拆给结构级）；保持纯文本边界，缺结构时清理越界并指出缺口；改后跑 `check` 与 `format --check`（无需 `if` 对比）。
-5. **通用纪律**：保持检查器/测试/第二层声明真实性（不反改绕错）；`ygg format --write` 后重跑 `check`；暂存/候选/归档/生成文件归入 `作者资料/`。旧单层档案升级可用 `ygg migrate --dry-run` 预演后再写入复检。
+1. **Capture baseline first**: Run `ygg check <worldbook-dir> --static-only --json` (or full `check`) to record existing issues, and assess old-save **A/B/C compatibility** (renaming IDs, removing groups/flags, or altering past events triggers C-tier read-only).
+2. **Schema tier**: Run `ygg trace` for `剧情标记:<ID>` and `条目:<lib>:<ID>`.
+   For ranks/abilities/libraries/vocabularies, delete/edit on a disposable copy with `check --static-only --json` to get the reverse-reference list, grep old values, confirm migration values with the creator, then edit the real files. Re-run full `check` and relevant `ygg if`.
+3. **Structural tier**: Run `ygg trace` before editing to collect all callers. Changing `核心参与者` requires checking 4 ripple effects (exclusion surface, change-table guarantee, opening lock, routing recall). Update all refs, then run full `check`, relevant `if`/`preview`, and `format --check`.
+4. **Text tier**: Apply the five-slot check before and after editing condition text (revert or escalate to Structural if scope shifted). Keep text boundaries pure (strip leaks and report structural gaps). Run `check` and `format --check` (no `if` diff needed).
+5. **General discipline**: Never weaken validators, tests, or Layer-2 schemas to silence errors. Re-run `check` after `ygg format --write`. Store staged/candidate/archived/generated files in `作者资料/`. Preview legacy single-layer profile upgrades with `ygg migrate --dry-run`.
 
-## 停下等作者
+## Stop for Creator Sign-Off
 
-迁移值清单、ID 改名（涉及旧存档 C 级只读）与条件适用范围变化须经作者拍板。完成后呈报：改动清单 + 级别 + 旧存档兼容评估 + 检查结果（区分基线已有与本次新增）。
+Get explicit approval for value migration lists, ID renames (C-tier read-only on old saves), and condition-scope changes. Report: edit list + tier + save-compatibility assessment + check results (separating baseline issues from new ones).

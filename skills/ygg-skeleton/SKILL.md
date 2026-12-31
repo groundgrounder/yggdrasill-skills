@@ -1,34 +1,39 @@
 ---
 name: ygg-skeleton
-description: 故事骨架：搭建角色分组、事件因果树、事件串、世界线与开局方案时使用。
+description: Build character groups, causal event trees, event arcs, worldlines, and opening plans before writing full prose.
 ---
 
-# 故事骨架
+# Story Skeleton
 
-世界构筑第 3 层：先搭可运行的角色与事件结构，正文字段保持短句，长段描写留给第 4 层。读取 `作者资料/通读/` 下人物名单、年表事件表与 `if分岔与开局提案.yaml`。`核心参与者` 五重机制、变化表矩阵、`none` 排斥、起点陷阱、事件树五条红线与 4 条机械拆分测试见 [骨架字段与检查](references/骨架字段与检查.md)。
+Worldbuilding Layer 3: build runnable character and event structure first. Keep prose fields brief; full description waits for Layer 4. Read the character list, timeline event table, and `if分岔与开局提案.yaml` in `作者资料/通读/`.
+See [Skeleton Fields & Checks](references/skeleton-fields-and-checks.md) for the 5 `核心参与者` mechanics, change matrix, `none` exclusion, year-start trap, 5 event-tree redlines, and 4 mechanical split tests.
 
-命令行优先 `ygg <命令>`（未入 `PATH` 时用 `node <世界树仓库>/cli/ygg.mjs <命令>`）。
+Prefer `ygg <cmd>` (or `node <yggdrasill-repo>/cli/ygg.mjs <cmd>` when off `PATH`).
 
-## 步骤
+## Steps
 
-1. **全名单角色组**（`角色/{角色组ID}/角色组.yaml`）：**全名单包含具名主角**，原创或改编作品的具名主角必须与其余角色一样建在 `角色/{主角ID}/`（可配 `分类: 主角`、`初始化方式: 出场自动` 与 `初始所在`），供「扮演」选角与「写作」视角共用，严禁放进 `扮演准则/`（保留字 `玩家` 仅指无预设角色时的运行时匿名自建槽位）。填写版本、档案分期与生效条件、初始能力（沿前置档案继承只写变化）、初始装备（逐期显式登记）、初始所在与两字及以上别名（禁用单字，同组不重）。
-   - 单版本角色组省略 `默认版本` 与 `适用版本`；写了 `版本` 列表则两者必填。
-   - `初始化方式` 缺省 `显式确认`，长篇群像按需显式声明 `出场自动`。
-   - 多期角色优先把公共基线放 `角色/{组}/基本信息.txt`，分期只写增量（无增量可省分期文件），每期保留最小合法 `角色印象.txt`；平行切期保持互斥且生效条件指向实际结果分支。
-2. **全书事件树**（`历史/事件/{事件ID}/事件.txt`）：填写触发时间、地点、最小化 `核心参与者`、真因果门槛、分支、变化表与确认策略，同步补齐 `设定/剧情标记.yaml`。
-   - **最小化 `核心参与者`**：绑定五重硬机制，只列缺之事件即不成立的角色组；**世界事件通常为空 `[]`**，个人后果另拆事件。
-   - **守住事件树五条红线**（细则见参考页）：① 原子化 + **4 条机械拆分测试**（反事实独立成败、核心参与者正交、跨日跨地必拆、单焦点分支）；② 前史归默认档案、事件过三问准入；③ 真因果与 `触发时间` 分离（不用 `none` 表先后）；④ **`确认策略` 三分法**（个人遭遇多用 `条件确认`，禁全员盲写 `自动确认`）；⑤ `主类型` 按影响层归类、缺月日只写到年（禁编 `01月01日`）。
-   - **状态驱动轻引导**：关键节点门槛优先读 `所在`/`同处`/`角色状态`/`剧情标记`/`事件串状态`。
-3. **开局编排**：建 `历史/事件串/{事件串ID}.yaml`（每事件至多属 1 串，`概述` 不剧透结局）；多世界线作品先建 `历史/世界线/{ID}.yaml`，再建 `历史/开局选项.yaml` 与 `历史/开局方案/{ID}.yaml`（登记 `开局时间`、`开局地点` 等结构字段，单世界线省略方案 `世界线` 字段）。作品若有默认扮演主角或固定第一幕起手画面，同步在项目根 `卡面.yaml` 写入 `开局.玩家: {模式: 扮演, 扮演角色组: <主角ID>}` 与 `开场白`（多方案配 `按方案.<方案ID>`），客户端「扮演」模块与酒馆导出共用。
-4. **事件级出处**：`作者资料/出处/` 仅含 `事件ID` 与 `来源` 两键；YAML 展示文字同样过禁用词与破折号检查。
+1. **Full-cast character groups** (`角色/{groupID}/角色组.yaml`): **Include every named protagonist** — original or adapted named protagonists belong in `角色/{ProtagonistID}/` (e.g., `分类: 主角`, `初始化方式: 出场自动`, `初始所在`) so Roleplay and Writing share them.
+   Never place them in `扮演准则/` (reserved word `玩家` is strictly the anonymous custom-player slot).
+   Fill variants, stage profiles with activation conditions, initial abilities (inherited via `前置档案`, write diffs only), initial gear (explicit per stage), initial location, and aliases (≥ 2 chars, no single-char aliases, unique within group).
+   - Single-variant groups omit `默认版本` and `适用版本`; declaring `版本` makes both required.
+   - `初始化方式` defaults to `显式确认`; large casts may declare `出场自动` as needed.
+   - Multi-stage groups put shared baseline in `角色/{group}/基本信息.txt` and keep stage files delta-only (omit if unchanged); every stage keeps a minimal valid `角色印象.txt`. Parallel stages must be mutually exclusive.
+2. **Causal event tree** (`历史/事件/{eventID}/事件.txt`): Fill trigger window, location, minimized `核心参与者`, true causal prerequisites, branches, change tables, and confirmation policy; update `设定/剧情标记.yaml`.
+   - **Minimize `核心参与者`**: Tied to 5 hard runtime mechanics; list only groups without whom the event cannot happen. **World events usually use `[]`**; split personal consequences separately.
+   - **Enforce 5 event-tree redlines**: ① Atomization + **4 mechanical split tests** (counterfactual independent outcome, orthogonality, cross-day/cross-location, single-focus branch); ② Backstory in default profile, 3-question admission gate;
+     ③ Separate true causality from `触发时间` (never `none` for ordering); ④ **`确认策略` triad** (prefer `条件确认` for personal encounters; avoid blanket `自动确认`); ⑤ Proper `主类型` and year-only precision when month/day are absent (never fabricate `01月01日`).
+   - **State-driven guidance**: Key gates should read `所在`/`同处`/`角色状态`/`剧情标记`/`事件串状态` where helpful.
+3. **Opening orchestration**: Create `历史/事件串/{arcID}.yaml` (each event belongs to at most 1 arc; never spoil the ending in `概述`). For multi-worldline works, add `历史/世界线/{id}.yaml`, then `历史/开局选项.yaml` and `历史/开局方案/{id}.yaml` (single-worldline works omit `世界线` on plans).
+   If there is a default protagonist or fixed Act-1 opening, also set `开局.玩家: {模式: 扮演, 扮演角色组: <ProtagonistID>}` and `开场白` (plus `按方案.<planID>` as needed) in project-root `卡面.yaml`, shared by desktop **Roleplay** and ST export.
+4. **Event citations**: `作者资料/出处/` records use only `事件ID` and `来源`. YAML display strings must also pass banned-term and em-dash checks.
 
-**完成标准**：拍板名单中的全部角色组与年表保留事件均已落盘，占位正文保持短句。
+**Done when**: Every approved character group and retained event is on disk with short placeholder prose.
 
-## 出口门禁
+## Exit Gate
 
-- 完整 `ygg check <世界书目录>` 0 错误；逐条排查 `事件.疑似拼盘` 与 `事件.世界事件含核心参与者` 提示，真实因果跨级提示允许保留并单列说明。
-- 复核五条红线、4 条机械拆分测试、`确认策略` 三分法与纪年精度。
-- `ygg if <世界书目录>` 验证默认路径、分支线与开局方案；`ygg preview <世界书目录> <关键角色组>` 验证首次登场初始化。
-- 引导模式引导作者在客户端工作台或用 `ygg tree` 审树拍板后再进第 4 层；自动模式取保守方案记入待复核清单。
+- Full `ygg check <worldbook-dir>` returns 0 errors; review every `事件.疑似拼盘` and `事件.世界事件含核心参与者` warning (true cross-tier causal warnings may remain if documented).
+- Verify the 5 redlines, 4 mechanical split tests, `确认策略` triad, and calendar precision.
+- Run `ygg if <worldbook-dir>` for default, branch, and opening-plan paths, and `ygg preview <worldbook-dir> <key-group>` for first-appearance init.
+- Guided mode directs the creator to review the tree in the client Workbench or `ygg tree` before Layer 4; auto mode records conservative defaults for review.
 
-通过后呈报：产出摘要 + 检查/`if`/`preview` 结果 + 待拍板项 + 下一步建议（并行进入 `ygg-profile` 与 `ygg-scenes`）。
+Report: artifact summary + `check`/`if`/`preview` results + open decisions + next step (parallel `ygg-profile` and `ygg-scenes`).

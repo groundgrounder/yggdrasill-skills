@@ -1,165 +1,139 @@
-# 外观主题规范
+# Theme Spec & Tokens
 
-本文是 `外观定制`（`ygg-theme`）的自包含参考手册，涵盖 `<项目目录>/外观/` 目录规范、`主题.yaml` 字段清单、CSS 样式变量、4 套内置基座、DOM 选择器挂钩、暗/亮双模式对白配色配方与安全红线排查表。
+Self-contained reference for **Theme Customization** (`ygg-theme`), covering `<project>/外观/` layout, `主题.yaml` schema, `--ygg-*` CSS variables, 4 built-in bases, DOM hooks, dark/light dialogue recipes, and CSS safety troubleshooting.
 
-## 1. `<项目目录>/外观/` 目录规范
+## 1. `<project>/外观/` Directory Layout
 
-外观目录必须位于项目根 `<项目目录>/外观/`（与 `<项目目录>/世界书/` 保持隔离），打包与校验工具按以下顺序收集主题：
+Theme files live at `<project>/外观/` (isolated from `<project>/世界书/`). Discovery order:
 
-1. 先检查 `<项目目录>/外观/主题.yaml`（单主题根形态）；
-2. 再遍历 `<项目目录>/外观/` 的一级子目录（按码点序排序），读取其中包含 `主题.yaml` 的子目录（多主题形态）。
+1. `<project>/外观/主题.yaml` (single-theme root);
+2. First-level subfolders of `<project>/外观/` (code-point order) containing `主题.yaml` (multi-theme layout).
 
 ```text
-<项目目录>/
-├── 世界书/                 # 只放世界书运行文件，禁止放外观
+<project>/
+├── 世界书/                 # Runtime Worldbook only — no themes here
 ├── 卡面.yaml
 └── 外观/
-    ├── 主题.yaml           # 形态 A：单主题直接放在 外观/ 下
-    ├── 样式.css            # 可选，自动发现
-    └── <子主题目录>/       # 形态 B：多主题按一级子目录存放
+    ├── 主题.yaml           # Layout A: single theme
+    ├── 样式.css            # Optional, auto-discovered
+    └── <subtheme-dir>/     # Layout B: multi-theme
         ├── 主题.yaml
         └── 样式.css
 ```
 
-### 样式文件自动发现顺序
+**CSS discovery order per theme folder**:
+1. Explicit `样式文件` / `cssFile` (plain sibling filename — no `/`, `\`, `.`, `..`; missing fails);
+2. Otherwise `样式.css` → `theme.css` (first match wins);
+3. Any inline `css` / `样式` appends after the file; combined UTF-8 size must be ≤ 64 KB.
 
-每个主题目录内，CSS 按以下优先级加载并拼接：
+> Security: all theme files must be valid UTF-8 regular files (no symlinks) strictly within `<project>/外观/`.
 
-1. 若 `主题.yaml` 显式填写了 `样式文件`（或 `cssFile`）：只加载该同目录文件（纯文件名，无 `/`、`\`、`.`、`..`，缺失或非普通文件即报错）；
-2. 若未填写 `样式文件` / `cssFile`：按序自动发现同目录的 `样式.css` → `theme.css`（命中第一项即停止）；
-3. 若 `主题.yaml` 另含内联 `css`（或 `样式`），其内容接在样式文件末尾，两者合并后统一按 64 KB 上限与安全红线校验。
+## 2. `主题.yaml` Field Reference
 
-> 安全约束：`外观/` 目录、子目录、配置与样式文件须为合法 UTF-8 编码的普通文件（无符号链接）且严格位于 `<项目目录>/外观/` 内。`scripts/theme-tool.mjs` 位于本 skill 目录下，从外部项目目录运行时请传入脚本实际路径。
+All keys accept English or Chinese aliases (first listed wins if both present):
 
-## 2. `主题.yaml` 完整字段清单
-
-字段均支持中英文别名（同义键同时出现时按列表前者优先）：
-
-| 字段（别名） | 必填 | 类型 | 说明与校验边界 |
+| Field (Aliases) | Req | Type | Constraints |
 |---|---|---|---|
-| `id` / `ID` | 是 | 文本 | 不重复的主题标识。正则 `/^[a-z0-9][a-z0-9_-]{0,63}$/`；避开保留字 `auto`, `default`, `none`, `builtin`, `card`, `__proto__`, `constructor`, `prototype` 及内置主题 `modern` / `classic` / `fantasy` / `cyber`；同卡内保持唯一 |
-| `name` / `名称` | 是 | 文本 | 玩家在设置页看到的主题显示名，非空 |
-| `description` / `说明` / `简介` | 否 | 文本 | 主题简介，展示于设置页主题说明区 |
-| `default` / `默认` | 否 | 布尔 | 设为 `true` 时成为本卡默认主题（当玩家外观设置为 `auto` 时优先启用）；若卡内多个主题均未标 `default`，引擎取第一个卡主题 |
-| `base` / `基座` / `继承` | 否 | 文本 | 继承的内置基座，允许 `modern` / `classic` / `fantasy` / `cyber`，缺省为 `modern` |
-| `tokens` / `令牌` | 否 | 键值映射 | 覆写 `--ygg-*` CSS 变量。键须匹配 `/^--ygg-[a-zA-Z0-9_-]+$/`；值为非空文本、不含 `{` 或 `}`，且须通过 CSS 危险模式校验 |
-| `layout` / `布局` | 否 | 映射 | 推荐排版与单轮状态栏形态，仅允许以下 4 个键：`每楼形态`、`正文美化`、`对白高亮`、`首行缩进` |
-| `样式文件` / `cssFile` | 否 | 文本 | 同目录 CSS 文件名（不含路径分隔符）；省略时自动尝试 `样式.css` / `theme.css` |
-| `css` / `样式` | 否 | 文本 | 内联 CSS 规则，会追加在同目录样式文件之后一起校验与注入 |
+| `id` / `ID` | Yes | String | `/^[a-z0-9][a-z0-9_-]{0,63}$/`; forbid `auto`, `default`, `none`, `builtin`, `card`, `__proto__`, `constructor`, `prototype`, and built-in bases `modern`/`classic`/`fantasy`/`cyber`; unique per card |
+| `name` / `名称` | Yes | String | Non-empty display name shown in settings |
+| `description` / `说明` / `简介` | No | String | Short theme description |
+| `default` / `默认` | No | Bool | Default card theme when player selects `auto` (otherwise first theme) |
+| `base` / `基座` / `继承` | No | String | `modern` (default) / `classic` / `fantasy` / `cyber` |
+| `tokens` / `令牌` | No | Map | Keys match `/^--ygg-[a-zA-Z0-9_-]+$/`; non-empty values without `{` or `}`, passing CSS safety checks |
+| `layout` / `布局` | No | Map | Allows only 4 keys: `每楼形态`, `正文美化`, `对白高亮`, `首行缩进` |
+| `样式文件` / `cssFile` | No | String | Sibling CSS filename (no path separators) |
+| `css` / `样式` | No | String | Inline CSS appended after stylesheet |
 
-- **YAML 键名检查**：
-  - `theme-tool.mjs` 与 `ygg pack` 均对**重复键**报错（顶层映射、嵌套 `tokens`/`layout` 映射及行内映射 `{...}` 重复键均会拦截，避免 `validate` 假通过而 `pack` 失败）；
-  - 凡出现上述合法键集合之外的**未知顶层键**（如把 `tokens` 误拼为 `token`），`theme-tool.mjs validate` 会在校验结果 `warnings` 中明确告警提示，避免配置被静默忽略。
+- **YAML hygiene**: Both `theme-tool.mjs` and `ygg pack` reject **duplicate keys** (top-level, nested `tokens`/`layout`, and inline `{...}` maps). Unknown top-level keys (e.g., `token` instead of `tokens`) emit `warnings` in `theme-tool.mjs validate`.
 
-### `layout`（布局）生效规则
+### `layout` Keys & Precedence
 
-| 键名 | 允许值 | 系统兜底默认 | 说明 |
+| Key | Values | Fallback | Effect |
 |---|---|---|---|
-| `每楼形态` | `bar` / `card` / `minimal` | `bar` | `bar` 紧凑单行条；`card` 场景抬头卡（顶部胶囊 + 摘要）；`minimal` 极简细条 |
-| `正文美化` | 布尔 | `true` | 是否为助手消息挂载 `.ygg-prose-host` 排版层 |
-| `对白高亮` | 布尔 | `true` | 是否为 `“…”`、`「…」`、`『…』` 在不改写原文前提下包裹 `.ygg-dialogue` |
-| `首行缩进` | 布尔 | `false` | 是否对正文段落启用 `text-indent: 2em`（`blockquote p` 自动免缩进） |
+| `每楼形态` | `bar` / `card` / `minimal` | `bar` | Compact bar / scene header card / minimal strip |
+| `正文美化` | Bool | `true` | Attach `.ygg-prose-host` typography wrapper |
+| `对白高亮` | Bool | `true` | Wrap `“…”`, `「…」`, `『…』` in `.ygg-dialogue` without altering text |
+| `首行缩进` | Bool | `false` | Apply `text-indent: 2em` (`blockquote p` exempt) |
 
-生效优先级（从高到低）：
+Precedence (high → low): **player explicit setting** → **card theme `layout`** → **base theme `layout`** → **system fallback**.
 
-1. **玩家显式设置**（在「设置 → 外观」中手动选定的非 `auto` / 非 `null` 项）
-2. **当前主题 `layout`**（卡主题在 `主题.yaml` 中声明的值）
-3. **基座主题 `layout`**（所继承内置基座的默认值）
-4. **系统兜底默认值**
+## 3. CSS Custom Properties (`--ygg-*`)
 
-## 3. 样式变量清单（`--ygg-*`）
+### 3.1 17 Base Host-Adaptive Tokens
 
-### 3.1 17 个基础宿主自适应令牌
+Defined on `.ygg-panel, .ygg-floor, .ygg-prose-host`, adapting automatically to SillyTavern `--SmartTheme*` dark/light variables:
 
-以下 17 个基础令牌定义在 `.ygg-panel, .ygg-floor, .ygg-prose-host` 上，默认跟随酒馆主题变量（`--SmartTheme*`）实现暗/亮双模式自适应：
-
-| 令牌 | 默认来源 / 含义 |
+| Token | Default / Role |
 |---|---|
-| `--ygg-text` | `var(--SmartThemeBodyColor, #e5e7eb)` — 主文本色 |
-| `--ygg-muted` | `var(--SmartThemeEmColor, color-mix(in srgb, var(--ygg-text) 64%, transparent))` — 次要/说明文本色 |
-| `--ygg-accent` | `var(--SmartThemeQuoteColor, #4f9d7a)` — 主强调色 |
-| `--ygg-base` | `var(--SmartThemeBlurTintColor, rgba(22, 24, 29, 0.88))` — 宿主底板色 |
-| `--ygg-bg-surface` | `color-mix(in srgb, var(--ygg-base) 84%, var(--ygg-text) 4%)` — 一级卡片表面 |
-| `--ygg-bg-elevated` | `color-mix(in srgb, var(--ygg-base) 76%, var(--ygg-text) 8%)` — 抬升卡片/表头背景 |
-| `--ygg-bg-subtle` | `color-mix(in srgb, var(--ygg-text) 5%, transparent)` — 柔和微底色（标签、胶囊、折叠子段） |
-| `--ygg-border` | `color-mix(in srgb, var(--SmartThemeBorderColor, var(--ygg-text)) 32%, transparent)` — 常规边框 |
-| `--ygg-border-strong` | `color-mix(in srgb, var(--SmartThemeBorderColor, var(--ygg-text)) 56%, transparent)` — 强调/悬停边框 |
-| `--ygg-ok` | `#3fa36c` — 正常/成功语义色 |
-| `--ygg-warn` | `#d4943a` — 警告语义色 |
-| `--ygg-bad` | `#cf5c5c` — 阻断/失败语义色 |
-| `--ygg-info` | `#4b8fd4` — 提示/升级语义色 |
-| `--ygg-radius` | `10px` — 主容器圆角 |
-| `--ygg-radius-sub` | `7px` — 子卡片/输入框圆角 |
-| `--ygg-radius-pill` | `999px` — 胶囊/徽章圆角 |
-| `--ygg-ease` | `0.16s ease` — 过渡缓动曲线 |
+| `--ygg-text` | `var(--SmartThemeBodyColor, #e5e7eb)` — primary text |
+| `--ygg-muted` | `var(--SmartThemeEmColor, color-mix(in srgb, var(--ygg-text) 64%, transparent))` — secondary text |
+| `--ygg-accent` | `var(--SmartThemeQuoteColor, #4f9d7a)` — primary accent |
+| `--ygg-base` | `var(--SmartThemeBlurTintColor, rgba(22, 24, 29, 0.88))` — host backdrop |
+| `--ygg-bg-surface` | `color-mix(in srgb, var(--ygg-base) 84%, var(--ygg-text) 4%)` — card surface |
+| `--ygg-bg-elevated` | `color-mix(in srgb, var(--ygg-base) 76%, var(--ygg-text) 8%)` — elevated card/header |
+| `--ygg-bg-subtle` | `color-mix(in srgb, var(--ygg-text) 5%, transparent)` — subtle chip/tag fill |
+| `--ygg-border` | `color-mix(in srgb, var(--SmartThemeBorderColor, var(--ygg-text)) 32%, transparent)` — standard border |
+| `--ygg-border-strong` | `color-mix(in srgb, var(--SmartThemeBorderColor, var(--ygg-text)) 56%, transparent)` — hover/emphasis border |
+| `--ygg-ok` | `#3fa36c` — success |
+| `--ygg-warn` | `#d4943a` — warning |
+| `--ygg-bad` | `#cf5c5c` — error |
+| `--ygg-info` | `#4b8fd4` — info |
+| `--ygg-radius` | `10px` — main container radius |
+| `--ygg-radius-sub` | `7px` — sub-card/input radius |
+| `--ygg-radius-pill` | `999px` — pill/badge radius |
+| `--ygg-ease` | `0.16s ease` — transition easing |
 
-### 3.2 正文排版扩展令牌
+### 3.2 Prose Typography Extension Tokens
 
-| 令牌 | 说明与典型值 |
+`--ygg-font-ui`, `--ygg-font-prose` (system/generic fonts only — zero external links), `--ygg-font-mono`, `--ygg-dialogue-color`, `--ygg-dialogue-bg`, `--ygg-prose-scale` (`0.9`–`1.2`, default `1`), `--ygg-prose-leading` (`1.5`–`2.2`, default `1.75`).
+
+## 4. Built-in Bases
+
+| Base ID | Visual Character | Default Layout | Best For |
+|---|---|---|---|
+| `modern` | Translucent surface, soft accent, `10px` radius, gradient `<hr>` | `bar`, prose on, dialogue on, indent off | Urban, contemporary, mystery, general default |
+| `classic` | Warm paper gold, cinnabar `#b8432e`, `4px` corners, double borders, serif stack | `card`, prose on, dialogue on, indent on | Historical, wuxia, xianxia, classical |
+| `fantasy` | Parchment gold `#c99a3c` + emerald `#2e9e6f`, journal borders, pill badges | `card`, prose on, dialogue on, indent off | Fantasy RPG, adventure, sword & sorcery |
+| `cyber` | Crisp `2px` chamfers, subtle grid/scanline accents, cyan `#22d3ee`, mono labels | `card`, prose on, dialogue on, indent off | Cyberpunk, sci-fi, terminal UI |
+
+Inheritance merges `baseTheme.tokens` under card `tokens`, rewrites `[data-ygg-theme="<baseId>"]` to `[data-ygg-theme="<cardId>"]`, then appends card CSS.
+
+## 5. DOM Selector Hooks
+
+Validator hard-blocks **8 bare global selectors** (`html`, `body`, `*`, `:root`, `#chat`, `#sheld`, `#top-bar`, `.mes`); still prefix every rule with `[data-ygg-theme="<id>"]` or `.ygg-*`.
+
+| Area | Selectors |
 |---|---|
-| `--ygg-font-ui` | 面板与单轮状态栏字体栈（如系统衬线 `"Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif`） |
-| `--ygg-font-prose` | 助手消息正文字体栈（仅使用系统字体或通用字体族，保持零外链） |
-| `--ygg-font-mono` | 等宽字体栈（`ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`） |
-| `--ygg-dialogue-color` | `.ygg-dialogue` 对白文字色（推荐用 `color-mix` 混入 `var(--ygg-text)` 保障双模式可读） |
-| `--ygg-dialogue-bg` | `.ygg-dialogue` 对白微底色（推荐低透明 `color-mix(..., 8%–14%, transparent)`） |
-| `--ygg-prose-scale` | 正文字号缩放系数（由玩家滑块写入，范围 `0.9`–`1.2`，默认 `1`） |
-| `--ygg-prose-leading` | 正文行距（由玩家滑块写入，范围 `1.5`–`2.2`，默认 `1.75`） |
+| Scope | `[data-ygg-theme="<id>"]` |
+| Panel | `.ygg-panel`, `.ygg-panel-head`, `.ygg-panel-brand`, `.ygg-head-pill` |
+| Hero overview | `.ygg-hero`, `.ygg-hero-head`, `.ygg-hero-grid`, `.ygg-stat-card`, `.ygg-stat-label`, `.ygg-stat-val` |
+| Tabs & collapsibles | `.ygg-tabs`, `.ygg-tab-btn`, `.ygg-sec`, `.ygg-sec > summary`, `.ygg-tag`, `.ygg-chip` |
+| Timeline & tables | `.ygg-timeline`, `.ygg-timeline-item`, `.ygg-timeline-time`, `.ygg-table-wrap`, `.ygg-table`, `.ygg-badge` |
+| Floor status bar | `.ygg-floor`, `.ygg-floor-card`, `.ygg-floor-minimal`, `.ygg-label`, `.ygg-scene-pill`, `.ygg-brief` |
+| Prose host | `.ygg-prose-host`, `.ygg-prose-host p`, `.ygg-prose-host em`, `.ygg-prose-host blockquote`, `.ygg-prose-host hr` |
+| Dialogue highlight | `.ygg-prose-host[data-ygg-dialogue="true"] .ygg-dialogue` (skips `<code>`/`<pre>`/`<a>`) |
 
-## 4. 内置基座选型
+## 6. Dark/Light Adaptive Recipes
 
-| 基座 ID | 名称 | 视觉特征 | 默认布局 | 适用题材 |
-|---|---|---|---|---|
-| `modern` | 现代工具 | 通透表面、柔和强调色、圆角 `10px`，`blockquote` 左侧强调条与渐变分割线 | `bar`、美化开、对白开、缩进关 | 现代都市、日常、推理、通用默认 |
-| `classic` | 典雅书卷 | 宣纸暖金底调、朱砂 `#b8432e` 主色、硬朗 `4px` 圆角、双线抬头与双线左框、衬线字体、古籍眉批 `blockquote` | `card`、美化开、对白开、缩进开 | 历史演义、武侠仙侠、古典志怪 |
-| `fantasy` | 奇幻手札 | 羊皮暖金 `#c99a3c` + 翡翠 `#2e9e6f` 双点缀、属性卡顶边强调、手札边框与徽章胶囊 | `card`、美化开、对白开、缩进关 | 西幻 RPG、异世界冒险、剑与魔法 |
-| `cyber` | 赛博终端 | 锐利 `2px` 切角、微网格与扫描线头饰、青蓝 `#22d3ee` + 电光绿高对比、等宽标签与虚线 `<hr>` | `card`、美化开、对白开、缩进关 | 赛博朋克、科幻机甲、未来终端 |
-
-继承机制：引擎会先合并 `baseTheme.tokens` 再覆写卡主题的 `tokens`，并将 `baseTheme.css` 中的 `[data-ygg-theme="<baseId>"]` 自动重写为 `[data-ygg-theme="<cardThemeId>"]`，随后再追加卡主题的自定义 `css`。因此卡主题只需写增量差异，不必重复整套基座代码。
-
-## 5. DOM 选择器挂钩
-
-- **校验器硬拦截 vs 作者自觉隔离**：CSS 校验器当前硬拦截 **8 类危险顶层全局选择器**（`html`, `body`, `*`, `:root`, `#chat`, `#sheld`, `#top-bar`, `.mes`）；其余普通选择器（如裸 `p`, `blockquote`, `hr`, `.custom-box`）虽不触发工具硬错，但**作者仍须自觉为全部规则加上 `[data-ygg-theme="<你的id>"]` 或 `.ygg-*` 前缀隔离作用域**，既防误伤酒馆宿主页面，也能稳定覆盖基座样式。
-
-| 区域 | 选择器挂钩 | 说明 |
-|---|---|---|
-| 主题作用域 | `[data-ygg-theme="<id>"]` | 挂在 `.ygg-panel`、`.ygg-floor`、`.ygg-prose-host` 上 |
-| 本局面板容器 | `.ygg-panel`、`.ygg-panel-head`、`.ygg-panel-brand`、`.ygg-head-pill` | 顶栏、品牌标题与顶栏右侧元信息胶囊 |
-| 此刻总览区 | `.ygg-hero`、`.ygg-hero-head`、`.ygg-hero-grid`、`.ygg-stat-card`、`.ygg-stat-label`、`.ygg-stat-val` | 时间/地点/在场卡片 |
-| 分段与折叠卡 | `.ygg-tabs`、`.ygg-tab-btn`、`.ygg-sec`、`.ygg-sec > summary`、`.ygg-tag`、`.ygg-chip` | 导航标签、折叠区与人物/条目胶囊 |
-| 时间轴与表格 | `.ygg-timeline`、`.ygg-timeline-item`、`.ygg-timeline-time`、`.ygg-table-wrap`、`.ygg-table`、`.ygg-badge` | 经历时间轴与状态表 |
-| 单轮状态栏 | `.ygg-floor`、`.ygg-floor-card`、`.ygg-floor-minimal`、`.ygg-label`、`.ygg-scene-pill`、`.ygg-brief` | 三种状态栏形态、状态标签、场景抬头胶囊与摘要 |
-| 正文排版宿主 | `.ygg-prose-host`、`.ygg-prose-host p`、`.ygg-prose-host em`、`.ygg-prose-host blockquote`、`.ygg-prose-host hr` | 助手消息正文排版 |
-| 对白高亮 | `.ygg-prose-host[data-ygg-dialogue="true"] .ygg-dialogue` | 自动包裹的 `“…”`、`「…」`、`『…』` 对白（`<code>`/`<pre>`/`<a>` 内自动跳过） |
-
-## 6. 暗亮双模式配色配方
-
-玩家可能使用深色夜读主题，也可能使用浅色宣纸/白底主题。定制主题时请遵循以下配方：
-
-1. **避免写死纯黑纯白背景**：表面背景始终基于 `var(--ygg-base)` 和 `var(--ygg-text)` 使用 `color-mix(in srgb, ...)` 混合，示例如下。
-   ```css
-   --ygg-bg-surface: color-mix(in srgb, var(--ygg-base) 82%, #c9a86c 7%);
-   --ygg-bg-elevated: color-mix(in srgb, var(--ygg-base) 74%, #c9a86c 11%);
-   ```
-2. **对白高对比度配方**：直接将低饱和或偏暗的强调色赋给 `--ygg-dialogue-color` 易导致暗底发闷、亮底刺眼。推荐把主色与 `var(--ygg-text)` 按 `52%–64%` 混合，再配 `8%–12%` 透明底。
+1. Mix surfaces from `var(--ygg-base)` and `var(--ygg-text)` with `color-mix(in srgb, ...)` instead of hardcoded black/white.
+2. Mix dialogue text `52%–64%` accent into `var(--ygg-text)` with `8%–12%` transparent tint:
    ```yaml
    tokens:
      --ygg-dialogue-color: "color-mix(in srgb, #c84b31 58%, var(--ygg-text))"
      --ygg-dialogue-bg: "color-mix(in srgb, #c84b31 11%, transparent)"
    ```
-3. **验证方式**：始终用 `theme-tool.mjs preview` 同时在 `--mode dark` 与 `--mode light` 下实测，确保对白与正文 `p` 颜色明显区分且阅读不费眼。
+3. Always test both `--mode dark` and `--mode light` in `theme-tool.mjs preview`.
 
-## 7. CSS 安全红线排查表
+## 7. CSS Safety Troubleshooting
 
-| 报错 / 告警关键词 | 触发原因 | 修复方式 |
+| Error / Warning | Cause | Fix |
 |---|---|---|
-| `存在重复键` | `主题.yaml` 顶层、嵌套 `tokens`/`layout` 或行内映射 `{...}` 出现同名重复键 | 删除重复键，与 `ygg pack` YAML 严格校验保持一致 |
-| `含未知顶层键`（`warnings` 告警） | `主题.yaml` 写了合法键表以外的顶层键（常见如 `token` 漏写 `s`） | 核对并修正键名，避免配置静默失效 |
-| `主题 id 不合法` | 含大写字母、中文、空格或非字母数字开头 | 改为小写字母/数字开头，仅含 `a-z0-9_-`，最长 64 字符 |
-| `不得使用保留字` / `不得与内置主题重名` | 使用了 `auto`/`default`/`modern`/`classic`/`fantasy`/`cyber` 等 | 改用带作品前缀的不重复 ID（如 `sanguo-scroll`） |
-| `含非法令牌键` | `tokens` 中键名未以 `--ygg-` 开头 | 统一改为 `--ygg-*` |
-| `不得包含花括号` | 令牌值中写了 `{` 或 `}` | 移除花括号；完整规则应写进 `样式.css` |
-| `布局含未授权字段` / `每楼形态 不合法` | `layout` 写了白名单外的键，或 `每楼形态` 不在 `bar`/`card`/`minimal` 内 | 仅保留 4 个白名单键并核对枚举/布尔值 |
-| `禁止包含外链 URL` / `禁止使用 @import` | CSS 或令牌中含 `http(s)://` 或 `@import` | 删除所有外链与 `@import`，改用系统字体与纯 CSS 渐变/内联 SVG 策略 |
-| `禁止顶层裸全局选择器` | 顶层写了 `html`/`body`/`*`/`:root`/`#chat`/`#sheld`/`#top-bar`/`.mes` 8 类选择器 | 改用 `[data-ygg-theme="<id>"]`、`.ygg-panel`、`.ygg-floor`、`.ygg-prose-host` 限定作用域 |
-| `主题 CSS 超过大小上限` | 样式文件 + 内联 `css` 超过 65,536 UTF-8 字节 | 精简冗余规则或移除大体积内嵌数据 |
-| `不跟随符号链接` / `越出允许目录` | `外观/` 内含软链或 `样式文件` 含路径分隔符或上级目录引用 | 使用普通文件并将样式文件放在同目录 |
+| Duplicate key | Repeated key in top-level, `tokens`, `layout`, or `{...}` map | Remove duplicate key |
+| Unknown top-level key (`warnings`) | Typo outside valid schema (e.g., `token`) | Fix key name |
+| Invalid `id` / reserved / collides with base | Uppercase, CJK, > 64 chars, or reserved/base name | Use unique lowercase `a-z0-9_-` |
+| Illegal token key / braces in value | Missing `--ygg-` prefix or `{`/`}` inside value | Prefix `--ygg-`; put rules in `样式.css` |
+| Unauthorized `layout` key / bad `每楼形态` | Outside 4 keys or not `bar`/`card`/`minimal` | Use allowed keys/enums |
+| External URL / `@import` | `http(s)://` or `@import` found | Remove external refs; use system fonts/CSS gradients |
+| Bare global selector | Top-level `html`/`body`/`*`/`:root`/`#chat`/`#sheld`/`#top-bar`/`.mes` | Scope under `[data-ygg-theme="<id>"]` or `.ygg-*` |
+| Exceeds 64 KB | File + inline CSS > 65,536 UTF-8 bytes | Trim redundant rules or embedded blobs |
+| Symlink / path escape | Symlink or path separator in `样式文件` | Use plain sibling regular file |

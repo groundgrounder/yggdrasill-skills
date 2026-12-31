@@ -1,101 +1,97 @@
-# 写作目录规范
+# Novel Directory & Chapter Format
 
-本页与主仓 [`docs/参考/小说.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/参考/小说.md) 严格对齐，约定 `<项目目录>/小说/` 的标准目录结构、自然排序规则、元数据文件、14 项章节 YAML Frontmatter 字段与作者节拍注释处理口径。
+Aligned with [`docs/参考/小说.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/参考/小说.md), defining the `<project>/小说/` layout, natural sorting rules, metadata files, all 14 chapter YAML Frontmatter fields, and author beat comment handling.
 
-## 标准目录布局
+## Standard Layout
 
-`小说/` 与 `规范/` 均与 `世界书/` 平级存放于项目根目录。`ygg check` 与 `ygg pack` 只读取 `世界书/` 与 `yggdrasill.yaml`，不纳入 `小说/` 或 `规范/`，互不干扰，不改变世界书哈希与 66 文件酒馆打包程序指纹。
+Both `小说/` and `规范/` sit at the project root, sibling to `世界书/`. `ygg check` and `ygg pack` read only `世界书/` and `yggdrasill.yaml`, never touching `小说/` or `规范/` — so Worldbook hash and the 66-file SillyTavern package fingerprint remain unchanged.
 
 ```text
-<项目目录>/
-├── 世界书/                        # 确定性世界观设定与事件树
-├── 规范/                          # 可选创作规范多预设池（与扮演/写作共用，不影响世界书哈希）
-│   ├── 配置.yaml                  # 作品共用默认：{ 文本规范: 关闭|内置默认|<预设名>, 文风: 不限定|<预设名> }
-│   ├── 文本规范/<预设名>.md       # 自定义文本规范（可选 Frontmatter: 标题 / 简介）
-│   ├── 文风/<预设名>.md           # 自定义文风预设（可选 Frontmatter: 标题 / 简介 / 人称 / 篇幅）
-│   └── 旁白/<预设名>.md           # 自定义旁白角色（扮演使用，可选 Frontmatter: 称呼 / 身份 / 性格立场 / 口吻）
+<project>/
+├── 世界书/                        # Deterministic lore & causal event tree
+├── 规范/                          # Optional creative-guidelines preset pool (shared by Roleplay & Writing)
+│   ├── 配置.yaml                  # Project defaults: { 文本规范: 关闭|内置默认|<preset>, 文风: 不限定|<preset> }
+│   ├── 文本规范/<preset>.md       # Custom text norms (opt Frontmatter: 标题 / 简介)
+│   ├── 文风/<preset>.md           # Custom style preset (opt Frontmatter: 标题 / 简介 / 人称 / 篇幅)
+│   └── 旁白/<preset>.md           # Custom narrator persona (Roleplay only; opt: 称呼 / 身份 / 性格立场 / 口吻)
 └── 小说/
-    ├── 书目.yaml                  # 可选全书元数据、规范绑定与可选排序覆写
-    ├── 正文/                      # 初始故事线稿件（支持卷目录、单文件章或章目录多场景）
+    ├── 书目.yaml                  # Optional book metadata, norms bindings & sort overrides
+    ├── 正文/                      # Initial storyline manuscript (volumes, single files, or multi-scene chapter dirs)
     │   ├── 第01卷-乱世初起/
     │   │   ├── 001-榜前长叹.md
-    │   │   └── 002-桃园结义/      # 大章按需升格为章目录
-    │   │       ├── 章节.yaml      # 可选章级元数据与场景排序覆写
+    │   │   └── 002-桃园结义/
+    │   │       ├── 章节.yaml      # Optional chapter metadata & scene sort overrides
     │   │       ├── 01-酒肆相遇.md
     │   │       └── 02-桃园结盟.md
-    │   └── 003-短篇直放章.md       # 短中篇可直接放章节 .md
-    ├── 番外/                      # 分支故事线
-    │   └── <支线ID>/
-    │       ├── 支线.yaml          # 支线元数据与历史选择覆写
+    │   └── 003-短篇直放章.md
+    ├── 番外/                      # Branching storylines
+    │   └── <branchID>/
+    │       ├── 支线.yaml          # Branch metadata & historical choice overrides
     │       └── 001-支线开篇.md
-    └── 笔记/                      # 可选大纲、伏笔备忘与灵感碎片（不参与成书导出）
+    └── 笔记/                      # Optional outlines, foreshadowing notes (excluded from export)
 ```
 
-## 文件系统即自然顺序事实源
+## Filesystem Natural Order
 
-目录与文件名按**自然数字序 + 码点序**排列（如 `001` < `002` < `010`、`第01卷` < `第02卷` < `第10卷`）。作者或 AI Agent 直接增删 `.md` 文件即自动识别，无需维护独立索引文件。
+Folders and files sort by **natural numeric order + code-point order** (`001` < `002` < `010`). Adding or deleting `.md` files updates the manuscript automatically with no separate index file.
 
-若 `书目.yaml`（或 `卷.yaml`、`章节.yaml`、`支线.yaml`）中写有可选 `排序` 列表：
+When an optional `排序` list appears in `书目.yaml`, `卷.yaml`, `章节.yaml`, or `支线.yaml`, listed items appear first in that order and unlisted files append naturally afterward.
 
-- 列明项按 `排序` 列表中的先后次序排在前面；
-- 未列出的新建文件或目录按自然顺序自动追加在后，不会丢失。
+## Metadata Files
 
-## 元数据文件
+### `书目.yaml` (Optional)
 
-### `书目.yaml`（可选）
-
-| 字段 | 说明 |
+| Field | Description |
 |---|---|
-| `书名` | 作品标题，导出时用作主标题与 EPUB `dc:title` |
-| `作者` | 作者署名，导出时用作作者行与 EPUB `dc:creator` |
-| `简介` | 全书简介 |
-| `默认文风` | 写作上下文默认附带的自由文风补充说明（可与 `文风预设` 叠加并存） |
-| `文本规范` | 可选全书文本规范绑定：`跟随作品默认`（缺省）/ `关闭` / `内置默认` / `<预设名>`（三级继承：`支线.yaml` → `书目.yaml` → `规范/配置.yaml`） |
-| `文风预设` | 可选全文风预设绑定：`跟随作品默认`（缺省）/ `不限定` / `<预设名>`（与 `默认文风` 并存叠加） |
-| `导出` | 导出配置，如 `{格式: [md, txt, epub], 语言: zh-CN}` |
-| `排序` | 可选排序覆写列表（路径或目录/文件名） |
+| `书名` | Book title (used as main heading and EPUB `dc:title`) |
+| `作者` | Author name (byline and EPUB `dc:creator`) |
+| `简介` | Synopsis |
+| `默认文风` | Free-form style notes layered alongside any `文风预设` |
+| `文本规范` | Optional book-level text norms: `跟随作品默认` (default) / `关闭` / `内置默认` / `<preset>` (inherits `支线.yaml` → `书目.yaml` → `规范/配置.yaml`) |
+| `文风预设` | Optional book-level style preset: `跟随作品默认` (default) / `不限定` / `<preset>` |
+| `导出` | Export config, e.g., `{格式: [md, txt, epub], 语言: zh-CN}` |
+| `排序` | Optional sort override list |
 
-### `番外/<支线ID>/支线.yaml`
+### `番外/<branchID>/支线.yaml`
 
-| 字段 | 说明 |
+| Field | Description |
 |---|---|
-| `标题` | 支线显示名称 |
-| `简介` | 支线前提与背景说明 |
-| `基准世界线` | 对应的世界线 ID |
-| `基准时间` | 支线默认时间锚点（须符合 `世界书/设定/纪年.yaml`） |
-| `锚点事件` | 单个事件 ID 或列表 |
-| `历史选择` | 映射 `{<事件ID>: <分支ID或未发生>}`，封卷与分支推演时生效 |
-| `排序` | 可选支线章节排序覆写列表 |
-| `文本规范` | 可选支线级文本规范覆写：`跟随作品默认`（缺省）/ `关闭` / `内置默认` / `<预设名>` |
-| `文风预设` | 可选支线级文风预设覆写：`跟随作品默认`（缺省）/ `不限定` / `<预设名>` |
-| `默认文风` | 可选支线级自由文风补充说明 |
+| `标题` | Branch display title |
+| `简介` | Premise and background |
+| `基准世界线` | Target worldline ID |
+| `基准时间` | Default time anchor (valid per `世界书/设定/纪年.yaml`) |
+| `锚点事件` | Single event ID or list |
+| `历史选择` | Map `{<eventID>: <branchID|未发生>}` applied on sealing/What-If |
+| `排序` | Optional branch chapter sort list |
+| `文本规范` | Optional branch override: `跟随作品默认` / `关闭` / `内置默认` / `<preset>` |
+| `文风预设` | Optional branch override: `跟随作品默认` / `不限定` / `<preset>` |
+| `默认文风` | Optional branch free-form style notes |
 
-> 三级继承顺序：`支线.yaml` → `书目.yaml` → `规范/配置.yaml`（缺省时 `文本规范` 为 `关闭`、`文风` 为 `不限定`）。使用 `ygg novel config` 查看或更新书目/支线绑定，使用 `ygg norms`（需 `Yggdrasill >= 1.2.0`）维护 `规范/` 预设池与作品默认。
+> Three-tier inheritance: `支线.yaml` → `书目.yaml` → `规范/配置.yaml` (defaults: `文本规范: 关闭`, `文风: 不限定`). Manage bindings with `ygg novel config` and preset pools with `ygg norms` (`Yggdrasill >= 1.2.0`).
 
-## 章节 YAML Frontmatter（14 项字段表）
+## Chapter YAML Frontmatter (All 14 Fields, All Optional)
 
-章节与场景 `.md` 文件支持标准 YAML Frontmatter（与世界书 YAML 风格统一）。**全部键均可选**；无 Frontmatter 的纯 `.md` 同样可容错读取。
+Plain `.md` files without Frontmatter also parse cleanly:
 
-| 字段 | 类型 | 缺省 | 说明 |
+| Field | Type | Default | Description |
 |---|---|---|---|
-| `标题` | 文本 | 去数字前缀的文件名 | 章节或场景标题 |
-| `状态` | 文本 | `草稿` | 建议取 `草稿` / `润色` / `定稿`，允许自定义 |
-| `梗概` | 文本 | 空 | 本章提要，作为前章回顾与本章上下文锚点 |
-| `时间` | 纪年文本 | 继承支线/锚点/开局 | 当前章节锚点时间，须符合 `设定/纪年.yaml` |
-| `世界线` | 文本 | 继承支线/默认世界线 | 当前章节所属世界线 ID |
-| `地点` | 文本 | 无 | 当前场景地标 ID（须在 `世界书/地点/` 登记） |
-| `场景` | 文本 | 同 `地点` | 地标下的具体场景短语 |
-| `视角` | 文本 | 无（全知视角） | 视角角色组 ID；指定后上下文自动过滤非当前视角角色私密/隐秘信息 |
-| `出场` | 列表 | `[]` | 本章出场角色组 ID 列表 |
-| `锚点事件` | 文本或列表 | `[]` | 本章所锚定的已发生事件 ID |
-| `目标事件` | 文本或列表 | `[]` | 本章拟推进的目标事件 ID |
-| `叙事顺序` | 文本 | `顺叙` | `顺叙` / `倒叙` / `插叙`；`倒叙` 与 `插叙` 豁免跨章时间倒流告警 |
-| `来源存档` | 映射 | 无 | 扮演改编成章溯源：`{存档ID: <saveId>, 楼层: [起, 止]}` |
-| `已记账` | 布尔 | `false` | 同步设定并成功回写世界书后置为 `true` |
+| `标题` | String | Filename minus numeric prefix | Chapter or scene title |
+| `状态` | String | `草稿` | Suggested: `草稿` / `润色` / `定稿` (custom allowed) |
+| `梗概` | String | Empty | Chapter synopsis used as continuity anchor |
+| `时间` | Date string | Inherit branch/anchor/opening | Chapter time anchor matching `设定/纪年.yaml` |
+| `世界线` | String | Inherit branch/default | Worldline ID |
+| `地点` | String | None | Landmark ID registered in `世界书/地点/` |
+| `场景` | String | Same as `地点` | Specific scene phrase under landmark |
+| `视角` | String | None (omniscient) | POV character group ID; hides non-POV secrets |
+| `出场` | List | `[]` | Present character group IDs |
+| `锚点事件` | String or list | `[]` | Already-occurred events anchoring this chapter |
+| `目标事件` | String or list | `[]` | Target events this chapter aims to advance |
+| `叙事顺序` | String | `顺叙` | `顺叙` / `倒叙` / `插叙` (flashbacks exempt from backward-time warning) |
+| `来源存档` | Map | None | Adaptation trace: `{存档ID: <saveId>, 楼层: [start, end]}` |
+| `已记账` | Bool | `false` | Set `true` after `sync-apply` writes back into `世界书/` |
 
-## 作者节拍注释剥离规则
+## Author Beat Comments
 
-正文内 HTML 注释 `<!-- ... -->` 用作作者节拍与私密注：
-
-- 在 `ygg novel context` 写作上下文中完整保留并注入，辅助续写与润色对齐作者意图；
-- 在字数统计（`countNovelWords`）与成书导出（`md` / `txt` / `epub`）时自动剥离，不会出现在成品书中。
+HTML comments `<!-- ... -->` hold author beat notes:
+- Preserved and injected during `ygg novel context` to guide drafting and revision;
+- Automatically stripped during word counting (`countNovelWords`) and export (`md` / `txt` / `epub`).

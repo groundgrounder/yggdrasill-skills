@@ -1,38 +1,38 @@
-# 写作准则
+# Writing & Adaptation Rules
 
-本页约定 `ygg-novel` 执笔、续写、润色与扮演改编成章的叙事规范，以及书稿正文与世界书第四层文本红线的边界。
+Drafting, continuation, polishing, and roleplay-adaptation rules for `ygg-novel`, plus the exact boundary between literary prose and Worldbook Layer-4 redlines.
 
-## 1. 视角防剧透
+## 1. POV & Spoiler Discipline
 
-1. **先取锚点再动笔**：动笔前跑 `ygg novel context [项目目录] <章节相对路径> --json`，以返回的 `anchor` 与 `visibleFacts` 为直接事实边界。
-2. **时间封顶**：只写当前锚点及之前的既成事实与历法日期；回忆或倒插叙先在 Frontmatter 标注 `叙事顺序: 倒叙` 或 `插叙` 并校准本章 `时间`。
-3. **限定视角认知隔离**：指定 `视角` 时，仅描写该角色此刻亲见、亲闻、亲感与合乎其已知信息的判断，留白他人内心独白与未公开底牌；未指定 `视角` 时按全知视角处理，仍受时间锚点约束。
-4. **平行支线忠实度**：`小说/番外/<支线ID>/` 严格服从 `支线.yaml` 的 `简介`、`历史选择` 与 `context` 返回的 `whatIfDiff`，排除已被设为 `未发生` 或互斥世界线的剧情。
+1. **Fetch the anchor first**: Run `ygg novel context [project] <chapter-rel-path> --json` and treat `anchor` and `visibleFacts` as the hard factual boundary.
+2. **Cap time at the anchor**: Write only facts and dates up to `anchor`. Tag flashbacks explicitly with `叙事顺序: 倒叙` or `插叙` and calibrate chapter `时间`.
+3. **Limited-POV isolation**: When `视角` is set, narrate only what that character perceives, knows, and reasonably infers — omit other characters' private thoughts and unrevealed secrets. Omniscient chapters still respect the time anchor.
+4. **Branch fidelity**: Chapters in `小说/番外/<branchID>/` strictly follow `支线.yaml` (`简介`, `历史选择`) and `context` `whatIfDiff`, excluding events marked `未发生` or belonging to rival worldlines.
 
-## 2. 章节连贯规则
+## 2. Chapter Continuity
 
-1. **四项连贯锚点**：动笔前通读 `continuity`（`previousSummary`、`outline`、`authorNotes`、`chapterTail`），保持情绪、站位、时间与悬念自然衔接。
-2. **保留作者节拍注释**：保留 `<!-- ... -->` 节拍注并按其意图推进；导出与字数统计自动剥离。
-3. **正文纯净**：章节 `.md` 仅留文学叙事与作者 `<!-- ... -->` 留注，剥离 `<命令>`、`<世界状态>`、`<think>`、JSON 块与场外点评。
-4. **规范与文风继承**：`ygg novel context` 与 `ygg novel adapt` 自动读取 `<项目目录>/规范/`，按 **`支线.yaml` → `书目.yaml` → `规范/配置.yaml`** 三级继承注入生效的 `文本规范` 与 `文风预设`（6 套内置只读：`冷峻简练`/`轻对话感`/`电影感慢节奏`/`古风古典`/`克制悬疑`/`轻松群像`，或自定义 `规范/文风/*.md`），并叠加 `默认文风` 自由补充说明；未配置任何规范时沿用世界书基调与前文。
+1. **Four continuity anchors**: Read `continuity` (`previousSummary`, `outline`, `authorNotes`, `chapterTail`) before drafting so mood, blocking, time, and hooks connect smoothly.
+2. **Keep author beat comments**: Preserve `<!-- ... -->` comments and follow their intent (automatically stripped on word count and export).
+3. **Pure prose**: Keep chapters free of `<命令>`, `<世界状态>`, `<think>`, JSON blocks, and out-of-character notes.
+4. **Guidelines & style inheritance**: `ygg novel context` and `ygg novel adapt` automatically read `<project>/规范/` via **`支线.yaml` → `书目.yaml` → `规范/配置.yaml`**, injecting active `文本规范`, `文风预设` (6 read-only built-ins: `冷峻简练`, `轻对话感`, `电影感慢节奏`, `古风古典`, `克制悬疑`, `轻松群像`, or custom `规范/文风/*.md`), and free-form `默认文风` notes.
 
-## 3. 扮演改编成章（`ygg novel adapt`）
+## 3. Adapting Roleplay Into Chapters (`ygg novel adapt`)
 
-1. **忠实原局事实**：完整保留选定轮次内已确立的人物抉择、言行、因果转折与时空状态。
-2. **剥离交互残影**：清除轮次标记、行动选项编号、交互提示、状态汇报与第二人称操控腔，重组为连贯长篇叙事。
-3. **统一视角文风**：按本章 `视角`（或第三人称贴近主角）以及 `adapt` 自动读取的三级继承 `文本规范`、`文风预设` 与 `默认文风` 调整节奏，补足过场动作、神态与环境过渡。
-4. **保留溯源字段**：保留 Frontmatter 中的 `来源存档: {存档ID: <saveId>, 楼层: [起, 止]}`；如需把新事实回写世界书，再走同步设定流程。
+1. **Preserve established facts**: Keep every player choice, line of action, turning point, and spatial/time transition from the selected turn range.
+2. **Strip interactive artifacts**: Remove turn counters, numbered choice menus, system hints, save receipts, and second-person prompt phrasing.
+3. **Unify POV & style**: Apply chapter `视角` (or close third-person) and the inherited `文本规范`, `文风预设`, and `默认文风`; smooth transitions with gestures, blocking, and setting detail.
+4. **Keep provenance**: Preserve Frontmatter `来源存档: {存档ID: <saveId>, 楼层: [start, end]}`. Run Sync to Worldbook afterward if new lore should enter `世界书/`.
 
-## 4. 与作者共创 `规范/*.md` 预设
+## 4. Co-Creating `规范/*.md` Presets
 
-1. 用 `ygg norms list [项目目录] [--category <文本规范|文风>]` 查看现有预设与作品默认；用 `ygg norms show [项目目录] <类别> <名称> --raw` 导出底稿（内置 `内置默认` 与 6 套文风预设只读）。
-2. 与作者对话细化条款或文风要点后，经 `ygg norms save [项目目录] <类别> <预设名> --file <文件> [--force]` 保存至 `<作品目录>/规范/{文本规范,文风}/<预设名>.md`（`旁白` 类供扮演使用）。
-3. 明确询问绑定作用域：全作品共用默认用 `ygg norms use [项目目录] [--text-norms ...] [--style ...]`，仅绑书目或某条故事线用 `ygg novel config [项目目录] [--branch <支线ID>] [--text-norms ...] [--style-preset ...] [--style ...]`。客户端内置 Agent 直接读写 `规范/` 并联动书目/故事线设置即可。
+1. Run `ygg norms list [project] [--category <文本规范|文风>]` and `ygg norms show [project] <category> <name> --raw` (built-in `内置默认` and 6 style presets are read-only).
+2. Refine wording with the author, then run `ygg norms save [project] <category> <name> --file <file> [--force]` into `<project>/规范/{文本规范,文风}/<name>.md` (`旁白` is for Roleplay).
+3. Confirm binding scope: project-wide default (`ygg norms use`) or book/branch override (`ygg novel config [--branch]`). Desktop built-in agents edit `规范/` directly alongside book/branch settings.
 
-## 5. 世界书第四层规范边界
+## 5. Boundary vs. Worldbook Layer-4 Redlines
 
-| 写入目标 | 适用规范 | 破折号与修辞规则 |
+| Target | Active Rule Set | Em-Dash & Cliché Rules |
 |---|---|---|
-| **书稿正文（默认未启用 `文本规范` 预设）** | 文学创作层，遵循本页视角、连贯与文风准则 | **默认不受**世界书第四层禁用破折号（`——`）、陈旧套话词表或短语/列表化硬规束缚 |
-| **书稿正文（作者主动启用 `文本规范` 预设）** | 生效预设（如 `内置默认` 或自定义 `规范/文本规范/*.md`） | 遵守当前注入上下文的预设条款（可随时切回 `关闭` 或另存自定义预设） |
-| **世界书增量回写**（`<项目目录>/世界书/`） | 世界书第四层，经 `ygg novel sync-apply` 与 `checkWorldbookCore` 校验 | 始终遵守世界书第四层红线：避开 `FORBIDDEN_TERMS`、`WRITING_TERMS` 与破折号连用（`——`），保持客观世界内视角 |
+| **Manuscript prose (default, no `文本规范` preset)** | Literary craft per POV, continuity, and style rules above | **Exempt by default** from Worldbook Layer-4 em-dash (`——`), cliché-list, and short-phrase/list rules |
+| **Manuscript prose (explicit `文本规范` preset active)** | Active preset (`内置默认` or custom `规范/文本规范/*.md`) | Follow the active preset clauses (can be toggled back to `关闭` or replaced anytime) |
+| **Worldbook sync write-back** (`<project>/世界书/`) | Worldbook Layer 4 (checked by `sync-apply` & `checkWorldbookCore`) | Always obey Layer-4 redlines: avoid `FORBIDDEN_TERMS`, `WRITING_TERMS`, and doubled em-dashes (`——`); keep objective in-world voice |

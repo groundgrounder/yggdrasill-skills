@@ -1,36 +1,36 @@
 ---
 name: ygg-pack
-description: 角色卡打包：定稿卡面信息后离线打包 SillyTavern 角色卡并核对四项完整性时使用。
+description: Finalize the 10-key card manifest, package SillyTavern character cards offline with ygg pack, and run four-point verification.
 ---
 
-# 角色卡打包
+# Card Packaging
 
-建卡第 5 层：定稿 `卡面.yaml` 并离线打包 SillyTavern 角色卡 JSON。完整契约、`开局.玩家` 8 项双模式字段、`开场命令` 边界、四项核对与 A/B/C 兼容升级见 [卡面与打包核对](references/卡面与打包核对.md)。
+Card-building Layer 5: finalize `卡面.yaml` and package the SillyTavern character card JSON offline. See [Card Manifest & Pack Checks](references/card-manifest-and-pack-checks.md) for the full contract, 8 dual-mode `开局.玩家` fields, `开场命令` boundaries, four-point checks, and A/B/C save compatibility.
 
-## 卡面（`卡面.yaml`，仅允许 10 个顶层键）
+## Card Manifest (`卡面.yaml`, Exactly 10 Top-Level Keys Allowed)
 
-- **必填**：`卡ID`（跨版本稳定）、`卡版本`、`名称`、`描述`（叙述者职责，不写命令语法）、`开场白`（纯正文，不含 `<命令>`；自由开局作品可作封面占位）、`开局`（含 `世界线`/`开局时间`/`方案`/`角色组`/`玩家`/`历史选择`）。
-- **可选**：`开场命令`、`可选在场`、`必需角色组`、`按方案`。保持严格 10 键（不含 `头像` 等未授权键）；迁入作品优先对照 `作者资料/迁移/原卡开场白.yaml`。
-- 长篇多世界线作品无需穷举时间点开场白，保留 1–2 个精修预设或封面占位即可。示例可参考 Yggdrasill 仓库 `examples/三国演义/卡面.yaml` 或 `test/fixtures/雾港/卡面.yaml`。
+- **Required**: `卡ID` (stable across versions), `卡版本`, `名称`, `描述` (narrator role; no command syntax), `开场白` (pure prose without `<命令>`; may be a cover placeholder for free-start cards), `开局` (`世界线`/`开局时间`/`方案`/`角色组`/`玩家`/`历史选择`).
+- **Optional**: `开场命令`, `可选在场`, `必需角色组`, `按方案`. Keep strictly to these 10 keys (no unauthorized keys like `头像`). For migrated cards, reuse `作者资料/迁移/原卡开场白.yaml`.
+- Multi-worldline epics do not need an opening per timestamp; 1–2 polished presets or a cover placeholder suffice. Examples live in `examples/三国演义/卡面.yaml` and `test/fixtures/雾港/卡面.yaml` in the main repo.
 
-## 构建与核对
+## Build & Verify
 
-优先 `ygg pack`（未入 `PATH` 时用 `node <世界树仓库>/cli/ygg.mjs pack`）：
+Prefer `ygg pack` (or `node <yggdrasill-repo>/cli/ygg.mjs pack` when off `PATH`):
 
-1. **前置**：完整 `ygg check <世界书目录>` 0 错误，已完成 `ygg context` 预算校准；定制外观须先过 `ygg-theme` 校验。
-2. **执行打包**：
+1. **Prerequisites**: Full `ygg check <worldbook-dir>` 0 errors and `ygg context` budget calibration done; custom themes must pass `ygg-theme` validation first.
+2. **Run pack**:
    ```sh
-   ygg pack [项目目录] [--face <卡面文件>] [--prepare-only] [--compatible <64位指纹>]...
+   ygg pack [project-dir] [--face <manifest-file>] [--prepare-only] [--compatible <64-hex-fingerprint>]...
    ```
-   - `[项目目录]` 与 `--face` 均相对 `cwd` 解析，缺省为当前目录与 `<项目目录>/卡面.yaml`。
-   - 若存在 `<项目目录>/外观/`，自动校验并嵌入 `bundle.themes`（不影响 `世界书哈希`）。
-   - 发版且兼容旧程序时保持 `卡ID` 不变并传入 `--compatible <64位旧程序指纹>`；只出清单数据不调 `esbuild` 加 `--prepare-only`。
-   - **默认产物路径**：`ygg pack` 写至 `<世界树仓库>/adapter/dist/<名称>.json`（全局/只读安装时回退为 `<当前工作目录>/adapter/dist/<名称>.json`）。
-3. **四项核对**：① 顶层与 `按方案` 开场命令干跑全过；② 卡内 `卡ID`/`卡版本`/`程序指纹`/`世界书哈希`（及 `--compatible`）与日志一致；③ 无 `/作者资料/` 与私有路径泄露；④ `first_mes`、`alternate_greetings`（去重）与 `bundle.planOpenings` 补全准确。
+   - `[project-dir]` and `--face` resolve relative to `cwd` (defaults: `.` and `<project-dir>/卡面.yaml`).
+   - `<project-dir>/外观/` auto-validates and embeds into `bundle.themes` without changing Worldbook hash.
+   - Keep `卡ID` unchanged and pass `--compatible <64-hex-old-fingerprint>` for backwards-compatible engine releases; add `--prepare-only` to output manifest data without `esbuild`.
+   - **Default output**: `<yggdrasill-repo>/adapter/dist/<name>.json` (falls back to `<cwd>/adapter/dist/<name>.json` on global/read-only installs).
+3. **Four-point verification**: ① Top-level and `按方案` opening commands dry-run cleanly; ② embedded `卡ID`/`卡版本`/`程序指纹`/`世界书哈希` (and `--compatible`) match build log; ③ zero `/作者资料/` or private path leaks; ④ `first_mes`, deduplicated `alternate_greetings`, and `bundle.planOpenings` are complete.
 
-## 交付酒馆
+## Deliver to SillyTavern
 
-- 导入上述 `<打包卡JSON>` 并启用卡内世界树脚本（切回旧版正文 `<命令>` 模式时另需启用卡内局部正则）；可选预设 `presets/yggdrasill.json`，已有常用预设可直接沿用（只需主提示词不要求正文输出 `<命令>` 或状态块）。
-- 满足大型卡门槛的待发布卡片，建议先交 `ygg-playtest` 跑一轮离线五维检查。
+- Import the packaged JSON and enable the embedded Yggdrasill script (enable the bundled local regex only if switching back to legacy inline `<命令>` mode). Preset `presets/yggdrasill.json` is optional — any preset works as long as its system prompt does not ask prose to emit `<命令>` or status blocks.
+- For large cards meeting the playtest threshold, run `ygg-playtest` before publishing.
 
-**出口门禁**：构建成功且四项核对全过。呈报：产出路径、世界书哈希、程序指纹、四项核对结果与导入指引。
+**Exit gate**: Build succeeds and all four checks pass. Report: output path, Worldbook hash, program fingerprint, four-point results, and import notes.

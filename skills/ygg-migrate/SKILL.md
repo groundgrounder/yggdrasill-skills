@@ -1,52 +1,54 @@
 ---
 name: ygg-migrate
-description: 角色卡迁移：解包已有酒馆角色卡或独立世界书并映射为五份全局总账时使用。
+description: Unpack existing SillyTavern character cards or standalone lorebooks and map them into five global project ledgers.
 ---
 
-# 角色卡迁移
+# Card Migration
 
-> 本技能依赖随包离线 Node 脚本，适用于具备终端执行能力的外部 Agent。
+> Requires terminal access to run the bundled offline Node script.
 
-与第 0 层 `ygg-read` 并列：本层保持 `世界书/` 不动，只产出解包目录、`作者资料/迁移/` 对账材料与同构的 `作者资料/通读/` 五份全局总账。字段映射、三类原卡处置策略、事件树五条红线与 4 条机械拆分测试、核心参与者最小化与 25 禁用词清洗清单见 [概念映射与拆解规则](references/概念映射与拆解规则.md)。
+Parallel to Layer-0 `ygg-read`: keep `世界书/` untouched and produce only the unpacked folder, `作者资料/迁移/` reconciliation files, and isomorphic five global ledgers under `作者资料/通读/`.
+See [Card Mapping & Extraction](references/card-mapping-and-extraction.md) for field mappings, 3 card-type strategies, 5 event-tree redlines, 4 mechanical split tests, `核心参与者` minimization, and the 25 banned-term cleanup list.
 
-若输入已是世界书工程且仅需从旧单层档案升级，直接运行 `ygg migrate <世界书目录> --dry-run` 预演，确认后去掉 `--dry-run` 写入并重跑 `ygg check` 与 `ygg format --check`。
+If the input is already a Yggdrasill project needing a single-layer → two-layer profile upgrade, run `ygg migrate <worldbook-dir> --dry-run`, confirm, drop `--dry-run`, then re-run `ygg check` and `ygg format --check`.
 
-## 步骤
+## Steps
 
-### 1. 解包取证
+### 1. Unpack & Inspect
 
-运行随包零依赖脚本（从外部项目 `cwd` 调用时传入脚本实际路径）：
+Run the zero-dependency bundled script (pass its actual path from external project `cwd`):
 
 ```sh
-node <ygg-migrate-skill目录>/scripts/unpack-card.mjs <原卡或世界书文件...> -o <项目目录>/来源资料/原卡拆包
+node <ygg-migrate-skill-dir>/scripts/unpack-card.mjs <card-or-lorebook...> -o <project>/来源资料/原卡拆包
 ```
 
-读取 `manifest.json`、`greetings.md`、`lorebook/index.json`，判定原卡形态（轻量单角、长篇多期 EJS 或 MVU 强系统数值卡），核对条目数、启停状态与六项特征标记（`hasEjs`/`hasMvu`/`hasTavernHelper`/`hasRegexScripts`/`hasHtmlUi`/`isMultiCharacter`）。
+Read `manifest.json`, `greetings.md`, and `lorebook/index.json` to classify card type (lightweight single-character, long multi-stage EJS, or MVU stat-heavy) and verify counts, enabled flags, and six feature flags (`hasEjs`/`hasMvu`/`hasTavernHelper`/`hasRegexScripts`/`hasHtmlUi`/`isMultiCharacter`).
 
-**完成标准**：核心字段、开场白、世界书与扩展脚本完整落盘，`manifest.json` 计数与标记已核对。
+**Done when**: Core fields, greetings, lorebook, and scripts are unpacked with `manifest.json` counts and flags verified.
 
-### 2. 全量盘点
+### 2. Full Inventory
 
-通读 `card-core.md`、`lorebook/index.json`、关键条目与 `scripts/`，写入 `作者资料/迁移/原卡盘点与方案.md`：
+Read `card-core.md`, `lorebook/index.json`, key entries, and `scripts/`, then write `作者资料/迁移/原卡盘点与方案.md`:
 
-- **全量去向分类**：逐项标明保留迁移、结构改写或弃用（含理由），杜绝静默丢弃；旧 HTML/CSS 状态栏若具鲜明视觉风格需求，摘录「外观复现建议」交后续 `ygg-theme` 以 `<项目目录>/外观/` 复现。
-- **最小合规默认方案**：针对缺失的必填结构（纪年、事件树、地点树）给出最小合法默认。
-- **待作者拍板分岔**：列明多开场白映射、是否补写背景、停用条目纳排等裁决项。
+- **Complete disposition**: Mark every item as keep/migrate, restructure, or deprecate (with reason) — zero silent drops. If legacy HTML/CSS status panels carry distinctive visual styling worth keeping, add a "Theme Recreation Notes" section for `ygg-theme` (`<project>/外观/`).
+- **Minimal compliant defaults**: Propose minimal legal defaults for missing required structures (calendar, event tree, location tree).
+- **Creator decision points**: List multi-greeting mapping, optional lore expansion, and disabled-entry inclusion/exclusion.
 
-**完成标准**：引导模式停下等拍板再进第 3 步；自动模式取忠实原卡最小方案并记录待复核项。
+**Done when**: Guided mode pauses for sign-off before Step 3; auto mode takes faithful minimal defaults and logs review items.
 
-### 3. 提取归并
+### 3. Extract & Merge
 
-对照 [参考规范](references/概念映射与拆解规则.md) 分批读取 `lorebook/entries/`，清洗 EJS/HTML/MVU 语法、宏残片、25 禁用词、破折号与包裹标签，产出：
+Read `lorebook/entries/` in batches per [card-mapping-and-extraction.md](references/card-mapping-and-extraction.md), strip EJS/HTML/MVU syntax, macro remnants, 25 banned terms, em-dashes, and wrapper tags, and produce:
 
-1. **`作者资料/通读/` 五份全局总账**（坐标写 `原卡拆包/<相对路径>:L起-L止`）：`世界体系汇总.yaml`、`人物总名单与分期方案.yaml`、`全书年表与因果事件表.yaml`（长篇/多期/EJS 落实事件树五条红线 + **4 条机械拆分测试**：反事实独立成败、核心参与者正交、跨日跨地必拆、单焦点分支，及 **世界事件默认 `核心参与者: []`**）、`if分岔与开局提案.yaml`、`待作者拍板清单.md`。
-2. **`作者资料/迁移/迁移映射表.yaml`**：100% 覆盖原卡核心字段、全部启用/停用条目与扩展脚本。
-3. **`作者资料/迁移/原卡开场白.yaml`**：清洗后纯正文与原索引映射，供 `ygg-pack` 复用。
+1. **Five global ledgers under `作者资料/通读/`** (coordinates as `原卡拆包/<rel-path>:Lstart-Lend`): `世界体系汇总.yaml`, `人物总名单与分期方案.yaml`, `全书年表与因果事件表.yaml`, `if分岔与开局提案.yaml`, and `待作者拍板清单.md`.
+   For long/multi-stage/EJS cards, enforce the 5 event-tree redlines + **4 mechanical split tests** (counterfactual independent outcome, orthogonality, cross-day/cross-location, single-focus branch) and keep **world events default `核心参与者: []`**.
+2. **`作者资料/迁移/迁移映射表.yaml`**: 100% coverage of core card fields, every enabled/disabled lorebook entry, and extension scripts.
+3. **`作者资料/迁移/原卡开场白.yaml`**: Cleaned pure prose greetings mapped to original indices for `ygg-pack`.
 
-**完成标准**：五份总账与两份迁移文件落盘，映射覆盖 100%，待迁正文无旧脚本/宏残片/25 禁用词/破折号/包裹标签，未把保留字 `玩家` 写入 ID/核心参与者/预设变化/门槛。
+**Done when**: All five ledgers and both migration files exist, coverage is 100%, extracted prose is clean of scripts/macros/25 banned terms/em-dashes/wrapper tags, and reserved word `玩家` does not appear in IDs, `核心参与者`, preset changes, or gates.
 
-### 4. 出口门禁
+### 4. Exit Gate
 
-复核映射总数与 `lorebook/index.json` 一致、长篇卡事件表通过 4 条机械拆分测试与核心参与者最小化、忠实原卡（`mes_example` 提炼标明来源不冒充原台词）、坐标可精准回查。
+Verify mapping count matches `lorebook/index.json`, long-card event tables pass the 4 mechanical split tests and `核心参与者` minimization, fidelity is preserved (`mes_example` labeled explicitly, never disguised as canonical quotes), and coordinates resolve accurately.
 
-通过后呈报：迁移摘要 + 视觉复现建议（如有）+ 弃用与待拍板清单 + 下一步建议（`ygg-foundation` 或交 `ygg-guide`）。
+Report: migration summary + theme recreation notes (if any) + deprecated/open-decision list + next step (`ygg-foundation` or `ygg-guide`).

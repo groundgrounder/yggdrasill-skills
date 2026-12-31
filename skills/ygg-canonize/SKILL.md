@@ -1,56 +1,57 @@
 ---
 name: ygg-canonize
-description: 导入聊天记录：从外部 .jsonl 聊天记录提取事件与人物变化并经确认写入世界书时使用。
+description: Extract new events and character changes from external SillyTavern .jsonl chat logs and merge them into the Worldbook after approval.
 ---
 
-# 导入聊天记录
+# Import Chat History
 
-> 本技能依赖随包离线 Node 脚本，适用于具备终端执行能力的外部 Agent。
+> Requires terminal access to run the bundled offline Node script.
 
-面向作者端离线处理外部 SillyTavern `.jsonl` 聊天记录（区别于玩家端卡内即时「续章导出」）：去噪提炼、冲突消歧、旧存档兼容评估，经作者明确拍板后写入正本 `世界书/` 与 `卡面.yaml`。4 类导入模式表、两层角色组模板、降级规则、消歧清单、A/B/C 判据与拍板模板见 [导入规范与兼容矩阵](references/导入规范与兼容矩阵.md)。
+Offline creator workflow for external SillyTavern `.jsonl` chat logs (distinct from in-card player "continuation export"): denoise, resolve conflicts, assess old-save compatibility, and merge into `世界书/` and `卡面.yaml` only after explicit creator sign-off.
+See [Import Rules & Compatibility Matrix](references/import-rules-and-matrix.md) for the 4 import modes, two-layer group template, downgrade rules, conflict checklist, A/B/C criteria, and sign-off template.
 
-## 执行步骤
+## Steps
 
-### 1. 去噪抽取
+### 1. Denoise & Extract
 
-运行随包零依赖脚本（外部项目 `cwd` 传入脚本实际路径）：
-
-```sh
-node <ygg-canonize-skill目录>/scripts/extract-chat.mjs <chat.jsonl> --worldbook <世界书目录> --json
-```
-
-截取区间加 `--from <N>`、`--to <N>`；大记录加 `--out <暂存文件路径>`。
-- **非世界树聊天硬拦截**：缺有效世界树记录时脚本以退出码 `2` 与 `canonize.plain_blocked` 拦截。此时停下询问作者是否按纯文本降级；仅获确认后才加 `--allow-plain` 重跑并逐项核定纪年、地点与角色。
-- 完成标准：取得去噪 `turns`、最新状态摘要（若为世界树记录）、世界书索引与初步冲突/兼容预告。
-
-### 2. 模式策划
-
-过**去噪漏斗**（剔除思考块/命令标签/寒暄水字）后，归入 4 类导入模式：
-1. **续章固化**：`历史/开局方案/{id}.yaml` 与 `卡面.yaml` `按方案.{id}`。
-2. **事件分支导入**：新增预设事件/角色位置或扩 `按分支`；严守 **4 条机械拆分测试**与**核心参与者最小化**（世界事件通常 `[]`）。
-3. **角色档案导入**：新角色收编为两层角色组（`角色组.yaml` + 组级 `基本信息.txt` + 默认 `角色印象.txt`）；既有角色新分期按增量规则编写。
-4. **世界设定增补**：新地点/装备/技能/势力条目；改 `设定/` 单列为设定级。
-
-完成标准：拟导入项无禁用词、破折号与状态越界，通过 4 条机械拆分测试与核心参与者最小化复核。
-
-### 3. 冲突检测
-
-结合脚本结果与 `ygg trace`/`ygg check` 基线核查撞 ID、跨组别名重复、时间因果矛盾（不用 `none` 表先后）与引用缺失越界，并给出 **A/B/C 级旧存档兼容预告**。
-
-### 4. 作者拍板硬停（红线）
-
-写入任何 `世界书/` 或 `卡面.yaml` 前必须停下呈报完整提案（导入清单、冲突消歧方案、旧存档兼容预告），**获作者明确确认后才写入**。
-
-### 5. 写入收口
-
-按 `ygg-edit` 按级编辑矩阵留基线写入后验证：
+Run the zero-dependency bundled script (pass actual path from external `cwd`):
 
 ```sh
-ygg check <世界书目录>
-ygg format <世界书目录> --check
-# 结构级按需补跑：ygg trace / ygg if / ygg preview
+node <ygg-canonize-skill-dir>/scripts/extract-chat.mjs <chat.jsonl> --worldbook <worldbook-dir> --json
 ```
 
-`ygg format --write` 后重跑 `ygg check`。改 `卡面.yaml` 或新增开局方案时提醒交 `ygg-pack` 打包与四项核对（升级引擎时传 `--compatible <64位旧程序指纹>`）。
+Slice turns with `--from <N>` / `--to <N>`; write large outputs with `--out <staging-file>`.
+- **Non-Yggdrasill chat hard stop**: Without valid Yggdrasill turns, the script exits `2` with `canonize.plain_blocked`. Stop and ask whether to downgrade to plain-text extraction; only after approval re-run with `--allow-plain` and confirm calendar dates, locations, and characters manually.
+- Done when: Denoised `turns`, latest state summary (if Yggdrasill chat), Worldbook index, and preliminary conflict/compatibility preview are ready.
 
-**出口门禁**：相对基线 `ygg check` 0 新增错误、`format --check` 通过、相关 `if`/`preview` 符合预期，呈报最终改动清单与打包建议。
+### 2. Plan Import Mode
+
+After the **denoise funnel** (strip thinking blocks, command tags, and filler), classify into 4 modes:
+1. **Continuation snapshot**: `历史/开局方案/{id}.yaml` and `卡面.yaml` `按方案.{id}`.
+2. **Event / branch import**: New preset events, perspectives, or `按分支` additions; enforce **4 mechanical split tests** and **minimized `核心参与者`** (world events usually `[]`).
+3. **Character / stage profile import**: Admit new characters as two-layer groups (`角色组.yaml` + group-level `基本信息.txt` + default `角色印象.txt`); add new stages for existing groups as deltas.
+4. **World lore additions**: New locations, equipment, skills, or factions; treat `设定/` edits as Schema tier.
+
+Done when: Proposed entries have zero banned terms, em-dashes, or boundary leaks, and pass the 4 mechanical split tests and `核心参与者` minimization.
+
+### 3. Conflict Detection
+
+Combine script output with `ygg trace`/`ygg check` baseline to catch ID collisions, cross-group alias duplicates, timeline/causality contradictions (never `none` for ordering), and missing references. Prepare the **A/B/C old-save compatibility preview**.
+
+### 4. Creator Sign-Off Hard Stop (Redline)
+
+Before writing any file in `世界书/` or `卡面.yaml`, stop and present the full proposal (import list, conflict resolutions, old-save compatibility preview). **Write only after explicit creator confirmation.**
+
+### 5. Write & Verify
+
+Save following `ygg-edit` tier rules against the baseline, then verify:
+
+```sh
+ygg check <worldbook-dir>
+ygg format <worldbook-dir> --check
+# Structural edits also run: ygg trace / ygg if / ygg preview
+```
+
+Re-run `ygg check` after `ygg format --write`. If `卡面.yaml` or opening plans changed, remind the creator to run `ygg-pack` and its four-point check (passing `--compatible <64-hex-old-fingerprint>` on compatible engine upgrades).
+
+**Exit gate**: 0 new `ygg check` errors over baseline, `format --check` passes, relevant `if`/`preview` match expectations; report final changes and packaging reminder.

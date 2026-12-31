@@ -1,28 +1,31 @@
 ---
 name: ygg-scenes
-description: 事件正文：结构锁定后补实事件经过、角色位置与原台词并校准上下文预算时使用。
+description: Flesh out event narratives, character perspectives, and verbatim canonical dialogue, then calibrate context budgets.
 ---
 
-# 事件正文
+# Event Scenes
 
-世界构筑第 4b 层：横向写事与摘录台词，两遍读法的第二遍落地。按坐标回查 `作者资料/通读/分卷/` 与 `来源资料/` 原文。可见性隔离表、分支覆盖与角色位置合并对比、状态分工、原台词细则与红线见 [事件正文字段与红线](references/事件正文字段与红线.md)。
+Worldbuilding Layer 4b: horizontal scene detail and dialogue extraction (Pass 2 of two-pass reading). Re-verify coordinates in `作者资料/通读/分卷/` and `来源资料/`.
+See [Scene Fields & Redlines](references/scene-fields-and-redlines.md) for visibility isolation, branch override vs. perspective merge, state-field division, canonical quote rules, and redlines.
 
-命令行优先 `ygg <命令>`（未入 `PATH` 时用 `node <世界树仓库>/cli/ygg.mjs <命令>`）。
+Prefer `ygg <cmd>` (or `node <yggdrasill-repo>/cli/ygg.mjs <cmd>` when off `PATH`).
 
-## 步骤
+## Steps
 
-1. **分批补实事件正文**：回查原文补实 `事件概要`、`公开信息`、`隐秘信息`、条件文本、`分支结果` 与按需的分支专属四字段。严守候选可见性防剧透（结局不入顶层 `公开信息`）与防回弹（无关剧情另建事件），复核 `事件串.概述` 无剧透、事件名中性。每批过 `ygg check` 与 `ygg format --check` 即保存。
-2. **补实角色位置**（`历史/事件/{事件ID}/角色/{角色组ID}.txt`）：填写 `角色概要`、`角色定位`、`介入条件`、`角色知情`、`主观记忆`、`按分支`、`事件触发语料`。触发线索放 `介入条件` 或 `触发情境`（不放 `角色知情`）；已入 `知识` 的长期事实不在 `角色知情` 重复。
-3. **逐字摘录原台词**：抄入实际说话角色的 `候选台词`（排在自拟之前），同步写台词级 `作者资料/出处/`（含 `事件ID`, `角色组ID`, `台词`, `来源`），静态正文不写确认状态与出处。原作已有适用台词时不再另写同义句；无适用台词才按档案表达规律自拟。
-4. 按需润色第 2 层留简的条目正文。
+1. **Enrich event scenes in batches**: Fill `事件概要`, `公开信息`, `隐秘信息`, condition texts, `分支结果`, and optional branch-specific four-field overrides.
+   Enforce candidate visibility to prevent spoilers (keep outcomes out of top-level `公开信息`), prevent scope creep (create new events for unrelated beats), verify `事件串.概述` has no spoilers, and keep event names neutral. Save after `ygg check` and `ygg format --check` pass per batch.
+2. **Enrich character perspectives** (`历史/事件/{eventID}/角色/{groupID}.txt`): Fill `角色概要`, `角色定位`, `介入条件`, `角色知情`, `主观记忆`, `按分支`, and `事件触发语料`. Put trigger cues in `介入条件` or `触发情境` (not `角色知情`); do not repeat long-term facts already stored in `知识`.
+3. **Quote canonical lines verbatim**: Place quotes into the actual speaker's `候选台词` before author-written lines, and log citations in `作者资料/出处/` (`事件ID`, `角色组ID`, `台词`, `来源`).
+   Never put confirmation status or citations in static text. Do not write redundant paraphrases when a canonical quote fits; compose new lines from the stage profile only when none exists.
+4. Polish any terse Layer-2 entry prose as needed.
 
-**完成标准**：目标批次的事件、角色位置与台词出处全部回查并保存。
+**Done when**: All target-batch events, character perspectives, and quote citations are verified and saved.
 
-## 出口门禁
+## Exit Gate
 
-- 完整 `ygg check <世界书目录>` 0 新增错误，`ygg format --check` 通过（`--write` 后重跑 `check`）。
-- **台词与上下文校准**：运行 `ygg tree <世界书目录> --stats-only` 核查原台词占比；运行 `ygg context <世界书目录> --plan <方案ID> --location <地标ID> --present <角色组ID>...` 实测开局与拥挤场景体量，按需调优 `yggdrasill.yaml`。
-- 人工复核有记录：五槽对照、候选/已确认可见性、越界清单与说话人归属。
-- 引导模式等作者拍板；自动模式取保守方案记入待复核清单。
+- Full `ygg check <worldbook-dir>` returns 0 new errors; `ygg format --check` passes (re-run `check` after `--write`).
+- **Quote & budget calibration**: Run `ygg tree <worldbook-dir> --stats-only` to check canonical quote share, and `ygg context <worldbook-dir> --plan <planID> --location <landmarkID> --present <groupID>...` on opening and crowded scenes; tune `yggdrasill.yaml` as needed.
+- Record manual reviews: five-slot check, candidate vs. confirmed visibility, boundary leaks, and speaker attribution.
+- Guided mode pauses for creator sign-off; auto mode records conservative defaults for review.
 
-通过后呈报：产出摘要（已补实事件数、摘录台词数）+ 检查与校准结果 + 人工复核记录 + 待拍板项 + 下一步建议（可直接写作或扮演；需导出酒馆卡时再衔接 `ygg-theme` 与 `ygg-pack`）。
+Report: summary (events fleshed out, quotes extracted) + check & calibration results + manual review notes + open decisions + next step (start Writing or Roleplay; chain `ygg-theme`/`ygg-pack` only for ST export).

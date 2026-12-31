@@ -1,134 +1,127 @@
-# 聊天记录导入规范
+# Import Rules & Compatibility Matrix
 
-本参考页供 `导入聊天记录`（`ygg-canonize`）独立自包含查阅，覆盖 4 类导入模式保存表、自建玩家两层角色组骨架模板、非世界树 `.jsonl` 拦截降级规则、冲突消歧清单、旧存档 A/B/C 级兼容判据、作者拍板硬停模板及与卡内「续章导出」分工对比。
+Self-contained reference for **Import Chat History** (`ygg-canonize`), covering the 4 import modes, two-layer custom-player group template, non-Yggdrasill `.jsonl` downgrade rules, denoise/conflict checklist, A/B/C old-save compatibility, creator sign-off template, and comparison with in-card continuation export.
 
-- 写作规范见主仓 [`docs/写作规范.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/写作规范.md)。
-- 角色规范见主仓 [`docs/02-角色.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/02-角色.md)。
-- 事件规范见主仓 [`docs/03-事件.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/03-事件.md)。
-- 酒馆适配规范见主仓 [`docs/06-酒馆适配.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/06-酒馆适配.md)。
+- Specs: [`docs/写作规范.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/写作规范.md), [`docs/02-角色.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/02-角色.md), [`docs/03-事件.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/03-事件.md), [`docs/06-酒馆适配.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/06-酒馆适配.md).
 
-## 1. 4 类导入模式
+## 1. Four Import Modes
 
-| 模式 | 适用场景 | 保存目标路径 | 关键规范与防呆 |
+| Mode | Use Case | Target Paths | Rules & Guardrails |
 |---|---|---|---|
-| **模式 1 · 续章固化** | 把一段扮演进度整理为可复玩的新起点 | `历史/开局方案/{方案ID}.yaml`<br>`卡面.yaml`（`按方案.{方案ID}`） | 方案 `历史选择` 仅引用 `开局选项.yaml` 已声明项且事件最晚终点 ≤ 开局时间起点；`按方案.{方案ID}` 可选覆写 `开场白`、`开场命令`、`可选在场`、`必需角色组` 与方案级默认 `玩家`（支持指向新收编角色组的扮演模式）；`开场白` 保持纯正文不含 `<命令>` 块 |
-| **模式 2 · 剧情事件与分支导入** | 把实玩高光新剧情或分岔结果整理为事件树节点 | `历史/事件/{事件ID}/事件.txt`<br>`历史/事件/{事件ID}/角色/{组}.txt`<br>`作者资料/出处/`（可选） | 过 **4 条机械拆分测试**（反事实独立成败 / 核心参与者正交 / 跨日跨地必拆 / 单焦点分支）；**核心参与者最小化**（世界事件通常 `[]`）；个人遭遇多用 `条件确认`；既有事件扩分支时，角色位置用 `按分支` 覆写 `角色概要`/`角色定位`、追加 `角色知情`/`主观记忆`；实玩台词按作者确认口径标注原创出处 |
-| **模式 3 · 角色与分期档案导入** | 收编自建玩家/原创 NPC，或为既有角色补充成长后的新时期 | 新组写 `角色/{组}/角色组.yaml` + `角色/{组}/基本信息.txt` + `角色/{组}/档案/{默认ID}/角色印象.txt`<br>新分期写 `角色/{组}/档案/{新ID}/{角色印象.txt, 基本信息.txt?}` | 新组默认采用 `v0.7.0+` 两层 `基本信息.txt`；既有组增分期时有组级基线则只写增量 `基本信息.txt`（无变化省整文件）；`初始能力` 沿 `前置档案` 继承覆写，`初始装备` 逐期显式登记；非默认档案 `生效条件` 必含正向 `事件确认` 或 `世界线` 且不引用自身赋予的状态 |
-| **模式 4 · 世界设定与条目增补** | 收编扮演中诞生的新地点、装备、技能、势力或补充声明 | `<条目库>/**/{条目ID}.txt`<br>（按需）`设定/*.yaml` | 条目按库分法保存，不含某人当前持有或所在动态状态；确需改 `设定/`（如新剧情标记或词表）时定级为**设定级**，按 `局部修订`（`ygg-edit`）先做反向影响排查 |
+| **Mode 1 · Continuation snapshot** | Freeze a play session as a replayable starting point | `历史/开局方案/{planID}.yaml`<br>`卡面.yaml` (`按方案.{planID}`) | `历史选择` cites declared `开局选项.yaml` items ending ≤ opening start. `按方案.{planID}` overrides `开场白`, `开场命令`, `可选在场`, `必需角色组`, and default `玩家`; keep `开场白` pure prose (no `<命令>`) |
+| **Mode 2 · Events & branches** | Promote highlight scenes or divergent turns into event nodes | `历史/事件/{eventID}/事件.txt`<br>`历史/事件/{eventID}/角色/{group}.txt`<br>`作者资料/出处/` (opt) | Enforce **4 mechanical split tests** and **minimized `核心参与者`** (world events usually `[]`). Prefer `条件确认` for personal encounters. On existing events, `按分支` overrides `角色概要`/`角色定位` and appends `角色知情`/`主观记忆` |
+| **Mode 3 · Characters & stage profiles** | Admit custom player / original NPC or add new stage for existing character | New: `角色/{group}/角色组.yaml` + `角色/{group}/基本信息.txt` + `档案/{default}/角色印象.txt`<br>Stage: `档案/{newID}/{角色印象.txt, 基本信息.txt?}` | Use two-layer `基本信息.txt` by default; stage deltas omit unchanged fields. `初始能力` inherits along `前置档案`; `初始装备` explicit per stage. Non-default `生效条件` requires positive `事件确认` or `世界线` |
+| **Mode 4 · World lore additions** | Admit new locations, gear, skills, factions, or declarations | `<lib>/**/{entryID}.txt`<br>(opt) `设定/*.yaml` | Follow library layout; omit runtime ownership/location state. Any `设定/` edit is Schema tier (run reverse-dependency probe per `ygg-edit`) |
 
-## 2. 自建玩家两层角色组收编骨架模板
+## 2. Two-Layer Custom-Player Character Group Template
 
-新收编角色默认使用两层基本信息结构（单版本角色组**不写** `默认版本` 与档案项 `适用版本`；跨组别名前先核重，禁用单字别名）：
+Single-variant groups omit `默认版本` and `适用版本`; verify alias uniqueness (≥ 2 chars, no single-char aliases):
 
 ```yaml
-# 角色/{角色组ID}/角色组.yaml
-显示名: <角色显示名>
-角色包: <已声明角色包>
-分类: <已声明角色分类>
+# 角色/{groupID}/角色组.yaml
+显示名: <display name>
+角色包: <declared pack>
+分类: <declared category>
 默认启用: false
 初始化方式: 显式确认
-初始所在: <已声明地点ID> # 可选，无合适地点时省略
+初始所在: <declared locationID> # optional
 档案:
   - 档案ID: 初始
     默认: true
-    # 初始能力 / 初始装备按实玩与世界书声明显式填写
+    # declare 初始能力 / 初始装备 explicitly per play & schema
 ```
 
 ```yaml
-# 角色/{角色组ID}/基本信息.txt（组级公共基线）
-姓名: <角色姓名>
-性别: <性别>
-出生年: <合法纪年> # 不确定时省略，避免写“N岁”
-种族: <种族>
-出身: <出身背景，不越界写当前职位或关系>
+# 角色/{groupID}/基本信息.txt (group-level baseline)
+姓名: <name>
+性别: <gender>
+出生年: <valid date> # omit if uncertain; never write "N岁"
+种族: <species>
+出身: <plain origin sentence, no current office/relationships>
 稳定体貌:
   特征:
-    - <遮住名字也能认出的体貌特征>
+    - <distinctive trait>
 能力特征:
   特征: []
   技能补充: []
 ```
 
 ```yaml
-# 角色/{角色组ID}/档案/初始/角色印象.txt
+# 角色/{groupID}/档案/初始/角色印象.txt
 核心身份:
-  - <核心身份短语>
+  - <core identity phrase>
 行为准则:
-  - <遇事如何做>
+  - <actionable rule>
 价值优先:
-  - <看重什么>
+  - <top priority>
 表达规律:
-  自称与称呼: <具体说法>
-  口头特征: [] # 每项不超过 8 字
+  自称与称呼: <observable phrasing>
+  口头特征: [] # each item <= 8 chars
 通用反应:
-  - 初次见面: <具体表现>
+  - 初次见面: <concrete action>
 表现禁区:
-  - 不<明确行为边界>
+  - 不<explicit guardrail>
 ```
 
-> 既有角色组新增分期档案时：在 `角色组.yaml` 的 `档案` 列表追加新项（`默认: false`、`前置档案: <前一期ID>`、`生效条件: {事件确认: {事件ID: ..., 分支ID: ...}}`）；若组根已有 `基本信息.txt`，分期目录仅写发生变化的增量字段，清空可选列表写 `[]`，无变化直接省略分期 `基本信息.txt`。
+> Adding a new stage to an existing group: append an item to `档案` (`默认: false`, `前置档案: <prevID>`, `生效条件: {事件确认: {事件ID: ..., 分支ID: ...}}`). Write only changed delta fields in stage `基本信息.txt` (use `[]` to clear optional lists; omit file if unchanged).
 
-## 3. 非世界树 `.jsonl` 降级规则
+## 3. Non-Yggdrasill `.jsonl` Downgrade Rules
 
-- **默认拦截**：`scripts/extract-chat.mjs` 扫描轮次 `variables[swipe].世界树`、`variables.世界树`、`extra.世界树`（及 `data.世界树`）中的合法世界树运行清单与本局快照。若整份记录无任何有效世界树轮次（`isYggdrasillChat === false`）且未显式传入 `--allow-plain`，脚本以退出码 **`2`** 中止并返回错误码 **`canonize.plain_blocked`**。
-- **人工确认后再降级**：代理遇到 `canonize.plain_blocked` 时先停下告知作者该文件缺少结构化本局状态，询问是否按纯文本聊天记录降级抽取（获确认后再附加 `--allow-plain`）。
-- **降级后补齐义务**：经作者确认传入 `--allow-plain` 后，脚本输出 `mode: "plain"` 与去噪后的 `turns[]`。因缺少结构化时间/地点/变量快照，代理须在提案阶段显式向作者确认：对应纪年日期、归属世界线、涉及角色与地点映射，以及是否需要新建或修订事件门槛。
+- **Default block**: `scripts/extract-chat.mjs` inspects `variables[swipe].世界树`, `variables.世界树`, `extra.世界树`, and `data.世界树`. When `isYggdrasillChat === false` and `--allow-plain` is omitted, it exits **`2`** with **`canonize.plain_blocked`**.
+- **Confirm before downgrade**: Pause, explain the file lacks structured session state, and ask whether to proceed as plain-text extraction (`--allow-plain`).
+- **Manual fill obligation**: Plain mode outputs `mode: "plain"` with denoised `turns[]`. Confirm calendar dates, worldline, character/location mappings, and event gates explicitly with the creator in the proposal.
 
-## 4. 去噪消歧清单
+## 4. Denoise & Conflict Checklist
 
-### 去噪漏斗
+### Denoise Funnel
+1. **Automatic script stripping**: Removes `<think>`, `<thinking>`, `<thought>`, `<reasoning>`, `<comment>`, `<命令>`, `<style>`, and `<script>` blocks and collapses whitespace.
+2. **Semantic filtering**: Drop small talk, redundant confirmations, pure ornament, and zero-consequence wandering; every promoted event must pass ≥ 1 of 3 admission checks (changes/profile switch, causal prerequisite, highlight).
+3. **Text compliance**: Remove all 25 `FORBIDDEN_TERMS`, non-quote em-dashes (`—`/`―`), cliché warnings, and boundary leaks (`关系、婚姻、家系、职位、资产、持有物、伤势、当前穿着、能力的取得与丧失、当前所在`).
 
-1. **脚本级自动剥离**（与 `core/canonize.mjs` 语义一致）：剥离 `<think>`、`<thinking>`、`<thought>`、`<reasoning>`、`<comment>`、`<命令>`、`<style>`、`<script>` 标签块并归并多余空白。
-2. **语义级人工筛滤**：丢弃日常寒暄、重复确认、纯感官修辞、无因果后果的闲逛流水账；每条拟转正事件须至少满足三问之一（触发 `变化` 或档案切期 / 下游真实因果前提 / 可复玩高光节点）。
-3. **文本合规清理**：剔除全部 25 个 `FORBIDDEN_TERMS` 禁用词、非原台词破折号（`—` / `―`）、陈旧写法与本局状态越界断言（关系、婚姻、家系、职位、资产、持有物、伤势、当前穿着、能力的取得与丧失、当前所在）。
+### Conflict Checks
 
-### 冲突消歧检查项
-
-| 冲突类别 | 识别方式 | 推荐消歧方案 |
+| Category | Detection | Resolution |
 |---|---|---|
-| **撞 ID** | `extract-chat.mjs --worldbook` 报告 `custom_player_conflict` / `dynamic_event_id_conflict` | 改为世界内区分度更高的短语 ID；或将同节点动态事件合并为既有预设事件的新分支 |
-| **跨组别名重复** | 扫描 `角色/*/角色组.yaml` 的 `显示名` 与 `别名` | 保留不重复的主称呼，改写重复别名（禁用单字别名） |
-| **时间轴与因果矛盾** | `ygg check` 抽样、`ygg if` 推演与人工核对窗口/门槛 | 调整事件 `触发时间` 精度或拆分为独立分支；时间先后用窗口表达（`none` 仅用于终身排斥） |
-| **引用缺失** | 新增事件/档案引用了未声明的地点、装备、技能、剧情标记或变量 | 先走模式 4 补齐条目或声明；无须建档的临时地名保留在文本描述，结构字段 `地点` 留空 `[]` |
+| **ID collision** | `custom_player_conflict` / `dynamic_event_id_conflict` | Pick a more distinct ID or fold into a branch of the existing event |
+| **Cross-group alias** | Scan `显示名` and `别名` in `角色/*/角色组.yaml` | Keep unique primary label; rename duplicate alias (≥ 2 chars) |
+| **Timeline/causality** | `ygg check` sampling, `ygg if`, manual review | Adjust precision or split branch; never use `none` for ordering |
+| **Missing references** | Referenced location/gear/skill/flag/var undeclared | Create via Mode 4 first, or keep ephemeral places in prose with `地点: []` |
 
-## 5. 旧存档 A/B/C 级兼容判据矩阵
+## 5. Old-Save A/B/C Compatibility Matrix
 
-面向已发布且存在玩家旧存档的世界树角色卡（`卡ID` 不变），导入前必须预告本次改动触发的兼容级别：
-
-| 级别 | 触发条件 | 玩家旧存档体验 | 导入建议 |
+| Tier | Trigger | Player Experience | Guidance |
 |---|---|---|---|
-| **A 级（自动兼容）** | 仅新增开局方案、追加未到期的未来事件、增补公共条目，或仅改纯文本措辞；全聊试重放 0 差异 | 载入直接无感放行，历史轮次不改写 | 优先策略；适合日常增量导入与续章固化（不新增角色组时） |
-| **B 级（纯增补待升级）** | 仅在 `开局.角色组`（如收编新角色组）或 `世界.剧情标记` 新增默认键，原有快照与历史 100% 不变 | 弹出升级确认，玩家确认后保留历史进度升级并继续扮演 | 收编自建玩家或新增配角时的标准预期，拍板清单中明示 |
-| **C 级（破坏性冲突）** | 改写任何既有 ID、删除角色组或剧情标记、新增早于旧局开局时间的过去事件并改变封卷历史、修改既有事件分支变化 | 旧存档锁定只读并列出冲突轮次，需开新档 | **高危警告**：拍板清单重点标红，必要时建议改为独立衍生卡或延后到大版本发版 |
+| **A (auto-compatible)** | New plan, future events past opening, new entries, or pure prose edits; 0 replay diff | Seamless continue | Preferred for routine imports |
+| **B (additive upgrade)** | New default keys only in `开局.角色组` or `世界.剧情标记`; snapshots identical | Prompts player to confirm & upgrade | Standard expectation when admitting new character groups |
+| **C (breaking, read-only)** | Renamed IDs, deleted groups/flags, past events altering sealed history, edited branch changes | Locked read-only; requires new chat | **High-risk warning**: highlight in sign-off; consider a spin-off card or major release |
 
-## 6. 作者拍板硬停模板
+## 6. Creator Sign-Off Hard-Stop Template
 
-保存前按以下三段呈报并等待作者回复“确认保存”或给出修改意见：
+Present this summary and wait for explicit approval before writing to `世界书/` or `卡面.yaml`:
 
 ```markdown
-## 导入提案（待拍板，尚未写入世界书）
+## Import Proposal (Awaiting Approval — Nothing Written Yet)
 
-### 1. 拟导入清单
-- **模式 1 · 续章固化**：`历史/开局方案/<方案ID>.yaml`、`卡面.yaml`（`按方案.<方案ID>`）— <概要>
-- **模式 2 · 事件/分支**：`历史/事件/<事件ID>/...` — <概要、确认策略、核心参与者、4 条拆分复核结论>
-- **模式 3 · 角色/档案**：`角色/<角色组ID>/...` — <两层基线或增量分期概要>
-- **模式 4 · 设定/条目**：<条目或声明路径> — <概要>
+### 1. Planned Changes
+- **Mode 1 · Continuation**: `历史/开局方案/<planID>.yaml`, `卡面.yaml` (`按方案.<planID>`) — <summary>
+- **Mode 2 · Events/Branches**: `历史/事件/<eventID>/...` — <summary, policy, 核心参与者, 4-test result>
+- **Mode 3 · Characters/Stages**: `角色/<groupID>/...` — <baseline or delta summary>
+- **Mode 4 · Schema/Entries**: <paths> — <summary>
 
-### 2. 冲突消歧方案
-- [冲突项或“无冲突”] → 拟处置：<具体改名/合分支/补条目方案>
+### 2. Conflict Resolutions
+- [Conflict or "None"] → Planned fix: <rename / merge branch / add entry>
 
-### 3. 旧存档兼容预告
-- 预计兼容级别：**A / B / C 级**
-- 原因与影响：<具体触发点及对已发布旧存档的提示>
+### 3. Old-Save Compatibility Preview
+- Expected tier: **A / B / C**
+- Impact: <exact trigger & guidance for existing saves>
 
-请确认是否按上述方案保存，或指出需调整/删减的条目。
+Confirm to write, or specify items to revise or drop.
 ```
 
-## 7. 卡内续章导出分工对比
+## 7. Comparison With In-Card Continuation Export
 
-| 维度 | 卡内「续章导出」（玩家端） | `导入聊天记录`（`ygg-canonize`，作者端） |
+| Aspect | In-Card Continuation Export (Player) | Import Chat History (`ygg-canonize`, Creator) |
 |---|---|---|
-| **使用场景** | 玩家在酒馆桌面/手机端打完一段剧情，直接生成可续玩的衍生新卡 | 作者离线整理玩家/自己的 `.jsonl` 存档，精修后合回正本 `世界书/` |
-| **输入形态** | 当前正在扮演的单局世界树聊天 | 任意外部 `.jsonl`（含超长记录、截取轮次段，及经确认降级的非世界树聊天） |
-| **核心流程** | 模式 A 零模型续章固化 / 模式 B AI 轻量提炼自动补修 + 零 WASM 原地换核保留头像导出 `.png`/`.json` | `extract-chat.mjs` 去噪与冲突扫描 → 4 类模式深度策划 → 作者拍板硬停 → 按级编辑保存与 `ygg check`/`if`/`preview` 收口 |
-| **写回目标** | 纯内存导出新卡文件，不改动原卡与本地工程 | 直接修订作者本地正本 `世界书/` 与 `卡面.yaml` |
+| Audience | Players generating a playable sequel card right in SillyTavern | Creators merging external `.jsonl` logs into source `世界书/` |
+| Input | Current live Yggdrasill session | Any `.jsonl` (long logs, turn slices, approved plain logs) |
+| Target | Exports a new card in memory; leaves original untouched | Edits local source `世界书/` and `卡面.yaml` after approval |

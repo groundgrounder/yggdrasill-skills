@@ -1,66 +1,59 @@
-# 角色档案规范
+# Profile Fields & Redlines
 
-本参考页供 `角色档案`（`ygg-profile`）独立自包含查阅，覆盖 `基本信息.txt` 与 `角色印象.txt` 逐字段精写细则、切期与共享/镜像档案纪律、在场拥挤降级机制与完整措辞/格式红线。
+Self-contained reference for **Character Profiles** (`ygg-profile`), covering every field in `基本信息.txt` and `角色印象.txt`, two-layer inheritance, shared vs. mirrored profile rules, crowded-scene degradation, and validator term lists.
 
-## 1. 基本信息（`基本信息.txt`，正文字数预算 500 字）
+## 1. Basic Info (`基本信息.txt`, 500-Char Budget)
 
-档案中不写 `档案ID`，也不写年龄（**`档案.年龄` 提示同时拦截阿拉伯数字与中文数字，如“18岁”“二十岁”**）。以下字段属第四层，第五层只能在 `设定/文本规范.yaml` 的 `档案追加字段` 中追加可选字段。可选字段无内容时省略，清空组级可选列表时按以下增量规则写。
+Never write `档案ID` or numeric/Chinese ages (**`档案.年龄` flags both `18岁` and `二十岁`**). Layer 5 may only append optional fields via `设定/文本规范.yaml` `档案追加字段`. Omit empty optional fields.
 
-- **多期优先两层**。在 `角色/{组}/基本信息.txt` 写公共基线，分期 `角色/{组}/档案/{档案ID}/基本信息.txt` 只写增量，无变化时省略整个文件。组级文件可选，省略它则沿用每期必有完整 `基本信息.txt` 的单层模式。每份分期始终单独写 `角色印象.txt`。
-- **增量合并**。标量覆写，嵌套子字段递归合并，普通列表整表替换。可选列表写 `[]` 清空并从合并态删键。必填 `能力特征.特征` 写 `[]` 保留空列表。`能力特征.技能补充` 写 `[]` 清空基线并保留该键，否则按 `技能ID` 就地替换同 ID 的整项，并按增量顺序追加新技能。
-- **检查位置**。下表必填项与 500 字 `文本.长度` 预算均按每份分期的合并态核查，基线与增量不分别计字。单层角色组有两份及以上分期时，`档案.可上提基本信息` 在 `角色组.yaml` 给出提示。两层模式下，`档案.重复基线字段` 在分期增量中指出与组级基线相同的字段、子字段或同 `技能ID` 的补充条目。
+- **Prefer two-layer layout for multi-stage characters**: Put shared baseline in `角色/{group}/基本信息.txt` and keep stage files `角色/{group}/档案/{profileID}/基本信息.txt` delta-only (omit the file if unchanged). Without a group-root file, legacy single-layer mode requires a complete `基本信息.txt` per stage. Every stage always keeps its own `角色印象.txt`.
+- **Delta merge**: Scalars overwrite; nested maps merge recursively; normal lists replace. Optional lists set to `[]` delete the key from the merged view. Required `能力特征.特征: []` keeps an empty list. `能力特征.技能补充: []` clears baseline and keeps the key; otherwise items merge by `技能ID` in place and append new ones.
+- **Validation target**: Required fields and the 500-char `文本.长度` budget apply to the **merged view** per stage. Multi-stage single-layer groups emit `档案.可上提基本信息`; redundant fields in a two-layer delta emit `档案.重复基线字段`.
 
-| 字段 | 必填 | 写法与逐字段精写细则 |
+| Field | Req | Rules & Precision Guidelines |
 |---|---|---|
-| `姓名` | 是 | 单行文本；只写当期使用的姓名或对外化名本身，真名与其他称呼归 `角色组.yaml` 的 `别名` 或分期切换，不加括号注记 |
-| `称号` | 否 | 短语列表（禁句末标点）；只写本时期对外使用的称号/名号，**没有就省略，清空基线称号时用 `[]`（省略“无”）** |
-| `性别` | 是 | 单行文本 |
-| `出生年` | 否 | 按纪年书写；只有模糊范围或不确定时省略，不编造 |
-| `种族` | 是 | 单行文本；只写世界内的种族名称，不加括号堆叠拟态外观、伪装状态或规则说明（常态体貌归 `稳定体貌`） |
-| `出身` | 是 | 单行文本；用平实单句写世界内的籍贯或身世起点（前史留白直接写“来历未明。”），身份转变与经历交给事件，严禁借括号塞入当前关系、当前所在或给模型的场外禁令（防写歪禁令归 `角色印象.txt` 的 `表现禁区`） |
-| `稳定体貌` | 是 | 子字段，至少写一项：`发色发型`(文本)、`瞳色`(文本)、`体型`(文本)、`特征`(短语列表)。只写遮住名字也能认出、偏离默认印象的特征，不写“精致/白皙”等泛词；各时期体貌变化写入各自档案 |
-| `穿着习惯` | 否 | 文本列表；写“在什么场合偏好穿什么、为什么”，**偏好不等于当前穿着或持有**；涉及专属装备须写“持有并使用某物时……” |
-| `能力特征` | 是 | 子字段，两项都必填：`特征`(文本列表，可写 `[]`)、`技能补充`(列表，可写 `[]`，每项含 `技能ID` 及 `个体表现`/`个体限制` 至少一项)。写个人天赋、体质与当期施法/出手限制；**只写个人特质与限制，当前能力等级/已学技能名单/综合实力/公共技能正文归设定与变化表**；写了 `技能补充` 不等于已掌握该技能（路由仅在该技能对本角色可用时才输出对应项） |
+| `姓名` | Yes | Single-line text; write only the name or alias used in this stage. True names and alternate titles belong in `角色组.yaml` `别名` or stage switches — no parenthetical notes |
+| `称号` | No | Phrase list (no trailing punctuation); stage-current titles only. **Omit if none; use `[]` to clear baseline (never write "none")** |
+| `性别` | Yes | Single-line text |
+| `出生年` | No | Calendar format; omit if uncertain — never guess |
+| `种族` | Yes | Single-line text; write only the in-world species/race name with no parenthetical notes stacking mimicry, disguise states, or rule explanations (steady appearance goes in `稳定体貌`) |
+| `出身` | Yes | Single-line text; one plain sentence giving in-world origin or starting background (if unknown, write `来历未明。` / "Origin unknown."). Identity shifts and life events belong in events. Never stuff current relationships, current location, or out-of-character prohibitions in parentheses (guardrails belong in `角色印象.txt` `表现禁区`) |
+| `稳定体貌` | Yes | Subfields (at least 1): `发色发型`(text), `瞳色`(text), `体型`(text), `特征`(phrase list). Write distinctive markers only, no generic praise words |
+| `穿着习惯` | No | Text list: occasion-based dress preferences and why — **habits, not current worn attire or held items**; note "when carrying X…" if mentioning signature gear |
+| `能力特征` | Yes | Subfields (both required): `特征`(text list, may be `[]`), `技能补充`(list, may be `[]`; each has `技能ID` plus `个体表现` and/or `个体限制`). Personal traits & limits only — **omit current ranks, learned skill lists, overall power, and public skill prose** (`技能补充` displays only when the skill is actually usable) |
 
-## 2. 角色印象（`角色印象.txt`，正文字数预算 600 字）
+## 2. Character Voice & Persona (`角色印象.txt`, 600-Char Budget)
 
-**核心红线：完整台词留给事件角色位置。** 档案每轮进入上下文，写进档案的完整台词会被模型反复机械套用；完整台词只放入事件角色位置的 `事件触发语料.候选台词`。
+**Hard redline: keep full quoted lines inside event character perspectives.** Profiles inject every turn, so full lines inside profiles cause robotic repetition. Put verbatim quotes in `事件触发语料.候选台词`.
 
-| 字段 | 必填 | 写法与逐字段精写细则 | 建议条数 |
+| Field | Req | Rules & Precision Guidelines | Suggested Count |
 |---|---|---|---|
-| `核心身份` | 是 | 短语列表（禁句末标点）；本时期最稳定的身份感（“形容词+身份”），不放亲密倾向或一次性处境 | 1–3 |
-| `行为准则` | 是 | 文本列表；写可执行的处事顺序，不写“善良/冷静”等空泛评价 | 2–4 |
-| `价值优先` | 是 | 短语列表，从高到低排序，冲突时前者胜出 | 2–4 |
-| `表达规律` | 是 | 子字段，至少写一项：`自称与称呼`(文本)、`句式`(文本列表)、`语气变化`(情境列表，**只写怎么说**)、`场合差异`(情境列表)、`内外差`(文本列表)、`口头特征`(短语列表，**每项超过 8 字直接报错误 `档案.形态`**)。**落到具体说法**（把“温柔/冷淡/礼貌”替换为可观察措辞）；资料缺失自称/句式时在 `作者资料/` 列待补 | |
-| `通用反应` | 是 | 情境列表（单键映射 `情境: 表现`），**只写做什么**（与 `语气变化` 写怎么说分工明确）；仅属于某一次事件的反应写进该事件角色位置 | 2–5 |
-| `关系表现` | 否 | 情境列表；针对具名角色或亲密关系时，键写第二层关系阶段与场合（不用好感度等数值作条件）；**键只描述条件，不声明双方现状**；同一对象的言行写在同一条不重复；值写具体触发与收起情境，**不用“偶尔/有时”等频率词**；亲密场景写主动性、态度与节奏，**保留成年与自愿前提** | 1–5 |
-| `表现禁区` | 是 | 禁区列表（每项必须以“不”开头）；写模型最容易写歪的具体方向，通用规则归 `扮演准则/` 不在每份档案重复 | 1–4 |
+| `核心身份` | Yes | Phrase list (no trailing punctuation); stable "modifier + role" identity, no temporary situations | 1–3 |
+| `行为准则` | Yes | Text list; actionable decision order rather than vague labels ("kind", "calm") | 2–4 |
+| `价值优先` | Yes | Phrase list ordered highest to lowest (earlier wins conflicts) | 2–4 |
+| `表达规律` | Yes | Subfields (≥ 1): `自称与称呼`(text), `句式`(text list), `语气变化`(situation list, **how they speak**), `场合差异`(situation list), `内外差`(text list), `口头特征`(phrase list, **> 8 chars triggers `档案.形态` error**). Use observable phrasing; log missing source clues in `作者资料/` | — |
+| `通用反应` | Yes | Situation list (`situation: action`), **what they do** (distinct from `语气变化`). One-off event reactions belong in event perspectives | 2–5 |
+| `关系表现` | No | Situation list keyed by Layer-2 relationship stage & context (no numeric scores). **Keys describe conditions only, not current facts**. Group rules per target; **avoid frequency hedges** ("occasionally"/"sometimes"). For intimacy, specify initiative, tone, and pacing with adult consensual framing | 1–5 |
+| `表现禁区` | Yes | Ban list (every item **starts with `不`**); target concrete OOC failure modes. Global rules belong in `扮演准则/` | 1–4 |
 
-## 3. 切期维护纪律
+## 3. Stage Switching & Maintenance Discipline
 
-- **切期原则**：仅当**核心身份、行为准则、价值优先或稳定体貌**发生明显改变（如流亡前后、婚后、身份公开前后）才另开档案；单纯能力成长或装备变化由事件写入本局，不另开档案。每个版本通常 **1–4 份**档案，超过时在作者资料说明理由。
-- **首次登场初始值**。在 `角色组.yaml` 登记。`初始能力` 沿 `前置档案` 链从最早前置到当前档案继承覆写，等级映射按键合并，单值等级以本期值覆写，集合整表替换，可写 `[]` 清空。各期所需 `初始装备` 显式登记，不隐式继承。
-- **共享档案 vs 镜像档案修改纪律**：
-  - **共享档案**（`适用版本` 含多个版本）：改一处即对全部适用版本生效；若只想改单一版本，必须先拆为独立镜像档案；
-  - **镜像档案**（不同版本同一时期的独立档案）：改其中一份时，须逐栏比对另一份对应字段——原本相同的考虑是否同步，原本不同的属版本差异勿覆盖。
-- **在场拥挤降级机制（写实重点提示）**：当在场人数超出 `在场角色.完整人数`（默认 6）或字符预算（默认 12000）时，路由按「玩家 > 最近提及 > 码点序」逐人降级。
-  - **`精简` 态**：档案**仅保留 `基本信息` 的 `姓名`/`称号`/`性别`/`种族` 与 `角色印象` 的 `核心身份`/`表现禁区`**（其余印象字段全部略去）；
-  - **`最小` 态**：仅保留身份、年龄与本局状态，不输出档案正文。
-  - 因此 `核心身份` 与 `表现禁区` 是最底线的定调锚点，务必高度凝练、直击防 OOC 要害。
+- **When to split stages**: Only on major shifts in **core identity, conduct rules, value priorities, or stable appearance** (exile, marriage, revealed identity). Routine rank/gear growth lives in event changes. Typically **1–4 stages** per variant.
+- **Initial values**: Declared in `角色组.yaml`. `初始能力` inherits/overrides along `前置档案` (rank maps merge, single ranks overwrite, sets replace allowing `[]`). `初始装备` is explicit per stage.
+- **Shared vs. mirrored profiles**:
+  - **Shared profile** (`适用版本` lists multiple variants): edits affect every listed variant; split into a mirrored profile before diverging one variant.
+  - **Mirrored profiles** (separate folders for same stage across variants): diff field-by-field when editing — sync shared parts, preserve intentional variant differences.
+- **Crowded-scene degradation**: Beyond `在场角色.完整人数` (default 6) or char budget (default 12000), routing degrades in order "player > recently mentioned > code point":
+  - **`精简` (compact)**: Keeps only `姓名`/`称号`/`性别`/`种族` and `核心身份`/`表现禁区`.
+  - **`最小` (minimal)**: Identity, age, and session state only (no profile prose).
+  - Keep `核心身份` and `表现禁区` razor-sharp as your anti-OOC anchor.
 
-## 4. 文本写作红线
+## 4. Writing Redlines
 
-- **越界清单**：把本局状态写进文本就是越界。以下内容只由事件变化或写场景写入，文本一律不写，换个字段名承载同样越界：
-  `关系、婚姻、家系、职位、资产、持有物、伤势、当前穿着、能力的取得与丧失、当前所在`（`check` 不判语义越界，须逐份人工对照）。
-- **文本四问**：删去它，模型会不会出错；它是信息还是装饰；能否改成列表；不看原文能否读懂。
-- **全部 25 个 `文本.禁用词`（出现即报错）**：
-  `stat_data`、`变量`、`schema`、`索引`、`路由`、`ID`、`状态0`、`状态1`、`状态2`、`状态0/1/2`、`候选事件`、`额外模型`、`冲突队列`、`条目`、`注册`、`挂载`、`加载`、`目录`、`记录规则`、`目录规则`、`统一格式`、`登记规则`、`引用边界`、`记录边界`、`维护`。
-- **全部 9 个 `文本.写法` 陈旧写法提示词**：
-  `似乎`、`几乎`、`仿佛`、`如同`、`宛如`、`嘴角微微上扬`、`眼中闪过一丝`、`心湖泛起涟漪`、`万念俱灰`。
-- **格式硬规**：
-  - 避开 U+2014/U+2015 破折号（报 `文本.破折号`）；
-  - 避免单独成行的包裹标签（如 `<在场角色>`，报 `目录.包裹标签`）；
-  - 单行文本字段（`文本`、`文本列表` 项、`短语列表` 项）保持单行无换行；`短语列表` 禁句末标点（`。！？；`）；`禁区列表` 须以“不”开头；`口头特征` 超 8 字报错误。
-- **检查命令**：`ygg check <世界书目录> [--json]`、`ygg format <世界书目录> --check`（需统一排版时先确认差异再 `--write` 并复跑 `check`）。
-- 角色参考见主仓 [`docs/参考/角色.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/参考/角色.md)。
-- 写作规范见主仓 [`docs/写作规范.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/写作规范.md)。
+- **Boundary leaks** (manual review required; never in static text): `关系、婚姻、家系、职位、资产、持有物、伤势、当前穿着、能力的取得与丧失、当前所在`.
+- **Four-question filter**: Would the model err without it? Info or decoration? Better as a list? Self-contained without the source?
+- **All 25 `文本.禁用词` errors**: `stat_data`, `变量`, `schema`, `索引`, `路由`, `ID`, `状态0`, `状态1`, `状态2`, `状态0/1/2`, `候选事件`, `额外模型`, `冲突队列`, `条目`, `注册`, `挂载`, `加载`, `目录`, `记录规则`, `目录规则`, `统一格式`, `登记规则`, `引用边界`, `记录边界`, `维护`.
+- **All 9 `文本.写法` cliché warnings**: `似乎`, `几乎`, `仿佛`, `如同`, `宛如`, `嘴角微微上扬`, `眼中闪过一丝`, `心湖泛起涟漪`, `万念俱灰`.
+- **Formatting**: No U+2014/U+2015 em-dashes (`文本.破折号`); no standalone wrapper tags (`目录.包裹标签`); single-line fields stay single-line; `短语列表` omits trailing punctuation; `禁区列表` starts with `不`; `口头特征` ≤ 8 chars.
+- **Checks**: `ygg check <worldbook-dir> [--json]`, `ygg format <worldbook-dir> --check` (re-run `check` after `--write`).
+- References: [`docs/参考/角色.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/参考/角色.md), [`docs/写作规范.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/写作规范.md).

@@ -1,52 +1,53 @@
 ---
 name: ygg-map
-description: 空间地图：规划尺度、坐标通道、测距核验或绘制对齐 SVG 底图时使用。
+description: Plan spatial scales, coordinates, routes, and static-safe SVG basemaps.
 ---
 
-# 空间地图
+# Spatial Map
 
-可选的世界构筑技能：建立全书物理尺度、地点坐标与通道，按当前层画布对照表绘制对齐的静态安全 SVG 底图。字段写法、安全 SVG 子集、语义色表与位图校准见 [空间与底图规范](references/空间与底图规范.md)。
+Optional Worldbuilding skill: define physical scales, location coordinates, and routes, then draw aligned static-safe SVG basemaps using the pixel mapping table for each layer. See [Spatial & Basemap Spec](references/spatial-and-basemap-spec.md) for schema keys, safe SVG subset, semantic colors, and bitmap calibration.
 
-**版本提示**：`ygg map` 子命令需 `Yggdrasill >= 1.1.0`（未入 `PATH` 时用 `node <世界树仓库>/cli/ygg.mjs map ...`）；内置 Agent 直接使用 `ygg_map_*` 工具。
+**Version note**: `ygg map` requires `Yggdrasill >= 1.1.0` (or `node <yggdrasill-repo>/cli/ygg.mjs map ...` off `PATH`). Built-in agents call `ygg_map_*` tools directly.
 
-## 核心原则
+## Core Principles
 
-工具只守 **2 条硬底线**，其余**创作完全自由**：
+The tool enforces only **2 hard guardrails**; everything else is **open to creative freedom**:
 
-1. **格式与安全校验**：空间声明、地点字段、SVG 静态安全子集与 `check --static-only` 须通过校验。
-2. **画布像素对照**：绘制 SVG 底图前先调用 `canvas` 工具取得当前层物理范围与已换算的 `viewBox` 像素坐标。
+1. **Format & safety validation**: Spatial declarations, location fields, the static-safe SVG subset, and `check --static-only` must pass.
+2. **Canvas pixel mapping**: Always call `canvas` to obtain the layer's physical bounds and converted `viewBox` pixel coordinates before drawing an SVG basemap.
 
-坐标与底图均支持**渐进补全**：未定位地点留在客户端底图下方网格中，可随时拖拽回写坐标；布局可参考真实历史与现实地理，也可完全架空；SVG 画风自由发挥，并可与客户端拖拽节点、双点或标尺校准接力协作。
+Coordinates and basemaps support **progressive completion**: unplaced locations remain in the tray below the canvas and can be dragged onto the map later.
+Layouts may follow real geography or pure invention; SVG art style is unrestricted and works alongside drag placement, two-point anchoring, and ruler calibration in the client.
 
-## 步骤
+## Steps
 
-1. **按需建立空间声明与地点字段**：
-   - 在 `世界书/设定/空间.yaml` 声明长度、时间基准、行程速率、默认行程与可选地形系数（古风/现代/星际示例见参考页）。
-   - 在 `世界书/地点/` 按需为地点补写可选内建字段：`坐标`（相对父地点的 `[x, y]` 或 `[x, y, z]`，东/北/上为正）、`独立空间`、`通道`（拓扑与地形，不手写距离）、`底图`（`文件` 与 `范围`）。不必一次填全所有坐标。
-2. **查询拓扑与测距核验**：
-   - 用 `tree` 查看空间分区、全局坐标与底图绑定概况；用 `distance` 核对直线与通道最短路及行程耗时；用 `slice` 预览焦点地点的上下文切片。
-3. **先取画布对照表再绘 SVG 底图**：
-   - 调用 `ygg map canvas`（或 `ygg_map_canvas`）获取目标层的 `viewBox`、`boundsFormatted`、`nodes[].svgPos`、`edges` 与 `themeTokens`。
-   - 直接按返回的像素坐标构图，保存至 `<项目目录>/地图/<名称>.svg`，并将对应层 `底图` 绑定为 `boundsFormatted`（根层写在 `世界书/地点/地点.txt`）。
-   - 内置 Agent 优先直接调用 `ygg_map_save_svg_basemap`，一次完成静态安全校验、写入与 `底图` 绑定（支持整体撤销）。
-4. **配色与去重复元素**：
-   - 全部配色使用 7 个语义 CSS 变量：`var(--ygg-paper)`、`var(--ygg-land)`、`var(--ygg-water)`、`var(--ygg-ink)`、`var(--ygg-ink-muted)`、`var(--ygg-accent)`、`var(--ygg-border)`。避免硬编码 `#F7F4EE`、`#FFFFFF` 等浅白背景，以自然融入明暗双主题画布。
-   - 只画地理或平面底图本身（地形轮廓、山脉、水系、疆域边界、道路、风貌纹饰与轻地貌标注）。指北针、比例尺、地点圆点标记、图例框与原始坐标数值交由界面交互层绘制，底图中省略。
+1. **Add spatial schema and location fields as needed**:
+   - Declare length units, time base, travel rates, default rate, and optional terrain multipliers in `世界书/设定/空间.yaml` (ancient/modern/interstellar examples in the reference doc).
+   - Add optional built-in fields on locations in `世界书/地点/`: `坐标` (relative `[x, y]` or `[x, y, z]`; East/North/Up positive), `独立空间`, `通道` (topology and terrain — never hardcode distances), and `底图` (`文件` and `范围`).
+2. **Inspect topology and measure distances**:
+   - Use `tree` for spatial partitions, global coordinates, and basemap bindings; `distance` for straight-line vs. shortest-route distance and travel time; `slice` for a focus location's context slice.
+3. **Fetch canvas mapping before drawing the SVG**:
+   - Call `ygg map canvas` (or `ygg_map_canvas`) for `viewBox`, `boundsFormatted`, `nodes[].svgPos`, `edges`, and `themeTokens`.
+   - Compose directly from returned pixel coordinates, save to `<project>/地图/<name>.svg`, and bind `底图` using `boundsFormatted` (root layer lives in `世界书/地点/地点.txt`).
+   - Built-in agents should prefer `ygg_map_save_svg_basemap`, which validates, writes, and binds `底图` atomically with undo support.
+4. **Colors & omit duplicate UI**:
+   - Use the 7 semantic CSS variables: `var(--ygg-paper)`, `var(--ygg-land)`, `var(--ygg-water)`, `var(--ygg-ink)`, `var(--ygg-ink-muted)`, `var(--ygg-accent)`, `var(--ygg-border)`. Avoid hardcoding `#F7F4EE` or `#FFFFFF` so dark and light themes adapt seamlessly.
+   - Draw geography/floorplans only (coastlines, mountains, rivers, borders, roads, subtle terrain labels). Omit compass roses, scale bars, location dots, legend boxes, and raw coordinate readouts — the interactive canvas renders them.
 
-## 双宿主工具对照
+## Dual-Host Tool Mapping
 
-| 用途 | 外部 CLI（`>=1.1.0`） | 客户端内置 Agent |
+| Purpose | External CLI (`>=1.1.0`) | Desktop Built-in Agent |
 |---|---|---|
-| 空间树与绑定概况 | `ygg map tree <世界书目录> [--json]` | `ygg_map_tree` |
-| 两地测距与耗时 | `ygg map distance <世界书目录> <起点ID> <终点ID> [--rate <行程>] [--json]` | `ygg_map_distance` |
-| 焦点地点切片 | `ygg map slice <世界书目录> <焦点ID> [选项] [--json]` | `ygg_map_slice` |
-| 画布像素对照表 | `ygg map canvas <世界书目录> [父地点ID] [选项] [--json]` | `ygg_map_canvas` |
-| 保存并校验 SVG | 保存后跑 `ygg map validate-svg <SVG文件路径> [--json]` | `ygg_map_save_svg_basemap` |
-| 世界书静态检查 | `ygg check <世界书目录> --static-only` | `ygg_check` |
+| Spatial tree & bindings | `ygg map tree <worldbook-dir> [--json]` | `ygg_map_tree` |
+| Distance & travel time | `ygg map distance <worldbook-dir> <fromID> <toID> [--rate <rate>] [--json]` | `ygg_map_distance` |
+| Focus location slice | `ygg map slice <worldbook-dir> <focusID> [options] [--json]` | `ygg_map_slice` |
+| Canvas pixel table | `ygg map canvas <worldbook-dir> [parentID] [options] [--json]` | `ygg_map_canvas` |
+| Validate / save SVG | `ygg map validate-svg <svg-file> [--json]` | `ygg_map_save_svg_basemap` |
+| Static Worldbook check | `ygg check <worldbook-dir> --static-only` | `ygg_check` |
 
-## 出口门禁
+## Exit Gate
 
-- `ygg map validate-svg <SVG文件路径>`（或 `ygg_map_save_svg_basemap` 自动校验）0 错误。
-- `ygg check <世界书目录> --static-only` 0 错误。
+- `ygg map validate-svg <svg-file>` (or automatic check in `ygg_map_save_svg_basemap`) returns 0 errors.
+- `ygg check <worldbook-dir> --static-only` returns 0 errors.
 
-通过后呈报：空间声明与地点字段摘要 + 已生成/绑定底图清单与 `bounds` + 校验结果 + 可选下一步（在客户端拖拽未定位地点或校准导入位图）。
+Report: spatial schema/location summary + generated/bound basemaps & `bounds` + validation results + optional next steps (drag unplaced locations or calibrate imported bitmaps in the client).

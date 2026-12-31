@@ -1,30 +1,32 @@
 ---
 name: ygg-profile
-description: 角色档案：结构锁定后按阶段精写角色基本信息与角色印象、保持当期视角一致时使用。
+description: Write stage-specific character basic info and voice impressions from source coordinates while keeping temporal boundaries strict.
 ---
 
-# 角色档案
+# Character Profiles
 
-世界构筑第 4a 层：纵向写人，两遍读法的第二遍落地。第 3 层门禁通过后，读取 `作者资料/通读/人物总名单与分期方案.yaml` 与 `分卷/`，按坐标回查 `来源资料/` 原文。逐字段细则、共享/镜像档案纪律、在场降级与禁用词表见 [档案字段与红线](references/档案字段与红线.md)。
+Worldbuilding Layer 4a: vertical character depth (Pass 2 of two-pass reading). After Layer 3 passes its gate, read `作者资料/通读/人物总名单与分期方案.yaml` and `分卷/`, then re-verify coordinates in `来源资料/`.
+See [Profile Fields & Redlines](references/profile-fields-and-redlines.md) for field rules, shared/mirrored profile discipline, crowded-scene degradation, and validator term lists.
 
-命令行优先 `ygg <命令>`（未入 `PATH` 时用 `node <世界树仓库>/cli/ygg.mjs <命令>`）。
+Prefer `ygg <cmd>` (or `node <yggdrasill-repo>/cli/ygg.mjs <cmd>` when off `PATH`).
 
-## 步骤
+## Steps
 
-1. **分批精写**：按人物或时期分批回查原文；每批过 `ygg check` 与 `ygg format --check` 即保存支持断点续跑。汇报写明「已完成 / 总数」与下批起点；改共享或镜像档案遵循参考页同步与隔离纪律。
-2. **精写 `基本信息.txt`**：只写当期已确立事实；`称号` 无则省略、清空写 `[]`；`稳定体貌` 写辨识度高的特征；`穿着习惯` 写场合偏好；`能力特征` 留白等级与已学技能名单；`出生年` 不确定则省略，避免写「N岁」。
-   - 多期优先两层：`角色/{组}/基本信息.txt` 存基线，分期只写增量（无变化省略整文件）；按合并态核查 500 字预算；旧单层工程收到 `档案.可上提基本信息` 时可用 `ygg migrate` 上提。
-   - 核对 `初始能力` 沿 `前置档案` 继承覆写，`初始装备` 各期显式登记。
-3. **精写 `角色印象.txt`**：**完整台词留给事件角色位置**；重点打磨 `核心身份` 与 `表现禁区`（在场拥挤降级为 `精简` 态时仅留这两项）；`表达规律` 落到具体说法，`口头特征` 每项 ≤ 8 字；`通用反应` 写做什么、`语气变化` 写怎么说；`关系表现` 写条件不写数值与频率词。
-4. **逐份自检**：严守当期视角、无完整台词与状态越界、用行为画面替代空泛标签与陈旧写法、表达规律可辨识。缺漏的本局状态记入 `作者资料/候选/`。
+1. **Draft in batches**: Re-verify source coordinates per character or stage; run `ygg check` and `ygg format --check` after each batch to enable resume. Report `completed / total` and next batch start. Follow shared vs. mirrored profile rules in the reference doc.
+2. **Craft `基本信息.txt`**: Write only facts established in this stage. Omit `称号` if none (clear baseline with `[]`); make `稳定体貌` recognizable; describe occasion-based `穿着习惯`; omit current level and learned skills from `能力特征`; omit uncertain `出生年` and never write "N years old".
+   - Prefer two-layer layout for multi-stage characters: shared baseline in `角色/{group}/基本信息.txt`, delta-only stage file (omit if unchanged). The 500-char budget checks the merged view. Use `ygg migrate` when prompted by `档案.可上提基本信息` on legacy single-layer projects.
+   - Verify `初始能力` inherits/overrides along `前置档案`, and `初始装备` is explicit per stage.
+3. **Craft `角色印象.txt`**: **Reserve full quoted lines for event character perspectives.** Polish `核心身份` and `表现禁区` first (only these two survive `精简` degradation in crowded scenes).
+   Make `表达规律` concrete; keep each `口头特征` item ≤ 8 chars; `通用反应` states *what they do*, `语气变化` states *how they speak*; `关系表现` uses conditions without numeric scores or frequency words.
+4. **Audit each profile**: Strict stage POV, zero full quotes, zero boundary leaks, observable behavior over clichés. Record missing runtime-state ideas in `作者资料/候选/`.
 
-**完成标准**：批内档案全部完成四条自检并保存。
+**Done when**: Every profile in the batch passes all four self-checks and is saved.
 
-## 出口门禁
+## Exit Gate
 
-- `ygg check <世界书目录>` 相对基线无新增错误。
-- `ygg format <世界书目录> --check` 通过（`--write` 后重跑 `check`）。
-- 越界与串期人工核对结论已写入阶段汇报。
-- 引导模式停下等作者拍板；自动模式取保守方案记入待复核清单。
+- `ygg check <worldbook-dir>` shows 0 new errors over baseline.
+- `ygg format <worldbook-dir> --check` passes (re-run `check` after `--write`).
+- Manual boundary-leak and stage-bleed review is recorded in the report.
+- Guided mode pauses for creator sign-off; auto mode records conservative defaults for review.
 
-通过后呈报：产出摘要（已精写 / 总档案数）+ 检查结果 + 越界与串期核对记录 + 待拍板项。
+Report: summary (`completed / total`) + check results + manual audit record + open decisions.

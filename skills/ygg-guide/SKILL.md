@@ -1,64 +1,69 @@
 ---
 name: ygg-guide
-description: 创作引导：诊断作品进度与缺口、在世界构筑/扮演/写作间分流，或按阶段自动推进时使用。
+description: Diagnose project progress and gaps, route between worldbuilding, roleplay, and writing, or run layered stages automatically.
 ---
 
-# 创作引导
+# Creative Guide
 
-只读诊断当前作品现状，并在**搭世界 ⇄ 扮演找灵感 ⇄ 写作**协同流程中安排步骤；各层产物由对应阶段技能完成。世界书底座同时服务写作与扮演，SillyTavern 角色卡属可选扩展组。
+Read-only diagnostic and workflow router for the **Worldbuilding ⇄ Roleplay ⇄ Writing** loop. Stage skills produce each layer's artifacts. One Worldbook powers both Writing and Roleplay; SillyTavern Integration is an optional extension group.
 
-命令行优先 `ygg <命令>`；未入 `PATH` 时用 `node <世界树仓库>/cli/ygg.mjs <命令>`。客户端「AI 助手」改用同用途 `ygg_*` 工具（不含扮演回合工具，互动扮演由工作台「扮演」模块承载）。
+Respond in the user's conversation language; write creative content in the target project's language. Prefer `ygg <cmd>` (or `node <yggdrasill-repo>/cli/ygg.mjs <cmd>` when off `PATH`).
+Inside the desktop client's **AI Assistant**, use matching `ygg_*` tools (interactive roleplay runs in the Workbench **Roleplay** module).
 
-## 路径分流
+## Path Routing
 
-1. **原创轻起步**：一句灵感或轻量原创想边玩边补设定时，外部命令行/外部 MCP 宿主转交 `ygg-play` 零预设开局；在 **Yggdrasill 客户端「AI 助手」**内则引导用户切换到工作台**「扮演」模块**直接开局。沉淀稳定设定后用 `ygg play export` 导出 `世界书/`，或用 `ygg novel adapt` 改编成章。设定已明确但规模精简时，最小建立 `基础设定` 加必要条目与少量角色事件即可进入 `ygg-novel` 或扮演。
-2. **大型改编分层路径（`0→4b`）**：按 `资料通读 → 基础设定 → 公共条目 → 故事骨架 → 角色档案 / 事件正文（含上下文校准）` 推进，建成后交 `ygg-edit` 维护。
-3. **双引擎协同**：外部命令行/外部 MCP 宿主中，`ygg-play` 负责扮演与 `ygg novel play` 试演，`ygg-novel` 负责 `<项目目录>/小说/` 卷章与支线写作、隔离子代理深校、同步设定、`ygg novel adapt` 改编与成书导出。在 **Yggdrasill 客户端「AI 助手」**内不加载 `ygg-play`，「从本章扮演 / 扮演改编成章」统一引导用户在工作台**「扮演」与「写作」模块**界面直接操作。
-4. **SillyTavern 可选扩展组（按需启用）**：`ygg-migrate`（角色卡迁移）、`ygg-theme`（外观定制）、`ygg-pack`（角色卡打包）、`ygg-playtest`（角色卡检查）、`ygg-canonize`（导入聊天记录）。
+1. **Lightweight Original Start**: When a user wants to explore a brief premise by playing first, external CLI or standalone MCP hosts hand off to `ygg-play` (zero-preset start).
+   Inside the **Yggdrasill desktop AI Assistant**, direct the user to the Workbench **Roleplay** module. Export stable lore with `ygg play export`, or adapt turns into chapters with `ygg novel adapt`.
+   If lore is already clear and compact, build minimal `ygg-foundation`, key entries, and a few characters/events, then start `ygg-novel` or roleplay.
+2. **Layered Adaptation Path (`0→4b`)**: Advance `ygg-read → ygg-foundation → ygg-entries → ygg-skeleton → ygg-profile / ygg-scenes` (plus context calibration), then maintain via `ygg-edit`.
+3. **Dual-Engine Collaboration**: In external CLI/MCP hosts, `ygg-play` handles roleplay and `ygg novel play` test scenes, while `ygg-novel` handles `<project>/小说/` chapters, branches, isolated continuity checks, lore sync, `ygg novel adapt`, and book export.
+   Inside the **desktop AI Assistant**, `ygg-play` is not loaded; direct users to the Workbench **Roleplay** and **Writing** modules for those handoffs.
+4. **Optional SillyTavern Integration**: Enable on demand — `ygg-migrate` (Card Migration), `ygg-theme` (Theme Customization), `ygg-pack` (Card Packaging), `ygg-playtest` (Card Playtest), and `ygg-canonize` (Import Chat History).
 
-## 只读诊断
+## Read-Only Diagnosis
 
-先运行 `ygg status <项目目录> --json` 取得盘点（含静态检查与台词统计），再按序核对：
+Run `ygg status <project-dir> --json` first (includes static checks and line stats), then inspect in order:
 
-1. `来源资料/`、`作者资料/迁移/`、`作者资料/通读/`：是否有待迁酒馆卡；分卷账本与 5 份总账是否齐全。
-2. `世界书/设定/`、`世界概况/`、`扮演准则/`、`yggdrasill.yaml`：声明、预算配置与全局文风（`扮演准则/` 只放全局文风与通用叙事纪律，排查是否误塞角色或主角人设、第一幕开局画面）。
-3. 条目库目录（对照 `设定/条目库.yaml`）：公共条目与引用 ID 就绪情况。
-4. `世界书/角色/`（含具名主角标准角色组）、`历史/` 与可选项目根 `卡面.yaml`（承载默认 `扮演角色组` 与第一幕 `开场白`，供客户端「扮演」与酒馆导出共用）：角色组、事件树、事件串、世界线与开局（旧工程可用 `ygg migrate --dry-run` 只读确认升级计划）。
-5. 事件正文、角色位置与 `作者资料/出处/`：实写程度、出处完整性与 `ygg context` 校准状态。
-6. 空间地图（按需）：若存在 `设定/空间.yaml`、`坐标`/`底图` 或 `<项目目录>/地图/`，交由可选技能 `ygg-map` 校验拓扑与底图。
-7. `<项目目录>/小说/`（若存在）：运行 `ygg novel list <项目目录> --json` 盘点卷章、支线与未同步章节。
-8. 可选酒馆资产（仅计划导出角色卡时核查）：`<项目目录>/外观/`、导出酒馆卡时的 `卡面.yaml` 打包字段核对与打包产物。
+1. `来源资料/`, `作者资料/迁移/`, `作者资料/通读/`: Any cards awaiting migration; whether volume ledgers and the 5 global ledgers exist.
+2. `世界书/设定/`, `世界概况/`, `扮演准则/`, `yggdrasill.yaml`: Schema declarations, budgets, and global style (`扮演准则/` holds global style and narrative rules only — flag any misplaced character/protagonist profile or opening scene).
+3. Entry libraries (matching `设定/条目库.yaml`): Readiness of public entries and referenced IDs.
+4. `世界书/角色/` (including named protagonist standard groups), `历史/`, and optional project-root `卡面.yaml` (default `扮演角色组` and Act-1 `开场白`, shared by desktop **Roleplay** and ST export). Legacy projects can preview upgrades with `ygg migrate --dry-run`.
+5. Event scenes, character perspectives, and `作者资料/出处/`: Prose completion, citations, and `ygg context` calibration.
+6. Spatial map (on demand): If `设定/空间.yaml`, `坐标`/`底图`, or `<project>/地图/` exist, delegate checks to `ygg-map`.
+7. `<project>/小说/` (if present): Run `ygg novel list <project-dir> --json` to inspect chapters, branches, and unsynced chapters.
+8. Optional SillyTavern assets (only when exporting a card): `<project>/外观/`, `卡面.yaml` packaging fields, and build outputs.
 
-**完成标准**：向作者说明「适合哪条路径、当前处于第 N 层、缺什么、下一步做什么」。
+**Done when**: You tell the creator the recommended path, current layer, exact gaps, and next step.
 
-## 运行模式（二选一）
+## Run Modes (Choose One)
 
-- **引导模式（默认）**：当前层通过出口门禁后停下，呈报「产出摘要、检查结果、待拍板清单与下一步」，获拍板再进下层。
-- **自动模式**：连续推进核心 `0→1→2→3→4a/4b→上下文校准` 至目标层；仅当作者明确要求导出酒馆角色卡时衔接 `外观定制 → 角色卡打包`（满足大型卡门槛时自动衔接 `角色卡检查`）。仅在改编范围未定、核心设定冲突、缺来源原文三类硬阻塞停下询问，其余取保守方案记入待复核清单。
+- **Guided mode (default)**: Stop after each layer passes its exit gate; present artifact summary, check results, open decisions, and next step. Wait for sign-off.
+- **Auto mode**: Advance continuously through `0→1→2→3→4a/4b→context calibration`.
+  Chain `ygg-theme → ygg-pack` (and `ygg-playtest` when large-card thresholds match) only if the creator asked to export a SillyTavern card. Stop only for hard blockers: undefined adaptation scope, core lore conflict, or missing source text. Take conservative defaults elsewhere and log them for review.
 
-## 分层分工
+## Stage Matrix
 
-| 阶段 | 技能 | 出口检查 |
+| Stage | Skill | Exit Gate |
 |---|---|---|
-| 原创轻起步 / 扮演 | `ygg-play` | 零预设或挂载开局；可 `ygg play export` / `ygg novel adapt` |
-| 写作 | `ygg-novel` | `context` 无剧透执笔 + `check --deep-prompt` + `sync-apply --dry-run` |
-| 第 0 层 资料通读 | `ygg-read` | 覆盖完整、坐标词表回查、事件表红线与拼盘豁免、拍板收口 |
-| 第 1 层 基础设定 | `ygg-foundation` | `ygg check <世界书> --static-only` 0 错误 |
-| 第 2 层 公共条目 | `ygg-entries` | `ygg check <世界书> --static-only` 0 错误 |
-| 可选 空间地图 | `ygg-map` | `ygg map validate-svg`（或内置保存自动校验）+ `check --static-only` 0 错误 |
-| 第 3 层 故事骨架 | `ygg-skeleton` | 完整 `check` + `if` + `preview` + 审树 |
-| 第 4a 层 角色档案 | `ygg-profile` | 完整 `check` + `format --check` |
-| 第 4b 层 事件正文 | `ygg-scenes` | 完整 `check` + `format --check` + `tree --stats-only` + `context` 校准 |
-| 建成后 局部修订 | `ygg-edit` | 按外观/设定/结构/文本级跑最小检查 |
-| 可选 角色卡迁移 | `ygg-migrate` | 解包完整、映射 100% 覆盖、总账坐标回查 |
-| 可选 外观定制 | `ygg-theme` | `theme-tool.mjs validate` 0 错误 + 暗/亮/移动端预览 |
-| 可选 角色卡打包 | `ygg-pack` | `ygg pack` 成功 + **四项核对**（命令、清单、隔离、多方案） |
-| 可选 角色卡检查 | `ygg-playtest` | 离线挂载 + 五维剧本 + 只读哈希 + 三分法裁决 |
-| 可选 导入聊天记录 | `ygg-canonize` | `extract-chat.mjs` + 作者拍板硬停 + `check`/`format` |
+| Original start / Roleplay | `ygg-play` | Zero-preset or mounted start; `ygg play export` / `ygg novel adapt` |
+| Writing | `ygg-novel` | Spoiler-free `context` draft + `check --deep-prompt` + `sync-apply --dry-run` |
+| Layer 0 Source Reading | `ygg-read` | Complete coverage, coordinate/glossary audits, event redlines & sign-off |
+| Layer 1 World Foundation | `ygg-foundation` | `ygg check <worldbook> --static-only` 0 errors |
+| Layer 2 Public Entries | `ygg-entries` | `ygg check <worldbook> --static-only` 0 errors |
+| Optional Spatial Map | `ygg-map` | `ygg map validate-svg` (or built-in save) + `check --static-only` 0 errors |
+| Layer 3 Story Skeleton | `ygg-skeleton` | Full `check` + `if` + `preview` + tree review |
+| Layer 4a Character Profiles | `ygg-profile` | Full `check` + `format --check` |
+| Layer 4b Event Scenes | `ygg-scenes` | Full `check` + `format --check` + `tree --stats-only` + `context` calibration |
+| Post-build Revision | `ygg-edit` | Minimal check set for theme/schema/structural/text tier |
+| Optional Card Migration | `ygg-migrate` | Full unpack, 100% mapping coverage, traceable ledger coordinates |
+| Optional Theme Customization | `ygg-theme` | `theme-tool.mjs validate` 0 errors + dark/light/mobile previews |
+| Optional Card Packaging | `ygg-pack` | `ygg pack` + four-point verification (commands, manifest, isolation, plans) |
+| Optional Card Playtest | `ygg-playtest` | Offline mount + 5-axis scripts + read-only hashes + 3-way triage |
+| Optional Import Chat History | `ygg-canonize` | `extract-chat.mjs` + creator sign-off stop + `check`/`format` |
 
-## 子代理交接口径
+## Subagent Handoff Protocol
 
-- **外部命令行 / 外部 MCP 宿主**：每层（长篇可分批）派发宿主**内置通用子代理**执行（不新建 `.agents/agents/` 定义文件，不调用 `define_subagent`）；扮演起步与试演转交 `ygg-play`。
-- **Yggdrasill 客户端「AI 助手」**：单会话通过 `ygg_*` 工具按层推进构筑与写作，隔离审校走 `run_isolated_subcall`；不加载 `ygg-play`，互动扮演与改编成章引导用户在工作台「扮演」与「写作」模块操作。
-- 交接包固定 4 项：项目根目录路径、当前层技能 ID/路径、上游总账与已拍板口径、运行模式与硬阻塞回报规则。
-- 建成后维护分流：局部改动交 `ygg-edit`（纯外观交 `ygg-theme`）；长篇连载交 `ygg-novel`；外部 `.jsonl` 导入交 `ygg-canonize`。
+- **External CLI / standalone MCP hosts**: Dispatch the host's **built-in general subagent** per layer (or batch for long works); do not create `.agents/agents/` files or call `define_subagent`. Route roleplay starts and test scenes to `ygg-play`.
+- **Desktop client AI Assistant**: Advance worldbuilding and writing in-session via `ygg_*` tools and run isolated reviews via `run_isolated_subcall`; `ygg-play` is not loaded — direct interactive roleplay and adaptation to Workbench **Roleplay** and **Writing** modules.
+- Handoff packet (4 fixed items): project root path, target skill ID/path, upstream ledgers & approved decisions, run mode & hard-blocker escalation rule.
+- Post-build routing: local edits → `ygg-edit` (theme-only → `ygg-theme`); serial fiction → `ygg-novel`; external `.jsonl` logs → `ygg-canonize`.

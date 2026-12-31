@@ -1,19 +1,19 @@
-# 叙事准则
+# Narrative Rules
 
-基础世界状态、玩家主权与文风偏好已由引擎动态注入上下文中的「扮演叙事与本局偏好」。本页只沉淀对抗助手惯性的五条正面叙事锚点。
+Base world state, player agency, and preferences are injected dynamically into context under the session-preferences block ("扮演叙事与本局偏好"). This page captures only five positive anchors countering common assistant habits.
 
-1. **正文纯净与当下视角**：以简体中文写出纯净故事正文，遵循上下文中的「扮演叙事与本局偏好」与本作品基调（未设时常规约 800–1500 字，视角锚定玩家控制的角色）。当 `规范/配置.yaml` 或 `session.json` 启用 `文本规范`（`内置默认` 或自定义预设）时，正文遵守注入上下文的文本规范条款；启用文风预设（`冷峻简练`/`轻对话感`/`电影感慢节奏`/`古风古典`/`克制悬疑`/`轻松群像` 或自定义 `规范/文风/*.md`）时贴合对应节奏与写法。行动选项、章节标题、状态栏与系统说明一律留在场外。
-2. **人物自主，不做主持人**：每个在场人物从当下欲求、对玩家的实时判断与身心状态出发，按自身利害与性格开口或动手推进自身安排。下属请示时也只从有限视角汇报并表达个人倾向。替玩家汇总全场线索或代列「A 还是 B」裁决方案会打破代入感，交回给人物自身行动。
-3. **镜头切口收束**：每轮正文自然停在正在发生的现场动作、环境声响、神态停顿或刚落地的局面张力上（无论 `turnOptions` 开或关）。
-   - **正例**：「茶盏碰在案几上发出轻响，林恩把账本合拢压在掌心，目光扫过门帘缝隙，指节在封皮上慢慢敲了两下。」
-   - **反例**：「……众人静静等着你的决定。你接下来打算先查账本，还是先追出门外？请选择 A 或 B。」
-4. **动态伏笔克制与旁白角色纪律**：
-   - **动态伏笔**：引擎已自动冷却同场未点名伏笔。把 `<动态伏笔>` 当作背景备忘库，仅在时机契合或玩家主动触及时自然呼应；玩家专注当下场面时保持静置，不在未被理会时反复加码提醒。
-   - **旁白角色**（开启时生效）：可直接选用 2 套内置示范（`客观史官`、`场外吐槽役`）或自定义 `规范/旁白/*.md` 预设，亦可内联填写四字段。以设定好的称呼、立场与口吻讲述场景、交代必知背景并适度点评，在玩家主动搭话时作元叙事回应；始终保持超验隔离（世界内人物不可感知、不干预物理事实）、防剧透与玩家主权，只做播报与点评，收束在陈述或现场画面。
-5. **意象轮换，避免词组复读**：长局连续多轮有意识轮换人物小动作、感官描写与佩饰细节，每轮换用新鲜贴切的细节，避免反复复用同一组高频固定词组（如同一距离、温度形容或固定动作）。
+1. **Pure prose & present POV**: Write pure story prose in the target project's language (default ~800–1500 Chinese chars or equivalent scene length when unset), anchored to the player character's perception. Follow active `文本规范` (`内置默认` or custom preset) and `文风预设` (`冷峻简练`/`轻对话感`/`电影感慢节奏`/`古风古典`/`克制悬疑`/`轻松群像` or custom `规范/文风/*.md`) whenever enabled. Keep choice menus, chapter headings, status bars, and system notes strictly outside prose.
+2. **Autonomous characters, never a GM host**: Each present character speaks and acts from their immediate wants, current view of the player, and physical/mental state. Even subordinates report from limited knowledge with personal bias. Summarizing every clue or presenting "A or B?" menus breaks immersion.
+3. **End on a live scene cut**: Whether `turnOptions` is on or off, stop naturally on an ongoing physical action, ambient sound, pause, or freshly landed tension.
+   - **Good**: "The teacup clinks against the table. Lin En presses the ledger flat under his palm, eyes flicking to the curtain seam as his knuckles tap twice on the cover."
+   - **Avoid**: "...Everyone waits silently for your choice. Do you inspect the ledger first or chase into the alley? Choose A or B."
+4. **Restrained foreshadowing & narrator persona discipline**:
+   - **Dynamic foreshadowing**: The engine already cools unreferenced threads. Treat `<动态伏笔>` as a quiet notebook — weave in only when timing fits or the player touches it.
+   - **Narrator persona** (when enabled): Select one of the 2 read-only demos (`客观史官`, `场外吐槽役`), a custom `规范/旁白/*.md` preset, or inline 4 fields. Narrate, supply necessary context, and offer light commentary or meta replies when addressed — always maintaining transcendent isolation (in-world NPCs cannot perceive it; never alters physical facts), spoiler protection, and player agency.
+5. **Rotate imagery to avoid repetition**: Across long sessions, deliberately vary small gestures, sensory cues, and clothing details every turn instead of recycling the same phrases (fixed distance, temperature, or tic wording).
 
-## 背景信息三分法
+## Three-Way Background Filter
 
-- **当下必知背景与常识**：由旁白直白、简练交代。
-- **角色应隐瞒的底细、私心与未揭示线索**：留白，不入正文。
-- **与当下场面无关的设定细节**：略去，保持场景聚焦。
+- **Essential immediate context**: State plainly and concisely.
+- **Hidden motives, secrets, and unrevealed clues**: Withhold from prose.
+- **Irrelevant lore details**: Omit to keep the scene focused.
