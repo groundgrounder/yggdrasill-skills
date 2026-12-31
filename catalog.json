@@ -1,33 +1,57 @@
 {
   "schemaVersion": 1,
-  "version": "0.3.5",
+  "version": "0.4.0",
   "compatibleEngineRange": ">=1.0.3",
   "categories": [
     {
       "id": "worldbuilding",
-      "displayName": "世界构筑",
-      "description": "从零搭建或整理作品设定，建立角色、地点与事件脉络。",
+      "displayName": "Worldbuilding",
+      "description": "Build or organize project lore from scratch, establishing characters, locations, and event arcs.",
+      "i18n": {
+        "zh": {
+          "displayName": "世界构筑",
+          "description": "从零搭建或整理作品设定，建立角色、地点与事件脉络。"
+        }
+      },
       "status": "active",
       "optional": false
     },
     {
       "id": "play",
-      "displayName": "扮演",
-      "description": "按世界设定推进互动剧情，同步更新角色位置与事件状态。",
+      "displayName": "Roleplay",
+      "description": "Advance interactive fiction under world rules while syncing character locations and event states.",
+      "i18n": {
+        "zh": {
+          "displayName": "扮演",
+          "description": "按世界设定推进互动剧情，同步更新角色位置与事件状态。"
+        }
+      },
       "status": "active",
       "optional": false
     },
     {
       "id": "novel",
-      "displayName": "写作",
-      "description": "按章与故事线推进正文写作，检查设定冲突并导出成书。",
+      "displayName": "Writing",
+      "description": "Draft chapters and branching storylines, check continuity conflicts, and export finished books.",
+      "i18n": {
+        "zh": {
+          "displayName": "写作",
+          "description": "按章与故事线推进正文写作，检查设定冲突并导出成书。"
+        }
+      },
       "status": "active",
       "optional": false
     },
     {
       "id": "sillytavern",
-      "displayName": "SillyTavern 适配",
-      "description": "可选扩展，用于导入已有 SillyTavern 角色卡、定制外观、打包检查与导入聊天记录。",
+      "displayName": "SillyTavern Integration",
+      "description": "Optional extension for importing SillyTavern character cards, customizing themes, packaging, playtesting, and importing chat logs.",
+      "i18n": {
+        "zh": {
+          "displayName": "SillyTavern 适配",
+          "description": "可选扩展，用于导入已有 SillyTavern 角色卡、定制外观、打包检查与导入聊天记录。"
+        }
+      },
       "status": "active",
       "optional": true
     }
@@ -37,8 +61,14 @@
       "id": "ygg-guide",
       "dir": "skills/ygg-guide",
       "category": "worldbuilding",
-      "displayName": "创作引导",
-      "summary": "检查作品进度与缺口，在世界构筑、扮演与写作间分流或自动推进。",
+      "displayName": "Creative Guide",
+      "summary": "Diagnose project progress and gaps, then route between worldbuilding, roleplay, and writing or advance automatically.",
+      "i18n": {
+        "zh": {
+          "displayName": "创作引导",
+          "summary": "检查作品进度与缺口，在世界构筑、扮演与写作间分流或自动推进。"
+        }
+      },
       "entryFile": "skills/ygg-guide/SKILL.md",
       "hasReferences": false,
       "hasScripts": false,
@@ -53,8 +83,14 @@
       "id": "ygg-read",
       "dir": "skills/ygg-read",
       "category": "worldbuilding",
-      "displayName": "资料通读",
-      "summary": "通读长篇素材或原创大纲，建立分卷坐标账本与五份全局总账。",
+      "displayName": "Source Reading",
+      "summary": "Read long-form source texts or original outlines to build volume coordinate ledgers and five global summaries.",
+      "i18n": {
+        "zh": {
+          "displayName": "资料通读",
+          "summary": "通读长篇素材或原创大纲，建立分卷坐标账本与五份全局总账。"
+        }
+      },
       "entryFile": "skills/ygg-read/SKILL.md",
       "hasReferences": true,
       "hasScripts": false,
@@ -65,8 +101,14 @@
       "id": "ygg-foundation",
       "dir": "skills/ygg-foundation",
       "category": "worldbuilding",
-      "displayName": "基础设定",
-      "summary": "建立作品纪年、规则分类、常用变量、世界概况与扮演准则。",
+      "displayName": "World Foundation",
+      "summary": "Establish calendar, rule schemas, session variables, world overview, and roleplay guidelines.",
+      "i18n": {
+        "zh": {
+          "displayName": "基础设定",
+          "summary": "建立作品纪年、规则分类、常用变量、世界概况与扮演准则。"
+        }
+      },
       "entryFile": "skills/ygg-foundation/SKILL.md",
       "hasReferences": true,
       "hasScripts": false,
@@ -80,8 +122,14 @@
       "id": "ygg-entries",
       "dir": "skills/ygg-entries",
       "category": "worldbuilding",
-      "displayName": "公共条目",
-      "summary": "整理地点、势力、物品与能力等公共条目，保持一物一文件。",
+      "displayName": "Public Entries",
+      "summary": "Organize locations, factions, items, and abilities as atomic public entries, one object per file.",
+      "i18n": {
+        "zh": {
+          "displayName": "公共条目",
+          "summary": "整理地点、势力、物品与能力等公共条目，保持一物一文件。"
+        }
+      },
       "entryFile": "skills/ygg-entries/SKILL.md",
       "hasReferences": true,
       "hasScripts": false,
@@ -94,8 +142,14 @@
       "id": "ygg-skeleton",
       "dir": "skills/ygg-skeleton",
       "category": "worldbuilding",
-      "displayName": "故事骨架",
-      "summary": "搭建角色分组、事件因果树、事件串、世界线与开局方案。",
+      "displayName": "Story Skeleton",
+      "summary": "Build character groups, causal event trees, event arcs, worldlines, and opening plans.",
+      "i18n": {
+        "zh": {
+          "displayName": "故事骨架",
+          "summary": "搭建角色分组、事件因果树、事件串、世界线与开局方案。"
+        }
+      },
       "entryFile": "skills/ygg-skeleton/SKILL.md",
       "hasReferences": true,
       "hasScripts": false,
@@ -111,8 +165,14 @@
       "id": "ygg-profile",
       "dir": "skills/ygg-profile",
       "category": "worldbuilding",
-      "displayName": "角色档案",
-      "summary": "按阶段编写角色基本信息与人物关系，保持当前阶段视角一致。",
+      "displayName": "Character Profiles",
+      "summary": "Write stage-specific character basic info and voice impressions with strict temporal consistency.",
+      "i18n": {
+        "zh": {
+          "displayName": "角色档案",
+          "summary": "按阶段编写角色基本信息与人物关系，保持当前阶段视角一致。"
+        }
+      },
       "entryFile": "skills/ygg-profile/SKILL.md",
       "hasReferences": true,
       "hasScripts": false,
@@ -127,8 +187,14 @@
       "id": "ygg-scenes",
       "dir": "skills/ygg-scenes",
       "category": "worldbuilding",
-      "displayName": "事件正文",
-      "summary": "补充事件详细经过、人物位置与经典对白，完善场景细节。",
+      "displayName": "Event Scenes",
+      "summary": "Flesh out event narratives, character perspectives, and canonical dialogue, then calibrate context budgets.",
+      "i18n": {
+        "zh": {
+          "displayName": "事件正文",
+          "summary": "补充事件详细经过、人物位置与经典对白，完善场景细节。"
+        }
+      },
       "entryFile": "skills/ygg-scenes/SKILL.md",
       "hasReferences": true,
       "hasScripts": false,
@@ -144,8 +210,14 @@
       "id": "ygg-edit",
       "dir": "skills/ygg-edit",
       "category": "worldbuilding",
-      "displayName": "局部修订",
-      "summary": "按改动影响范围局部修改既有设定或正文，并执行必要校验。",
+      "displayName": "Targeted Revision",
+      "summary": "Revise existing lore or prose locally by impact tier and run only the required checks.",
+      "i18n": {
+        "zh": {
+          "displayName": "局部修订",
+          "summary": "按改动影响范围局部修改既有设定或正文，并执行必要校验。"
+        }
+      },
       "entryFile": "skills/ygg-edit/SKILL.md",
       "hasReferences": true,
       "hasScripts": false,
@@ -163,8 +235,14 @@
       "id": "ygg-map",
       "dir": "skills/ygg-map",
       "category": "worldbuilding",
-      "displayName": "空间地图",
-      "summary": "规划物理尺度、地点坐标与通道，测距核验并绘制对齐的静态安全 SVG 底图。",
+      "displayName": "Spatial Map",
+      "summary": "Plan physical scales, location coordinates, and routes; measure distances and draw aligned static-safe SVG basemaps.",
+      "i18n": {
+        "zh": {
+          "displayName": "空间地图",
+          "summary": "规划物理尺度、地点坐标与通道，测距核验并绘制对齐的静态安全 SVG 底图。"
+        }
+      },
       "entryFile": "skills/ygg-map/SKILL.md",
       "hasReferences": true,
       "hasScripts": false,
@@ -182,8 +260,14 @@
       "id": "ygg-play",
       "dir": "skills/ygg-play",
       "category": "play",
-      "displayName": "扮演",
-      "summary": "开始自由互动扮演，支持零预设开局、挂载作品或角色卡、撤销与导出续章。",
+      "displayName": "Roleplay",
+      "summary": "Run free-form interactive roleplay with zero-preset starts, mounted projects or cards, undo, and worldbook export.",
+      "i18n": {
+        "zh": {
+          "displayName": "扮演",
+          "summary": "开始自由互动扮演，支持零预设开局、挂载作品或角色卡、撤销与导出续章。"
+        }
+      },
       "entryFile": "skills/ygg-play/SKILL.md",
       "hasReferences": true,
       "hasScripts": false,
@@ -214,8 +298,14 @@
       "id": "ygg-novel",
       "dir": "skills/ygg-novel",
       "category": "novel",
-      "displayName": "写作",
-      "summary": "编排章节与分支故事线，按视角续写润色、隔离子代理审校、同步设定与导出。",
+      "displayName": "Writing",
+      "summary": "Organize chapters and branching storylines, draft by POV, run isolated continuity checks, sync lore, and export books.",
+      "i18n": {
+        "zh": {
+          "displayName": "写作",
+          "summary": "编排章节与分支故事线，按视角续写润色、隔离子代理审校、同步设定与导出。"
+        }
+      },
       "entryFile": "skills/ygg-novel/SKILL.md",
       "hasReferences": true,
       "hasScripts": false,
@@ -244,8 +334,14 @@
       "id": "ygg-migrate",
       "dir": "skills/ygg-migrate",
       "category": "sillytavern",
-      "displayName": "角色卡迁移",
-      "summary": "将已有角色卡或独立世界书拆解整理为当前作品设定目录。",
+      "displayName": "Card Migration",
+      "summary": "Unpack existing SillyTavern character cards or lorebooks and map them into structured project ledgers.",
+      "i18n": {
+        "zh": {
+          "displayName": "角色卡迁移",
+          "summary": "将已有角色卡或独立世界书拆解整理为当前作品设定目录。"
+        }
+      },
       "entryFile": "skills/ygg-migrate/SKILL.md",
       "hasReferences": true,
       "hasScripts": true,
@@ -261,8 +357,14 @@
       "id": "ygg-theme",
       "dir": "skills/ygg-theme",
       "category": "sillytavern",
-      "displayName": "外观定制",
-      "summary": "为导出角色卡配置界面配色与样式，并支持本地多端预览。",
+      "displayName": "Theme Customization",
+      "summary": "Configure declarative color palettes and typography styles for exported cards with offline multi-viewport previews.",
+      "i18n": {
+        "zh": {
+          "displayName": "外观定制",
+          "summary": "为导出角色卡配置界面配色与样式，并支持本地多端预览。"
+        }
+      },
       "entryFile": "skills/ygg-theme/SKILL.md",
       "hasReferences": true,
       "hasScripts": true,
@@ -276,8 +378,14 @@
       "id": "ygg-pack",
       "dir": "skills/ygg-pack",
       "category": "sillytavern",
-      "displayName": "角色卡打包",
-      "summary": "确认卡面信息后离线打包角色卡文件，并核对输出完整性。",
+      "displayName": "Card Packaging",
+      "summary": "Finalize the card manifest, package SillyTavern character cards offline, and verify output integrity.",
+      "i18n": {
+        "zh": {
+          "displayName": "角色卡打包",
+          "summary": "确认卡面信息后离线打包角色卡文件，并核对输出完整性。"
+        }
+      },
       "entryFile": "skills/ygg-pack/SKILL.md",
       "hasReferences": true,
       "hasScripts": false,
@@ -292,8 +400,14 @@
       "id": "ygg-playtest",
       "dir": "skills/ygg-playtest",
       "category": "sillytavern",
-      "displayName": "角色卡检查",
-      "summary": "离线挂载已打包的角色卡，执行五维反原作检查与问题分级归属。",
+      "displayName": "Card Playtest",
+      "summary": "Mount packaged cards offline to run five-axis adversarial checks and triage findings by severity and ownership.",
+      "i18n": {
+        "zh": {
+          "displayName": "角色卡检查",
+          "summary": "离线挂载已打包的角色卡，执行五维反原作检查与问题分级归属。"
+        }
+      },
       "entryFile": "skills/ygg-playtest/SKILL.md",
       "hasReferences": true,
       "hasScripts": true,
@@ -306,8 +420,14 @@
       "id": "ygg-canonize",
       "dir": "skills/ygg-canonize",
       "category": "sillytavern",
-      "displayName": "导入聊天记录",
-      "summary": "从外部聊天记录中提取新事件与人物变化，经确认后写入设定。",
+      "displayName": "Import Chat History",
+      "summary": "Extract new events and character changes from external chat logs and merge them into the worldbook after confirmation.",
+      "i18n": {
+        "zh": {
+          "displayName": "导入聊天记录",
+          "summary": "从外部聊天记录中提取新事件与人物变化，经确认后写入设定。"
+        }
+      },
       "entryFile": "skills/ygg-canonize/SKILL.md",
       "hasReferences": true,
       "hasScripts": true,

@@ -1,83 +1,83 @@
-# Yggdrasill 官方技能目录
+# Yggdrasill Official Skills Directory
 
-本目录存放 Yggdrasill 的全部官方 AI Agent 技能（当前 `v0.3.5`，含各独立技能与仓内共享速查文档），按四大板块登记在仓根 [`catalog.json`](../catalog.json) 中。项目定位、按需安装方式与许可说明见仓根 [`README.md`](../README.md)。
+This directory contains all official AI Agent skills for Yggdrasill (current version `v0.4.0`), including standalone skill folders and shared quick-reference guides registered in [`../catalog.json`](../catalog.json). For project overview, selective installation, and licensing, see [`../README.md`](../README.md).
 
-## 目录索引
+## Directory Index
 
-### 1. 世界构筑
+### 1. Worldbuilding
 
-从零搭建或整理作品设定，建立角色、地点与事件脉络（`ygg-map` 为可选空间地图技能）。
+Build or organize project lore from scratch, establishing characters, locations, and event arcs (`ygg-map` is optional).
 
-| Skill | 名称 | 职责 | 文件 |
+| Skill | Name | Purpose | File |
 |---|---|---|---|
-| `ygg-guide` | 创作引导 | 检查当前作品进度与缺口，引导选择合适的起步或整理步骤 | [`ygg-guide/SKILL.md`](ygg-guide/SKILL.md) |
-| `ygg-read` | 资料通读 | 通读长篇素材或大纲，整理人物、地点、势力与时间清单 | [`ygg-read/SKILL.md`](ygg-read/SKILL.md) |
-| `ygg-foundation` | 基础设定 | 建立作品纪年、规则分类、常用变量与世界概况等基础文件 | [`ygg-foundation/SKILL.md`](ygg-foundation/SKILL.md) |
-| `ygg-entries` | 公共条目 | 整理地点、势力、物品与能力等公共条目，保持一物一文件 | [`ygg-entries/SKILL.md`](ygg-entries/SKILL.md) |
-| `ygg-skeleton` | 故事骨架 | 搭建角色分组、事件因果关系、故事线与开局方案 | [`ygg-skeleton/SKILL.md`](ygg-skeleton/SKILL.md) |
-| `ygg-profile` | 角色档案 | 按阶段编写角色基本信息与人物关系，保持当前阶段视角一致 | [`ygg-profile/SKILL.md`](ygg-profile/SKILL.md) |
-| `ygg-scenes` | 事件正文 | 补充事件详细经过、人物位置与经典对白，完善场景细节 | [`ygg-scenes/SKILL.md`](ygg-scenes/SKILL.md) |
-| `ygg-edit` | 局部修订 | 按改动影响范围局部修改既有设定或正文，并执行必要校验 | [`ygg-edit/SKILL.md`](ygg-edit/SKILL.md) |
-| `ygg-map`（可选） | 空间地图 | 规划物理尺度、地点坐标与通道，测距核验并绘制对齐的静态安全 SVG 底图 | [`ygg-map/SKILL.md`](ygg-map/SKILL.md) |
+| `ygg-guide` | Creative Guide | Diagnose project progress and gaps, then recommend the next step or workflow path | [`ygg-guide/SKILL.md`](ygg-guide/SKILL.md) |
+| `ygg-read` | Source Reading | Read long-form source texts or outlines to extract character, location, faction, and timeline ledgers | [`ygg-read/SKILL.md`](ygg-read/SKILL.md) |
+| `ygg-foundation` | World Foundation | Establish calendar, rule schemas, session variables, world overview, and roleplay guidelines | [`ygg-foundation/SKILL.md`](ygg-foundation/SKILL.md) |
+| `ygg-entries` | Public Entries | Organize locations, factions, items, and abilities as atomic entries, one object per file | [`ygg-entries/SKILL.md`](ygg-entries/SKILL.md) |
+| `ygg-skeleton` | Story Skeleton | Build character groups, causal event trees, event arcs, worldlines, and opening plans | [`ygg-skeleton/SKILL.md`](ygg-skeleton/SKILL.md) |
+| `ygg-profile` | Character Profiles | Write stage-specific character basic info and voice impressions with strict temporal consistency | [`ygg-profile/SKILL.md`](ygg-profile/SKILL.md) |
+| `ygg-scenes` | Event Scenes | Flesh out event narratives, character perspectives, and canonical dialogue, then calibrate context budgets | [`ygg-scenes/SKILL.md`](ygg-scenes/SKILL.md) |
+| `ygg-edit` | Targeted Revision | Revise existing lore or prose locally by impact tier and run only the required checks | [`ygg-edit/SKILL.md`](ygg-edit/SKILL.md) |
+| `ygg-map` (optional) | Spatial Map | Plan physical scales, location coordinates, and routes; measure distances and draw static-safe SVG basemaps | [`ygg-map/SKILL.md`](ygg-map/SKILL.md) |
 
-### 2. 扮演
+### 2. Roleplay
 
-供外部命令行与外部独立 MCP 环境按世界设定推进互动剧情，同步更新角色位置与事件状态。Yggdrasill 客户端已内置独立的「扮演」工作台模块，因此客户端内的 AI 助手会自动屏蔽 `ygg-play`，专注世界构筑、空间地图、创作规范与写作共创。
+For external CLI and standalone MCP environments to advance interactive fiction under world rules while syncing character locations and event states. The Yggdrasill desktop client includes a dedicated **Roleplay** workbench module, so its built-in AI assistant hides `ygg-play` and focuses on worldbuilding, spatial mapping, creative guidelines, and writing.
 
-| Skill | 名称 | 职责 | 文件 |
+| Skill | Name | Purpose | File |
 |---|---|---|---|
-| `ygg-play` | 扮演 | 开始自由互动扮演，支持中途撤销改动、同步状态与续写章节 | [`ygg-play/SKILL.md`](ygg-play/SKILL.md) |
+| `ygg-play` | Roleplay | Run free-form interactive roleplay with undo, state sync, and chapter/worldbook export | [`ygg-play/SKILL.md`](ygg-play/SKILL.md) |
 
-### 3. 写作
+### 3. Writing
 
-按章与故事线推进正文写作，检查设定冲突并导出成书。
+Draft chapters and branching storylines, check continuity conflicts, and export finished books.
 
-| Skill | 名称 | 职责 | 文件 |
+| Skill | Name | Purpose | File |
 |---|---|---|---|
-| `ygg-novel` | 写作 | 编排章节与分支故事线，按当前角色视角续写、检查并导出 | [`ygg-novel/SKILL.md`](ygg-novel/SKILL.md) |
+| `ygg-novel` | Writing | Organize chapters and branches, draft by POV, run isolated continuity review, sync lore, and export | [`ygg-novel/SKILL.md`](ygg-novel/SKILL.md) |
 
-### 4. SillyTavern 适配
+### 4. SillyTavern Integration
 
-可选扩展，用于导入已有 SillyTavern 角色卡、定制外观、打包检查与导入聊天记录。
+Optional extension for importing existing SillyTavern character cards, customizing themes, packaging, playtesting, and importing chat logs.
 
-| Skill | 名称 | 职责 | 文件 |
+| Skill | Name | Purpose | File |
 |---|---|---|---|
-| `ygg-migrate` | 角色卡迁移 | 将已有角色卡或独立世界书拆解整理为当前作品设定目录 | [`ygg-migrate/SKILL.md`](ygg-migrate/SKILL.md) |
-| `ygg-theme` | 外观定制 | 为导出角色卡配置界面配色与样式，并支持本地多端预览 | [`ygg-theme/SKILL.md`](ygg-theme/SKILL.md) |
-| `ygg-pack` | 角色卡打包 | 确认卡面信息后离线打包角色卡文件，并核对输出完整性 | [`ygg-pack/SKILL.md`](ygg-pack/SKILL.md) |
-| `ygg-playtest` | 角色卡检查 | 离线检查已打包的角色卡，验证触发条件与基础运行状态 | [`ygg-playtest/SKILL.md`](ygg-playtest/SKILL.md) |
-| `ygg-canonize` | 导入聊天记录 | 从外部聊天记录中提取新事件与人物变化，经确认后写入设定 | [`ygg-canonize/SKILL.md`](ygg-canonize/SKILL.md) |
+| `ygg-migrate` | Card Migration | Unpack existing character cards or lorebooks into structured project ledgers | [`ygg-migrate/SKILL.md`](ygg-migrate/SKILL.md) |
+| `ygg-theme` | Theme Customization | Configure declarative themes and styles with offline multi-viewport previews | [`ygg-theme/SKILL.md`](ygg-theme/SKILL.md) |
+| `ygg-pack` | Card Packaging | Finalize the card manifest, package cards offline, and verify output integrity | [`ygg-pack/SKILL.md`](ygg-pack/SKILL.md) |
+| `ygg-playtest` | Card Playtest | Mount packaged cards offline to verify triggers, continuity, and runtime health | [`ygg-playtest/SKILL.md`](ygg-playtest/SKILL.md) |
+| `ygg-canonize` | Import Chat History | Extract new events and character changes from external chat logs after confirmation | [`ygg-canonize/SKILL.md`](ygg-canonize/SKILL.md) |
 
-## 构筑流程速览
+## Workflow Overview
 
 ```text
-轻量原创起步：使用 扮演（ygg-play）从零设定开始扮演并动态补齐设定，再用 ygg play export 导出标准世界书
-大型或改编作品分层构筑：
-  第 0 层 资料通读  两遍读法第一遍：分批提取坐标并消歧归并五份全局总账（不改 世界书/）
-  [可选 角色卡迁移] 导入已有 SillyTavern 角色卡或独立世界书，整理为同构全局总账
+Lightweight original start: Use Roleplay (ygg-play) from zero presets, then export a standard Worldbook with ygg play export
+Layered construction for large or adapted works:
+  Layer 0 Source Reading      Pass 1 of two-pass reading: batch-extract coordinates and reduce into five global ledgers (leave 世界书/ untouched)
+  [Optional Card Migration]   Import an existing SillyTavern card or lorebook into the same five ledger files
      ↓
-  第 1 层 基础设定  设定声明 + 世界概况 + 扮演准则
+  Layer 1 World Foundation    Schema declarations + world overview + roleplay guidelines
      ↓
-  第 2 层 公共条目  公共条目库（地点、势力、技能、装备、自定义）
-  [可选 空间地图]   物理尺度、坐标通道、测距核验与对齐静态安全 SVG 底图（ygg-map）
+  Layer 2 Public Entries      Public entry libraries (locations, factions, skills, equipment, custom)
+  [Optional Spatial Map]      Physical scale, coordinates, routes, distance checks, and static-safe SVG basemaps (ygg-map)
      ↓
-  第 3 层 故事骨架  角色分组 + 事件树 + 事件串 + 开局方案，逻辑通过后再写细节
+  Layer 3 Story Skeleton      Character groups + causal event tree + event arcs + opening plans (validate logic before writing prose)
      ↓
-  第 4a 层 角色档案 两遍读法第二遍：按角色与阶段回查原文精写档案
-  第 4b 层 事件正文 两遍读法第二遍：按事件回查原文补实正文并逐字摘录原台词
+  Layer 4a Character Profiles Pass 2 of two-pass reading: verify source coordinates and craft stage-specific profiles
+  Layer 4b Event Scenes       Pass 2 of two-pass reading: verify source coordinates, write event scenes, and quote canonical dialogue verbatim
      ──────────────
-  建成后 局部修订   按改动影响范围局部修改设定或正文，仅执行必要校验
-  写作与扮演协同    写作（ygg-novel）⇄ 扮演（ygg-play）：从本章扮演、扮演改编成章、同步设定、成书导出
-  [可选 SillyTavern 适配] 外观定制 → 角色卡打包（ygg pack）→ 角色卡检查 / 导入聊天记录（.jsonl）
+  Post-build Targeted Revision  Revise lore or prose locally by impact tier with minimal necessary checks
+  Writing ⇄ Roleplay          ygg-novel ⇄ ygg-play: launch roleplay from a chapter, adapt turns into chapters, sync lore, export books
+  [Optional SillyTavern Integration] Theme Customization → Card Packaging (ygg pack) → Card Playtest / Import Chat History (.jsonl)
 ```
 
-轻量起步与分层构筑的选路规则、引导或自动运行模式以及隔离子代理交接口径见 [`ygg-guide/SKILL.md`](ygg-guide/SKILL.md)。
+For path selection, guided vs. auto run modes, and subagent handoff rules, see [`ygg-guide/SKILL.md`](ygg-guide/SKILL.md).
 
-## 共享速查
+## Shared Quick References
 
-- **工具速查**：完整命令行调用口径、最小检查矩阵与 `作者资料/` 标准子目录速查见 [`shared/工具与检查.md`](shared/工具与检查.md)。
-- **写作红线**：越界清单、条件文本五槽、文本四问、事件树红线与检查器精确词表见 [`shared/写作红线.md`](shared/写作红线.md)。
-- **自包含结构**：每个 `ygg-*` 目录均包含自身所需的参考文档与辅助脚本（`SKILL.md` 及各自的 `./references/` 与 `./scripts/`），脱离仓库单独安装时同样可以独立工作。
-- **安装调用**：外部 AI Agent 可按仓根 [`README.md`](../README.md) 中的一句话提示词读取 [`INSTALL.md`](../INSTALL.md) 完成安装；命令行手动安装也支持 `npx skills add groundgrounder/yggdrasill-skills` 及按需 `--skill` 参数。模型可按 `description` 自动触发，也可按技能标识（如 `ygg-guide`, `ygg-novel`, `ygg-play`）直接调用。
-- **主仓规范**：世界书完整格式规范见主仓 [`docs/README.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/README.md)。
-- **字段参考**：各层配置与字段参考正本见主仓 [`docs/参考/`](https://github.com/groundgrounder/Yggdrasill/tree/main/docs/参考)。
+- **Tools & Checks**: Full CLI invocation conventions, minimal check matrix, and `作者资料/` subdirectory layout live in [`shared/tools-and-checks.md`](shared/tools-and-checks.md).
+- **Writing Redlines**: Boundary-leak checklist, five-slot condition-text check, four-question prose filter, event-tree redlines, and exact validator term lists live in [`shared/writing-redlines.md`](shared/writing-redlines.md).
+- **Self-contained Layout**: Every `ygg-*` directory bundles its own references and scripts (`SKILL.md` plus `./references/` and `./scripts/`) and works standalone outside this repository.
+- **Install & Invoke**: External AI Agents can follow the one-line prompt in [`../README.md`](../README.md) to read [`../INSTALL.md`](../INSTALL.md). Manual installation supports `npx skills add groundgrounder/yggdrasill-skills` with optional `--skill` flags. Models trigger skills by `description` or by explicit skill ID (`ygg-guide`, `ygg-novel`, `ygg-play`, etc.).
+- **Main Repo Spec**: Worldbook format specification lives at [`docs/README.md`](https://github.com/groundgrounder/Yggdrasill/blob/main/docs/README.md).
+- **Field References**: Authoritative layer schemas and field references live at [`docs/参考/`](https://github.com/groundgrounder/Yggdrasill/tree/main/docs/参考).
