@@ -17,7 +17,16 @@ const RESERVED_THEME_IDS = new Set([
 ]);
 const THEME_ID_PATTERN = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 const TOKEN_KEY_PATTERN = /^--ygg-[a-zA-Z0-9_-]+$/;
-const ALLOWED_LAYOUT_KEYS = new Set(['每楼形态', '正文美化', '对白高亮', '首行缩进']);
+const ALLOWED_LAYOUT_KEYS = new Map([
+  ['floor_variant', '每楼形态'],
+  ['prose_enhance', '正文美化'],
+  ['dialogue_highlight', '对白高亮'],
+  ['first_line_indent', '首行缩进'],
+  ['每楼形态', '每楼形态'],
+  ['正文美化', '正文美化'],
+  ['对白高亮', '对白高亮'],
+  ['首行缩进', '首行缩进'],
+]);
 const KNOWN_THEME_KEYS = new Set([
   'id', 'ID',
   'name', '名称',
@@ -26,7 +35,7 @@ const KNOWN_THEME_KEYS = new Set([
   'base', '基座', '继承',
   'tokens', '令牌',
   'layout', '布局',
-  '样式文件', 'cssFile',
+  'css_file', 'cssFile', '样式文件',
   'css', '样式',
 ]);
 
@@ -59,9 +68,9 @@ const USAGE = `用法：node theme-tool.mjs <validate|preview> <项目目录或�
   -h, --help             显示本帮助信息
 
 示例：
-  node theme-tool.mjs validate ./examples/三国演义
-  node theme-tool.mjs validate ./examples/三国演义 --json
-  node theme-tool.mjs preview ./examples/三国演义 --mode light --out /tmp/sanguo-preview.html
+  node theme-tool.mjs validate ./my-project
+  node theme-tool.mjs validate ./my-project/appearance --json
+  node theme-tool.mjs preview ./my-project --mode light --out /tmp/preview.html
 `;
 
 const ICONS = {
@@ -881,20 +890,26 @@ export function validateThemeEntry(raw, {existingIds = new Set(), warnings = nul
   const layout = {};
   if (layoutRaw !== undefined) {
     if (!isPlainObject(layoutRaw)) throw new Error(`主题“${trimmedId}”的布局须为映射`);
+    const seenCanonical = new Map();
     for (const [key, value] of Object.entries(layoutRaw)) {
-      if (!ALLOWED_LAYOUT_KEYS.has(key)) {
+      const canonical = ALLOWED_LAYOUT_KEYS.get(key);
+      if (!canonical) {
         throw new Error(`主题“${trimmedId}”的布局含未授权字段：${key}`);
       }
-      if (key === '每楼形态') {
+      if (seenCanonical.has(canonical)) {
+        throw new Error(`主题“${trimmedId}”的布局存在双语键冲突：${seenCanonical.get(canonical)} 与 ${key}`);
+      }
+      seenCanonical.set(canonical, key);
+      if (canonical === '每楼形态') {
         if (!FLOOR_VARIANTS.includes(value)) {
-          throw new Error(`主题“${trimmedId}”的 每楼形态 不合法（允许 ${FLOOR_VARIANTS.join(' / ')}）：${String(value)}`);
+          throw new Error(`主题“${trimmedId}”的 ${key} 不合法（允许 ${FLOOR_VARIANTS.join(' / ')}）：${String(value)}`);
         }
-        layout[key] = value;
+        layout[canonical] = value;
       } else {
         if (typeof value !== 'boolean') {
           throw new Error(`主题“${trimmedId}”的布局项“${key}”须为布尔值`);
         }
-        layout[key] = value;
+        layout[canonical] = value;
       }
     }
   }
@@ -931,9 +946,9 @@ async function lstatOrNull(target) {
   catch (error) { if (error.code === 'ENOENT') return null; throw error; }
 }
 
-function toRelLabel(root, target) {
+function toRelLabel(root, target, rootLabel = 'appearance') {
   const rel = path.relative(root, target).split(path.sep).join('/');
-  return rel ? `外观/${rel}` : '外观';
+  return rel ? `${rootLabel}/${rel}` : rootLabel;
 }
 
 async function ensureContained(realRoot, target, label) {
@@ -953,22 +968,29 @@ async function readUtf8Checked(file, label) {
   catch { throw new Error(`${label}不是合法 UTF-8 文本`); }
 }
 
-async function loadThemeDir(dir, realThemeRoot, existingIds) {
-  const relDir = toRelLabel(realThemeRoot, dir);
+async function loadThemeDir(dir, realThemeRoot, existingIds, rootLabel = 'appearance') {
+  const relDir = toRelLabel(realThemeRoot, dir, rootLabel);
   const entries = await fs.readdir(dir, {withFileTypes: true});
   entries.sort((a, b) => codepointCompare(a.name, b.name));
   for (const entry of entries) {
     const full = path.join(dir, entry.name);
     const stat = await fs.lstat(full);
     if (stat.isSymbolicLink()) {
-      throw new Error(`外观目录不跟随符号链接：${toRelLabel(realThemeRoot, full)}`);
+      throw new Error(`外观目录不跟随符号链接：${toRelLabel(realThemeRoot, full, rootLabel)}`);
     }
   }
 
-  const yamlPath = path.join(dir, '主题.yaml');
-  const yamlStat = await lstatOrNull(yamlPath);
-  if (!yamlStat) return null;
-  const relYaml = toRelLabel(realThemeRoot, yamlPath);
+  const enYamlPath = path.join(dir, 'theme.yaml');
+  const zhYamlPath = path.join(dir, '主题.yaml');
+  const enYamlStat = await lstatOrNull(enYamlPath);
+  const zhYamlStat = await lstatOrNull(zhYamlPath);
+  if (enYamlStat && zhYamlStat) {
+    throw new Error(`主题配置双语冲突（${relDir}）：同时存在 theme.yaml 与 主题.yaml，请仅保留其一`);
+  }
+  const yamlPath = enYamlStat ? enYamlPath : (zhYamlStat ? zhYamlPath : null);
+  const yamlStat = enYamlStat ?? zhYamlStat;
+  if (!yamlPath || !yamlStat) return null;
+  const relYaml = toRelLabel(realThemeRoot, yamlPath, rootLabel);
   if (yamlStat.isSymbolicLink() || !yamlStat.isFile()) {
     throw new Error(`主题配置须为普通文件且不得是符号链接：${relYaml}`);
   }
@@ -981,9 +1003,11 @@ async function loadThemeDir(dir, realThemeRoot, existingIds) {
   }
   if (!isPlainObject(raw)) throw new Error(`主题配置须为 YAML 映射：${relYaml}`);
 
-  const cssFileName = typeof raw.样式文件 === 'string' && raw.样式文件.trim()
-    ? raw.样式文件.trim()
-    : (typeof raw.cssFile === 'string' && raw.cssFile.trim() ? raw.cssFile.trim() : null);
+  const cssFileKeys = ['css_file', 'cssFile', '样式文件'].filter(k => Object.hasOwn(raw, k) && raw[k] !== undefined && String(raw[k]).trim());
+  if (cssFileKeys.length > 1) {
+    throw new Error(`主题样式文件键冲突（${relYaml}）：请勿同时设置 ${cssFileKeys.join(' / ')}`);
+  }
+  const cssFileName = cssFileKeys.length === 1 ? String(raw[cssFileKeys[0]]).trim() : null;
 
   let fileCss = '';
   let usedCssRel = null;
@@ -992,7 +1016,7 @@ async function loadThemeDir(dir, realThemeRoot, existingIds) {
       throw new Error(`主题样式文件须位于同目录内：${cssFileName}`);
     }
     const cssPath = path.join(dir, cssFileName);
-    const cssRel = toRelLabel(realThemeRoot, cssPath);
+    const cssRel = toRelLabel(realThemeRoot, cssPath, rootLabel);
     const cssStat = await lstatOrNull(cssPath);
     if (!cssStat || cssStat.isSymbolicLink() || !cssStat.isFile()) {
       throw new Error(`主题指定的样式文件缺失、非普通文件或是符号链接：${cssRel}`);
@@ -1001,18 +1025,23 @@ async function loadThemeDir(dir, realThemeRoot, existingIds) {
     fileCss = await readUtf8Checked(cssPath, `主题样式文件（${cssRel}）`);
     usedCssRel = cssRel;
   } else {
-    for (const candidate of ['样式.css', 'theme.css']) {
-      const cssPath = path.join(dir, candidate);
-      const cssStat = await lstatOrNull(cssPath);
-      if (!cssStat) continue;
-      const cssRel = toRelLabel(realThemeRoot, cssPath);
+    const enCssPath = path.join(dir, 'theme.css');
+    const zhCssPath = path.join(dir, '样式.css');
+    const enCssStat = await lstatOrNull(enCssPath);
+    const zhCssStat = await lstatOrNull(zhCssPath);
+    if (enCssStat && zhCssStat) {
+      throw new Error(`主题样式文件双语冲突（${relDir}）：同时存在 theme.css 与 样式.css，请仅保留其一`);
+    }
+    const cssPath = enCssStat ? enCssPath : (zhCssStat ? zhCssPath : null);
+    const cssStat = enCssStat ?? zhCssStat;
+    if (cssPath && cssStat) {
+      const cssRel = toRelLabel(realThemeRoot, cssPath, rootLabel);
       if (cssStat.isSymbolicLink() || !cssStat.isFile()) {
         throw new Error(`主题样式文件须为普通文件且不得是符号链接：${cssRel}`);
       }
       await ensureContained(realThemeRoot, cssPath, `主题样式文件（${cssRel}）`);
       fileCss = await readUtf8Checked(cssPath, `主题样式文件（${cssRel}）`);
       usedCssRel = cssRel;
-      break;
     }
   }
 
@@ -1063,14 +1092,33 @@ export async function validateThemesDir(targetDir) {
 
   const realTarget = await fs.realpath(targetDir);
   let realThemesRoot = realTarget;
-  const subAppearance = path.join(realTarget, '外观');
-  const subStat = await lstatOrNull(subAppearance);
-  if (subStat) {
+  const targetBase = path.basename(realTarget);
+  let rootLabel = targetBase === '外观' ? '外观' : 'appearance';
+
+  const enAppearance = path.join(realTarget, 'appearance');
+  const zhAppearance = path.join(realTarget, '外观');
+  const enSubStat = await lstatOrNull(enAppearance);
+  const zhSubStat = await lstatOrNull(zhAppearance);
+  if (enSubStat && zhSubStat) {
+    return {
+      ok: false,
+      themes,
+      summary,
+      errors: ['外观目录双语冲突：同时存在 appearance/ 与 外观/，请仅保留其一（建议使用 appearance/）'],
+      warnings,
+    };
+  }
+
+  const subAppearance = enSubStat ? enAppearance : (zhSubStat ? zhAppearance : null);
+  const subStat = enSubStat ?? zhSubStat;
+  const subLabel = enSubStat ? 'appearance' : '外观';
+  if (subAppearance && subStat) {
     if (subStat.isSymbolicLink() || !subStat.isDirectory()) {
-      return {ok: false, themes, summary, errors: ['外观目录须为普通目录且不得是符号链接：外观'], warnings};
+      return {ok: false, themes, summary, errors: [`外观目录须为普通目录且不得是符号链接：${subLabel}`], warnings};
     }
     try {
       realThemesRoot = await ensureContained(realTarget, subAppearance, '外观目录');
+      rootLabel = subLabel;
     } catch (error) {
       return {ok: false, themes, summary, errors: [error.message], warnings};
     }
@@ -1078,7 +1126,7 @@ export async function validateThemesDir(targetDir) {
 
   const existingIds = new Set();
   try {
-    const rootItem = await loadThemeDir(realThemesRoot, realThemesRoot, existingIds);
+    const rootItem = await loadThemeDir(realThemesRoot, realThemesRoot, existingIds, rootLabel);
     if (rootItem) {
       themes.push(rootItem.theme);
       summary.push(rootItem.meta);
@@ -1095,13 +1143,13 @@ export async function validateThemesDir(targetDir) {
       const full = path.join(realThemesRoot, child.name);
       const stat = await fs.lstat(full);
       if (stat.isSymbolicLink()) {
-        errors.push(`外观目录不跟随符号链接：${toRelLabel(realThemesRoot, full)}`);
+        errors.push(`外观目录不跟随符号链接：${toRelLabel(realThemesRoot, full, rootLabel)}`);
         continue;
       }
       if (!stat.isDirectory()) continue;
       try {
-        await ensureContained(realThemesRoot, full, `外观主题子目录（${toRelLabel(realThemesRoot, full)}）`);
-        const subItem = await loadThemeDir(full, realThemesRoot, existingIds);
+        await ensureContained(realThemesRoot, full, `外观主题子目录（${toRelLabel(realThemesRoot, full, rootLabel)}）`);
+        const subItem = await loadThemeDir(full, realThemesRoot, existingIds, rootLabel);
         if (subItem) {
           themes.push(subItem.theme);
           summary.push(subItem.meta);
@@ -1116,7 +1164,7 @@ export async function validateThemesDir(targetDir) {
   }
 
   if (errors.length === 0 && themes.length === 0) {
-    errors.push('未在目标目录中找到任何主题配置（主题.yaml）');
+    errors.push('未在目标目录中找到任何主题配置（theme.yaml / 主题.yaml）');
   }
 
   return {ok: errors.length === 0, themes, summary, errors, warnings};

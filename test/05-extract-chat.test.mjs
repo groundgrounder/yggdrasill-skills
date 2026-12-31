@@ -193,3 +193,69 @@ test('extract-chat.mjs：通过真实符号链接路径直接调用 CLI 正常�
   assert.equal(extractViaDir.code, 0, extractViaDir.stderr);
   assert.equal(JSON.parse(extractViaDir.stdout).mode, 'plain');
 });
+
+test('extract-chat.mjs：支持纯英文 worldbook/ 索引扫描并拦截同槽位双语冲突', async t => {
+  const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ygg-canonize-en-'));
+  t.after(() => fs.rm(tmpRoot, {recursive: true, force: true}));
+
+  // 1. 纯英文 worldbook/ 目录结构（从项目根和直接 worldbook/ 均应解析成功）
+  const enProj = path.join(tmpRoot, 'en-proj');
+  const enWb = path.join(enProj, 'worldbook');
+  await fs.mkdir(path.join(enWb, 'characters', 'arthur', 'profiles', 'youth'), {recursive: true});
+  await fs.writeFile(
+    path.join(enWb, 'characters', 'arthur', 'group.yaml'),
+    'display_name: King Arthur\naliases:\n  - Pendragon\n  - Wart\n',
+  );
+  await fs.mkdir(path.join(enWb, 'history', 'events', 'sword-in-stone'), {recursive: true});
+  await fs.mkdir(path.join(enWb, 'history', 'opening-plans'), {recursive: true});
+  await fs.writeFile(path.join(enWb, 'history', 'opening-plans', 'camelot-dawn.yaml'), 'summary: Dawn\n');
+  await fs.mkdir(path.join(enWb, 'history', 'worldlines'), {recursive: true});
+  await fs.writeFile(path.join(enWb, 'history', 'worldlines', 'main.yaml'), 'summary: Main\n');
+  await fs.mkdir(path.join(enWb, 'settings'), {recursive: true});
+
+  const idxFromProj = await scanWorldbookIndex(enProj);
+  const idxFromWb = await scanWorldbookIndex(enWb);
+  assert.deepEqual(idxFromProj, idxFromWb);
+  assert.deepEqual(idxFromWb.groups, ['arthur']);
+  assert.deepEqual(idxFromWb.groupDetails[0].显示名, 'King Arthur');
+  assert.deepEqual(idxFromWb.groupDetails[0].别名, ['Pendragon', 'Wart']);
+  assert.deepEqual(idxFromWb.groupDetails[0].已有档案, ['youth']);
+  assert.deepEqual(idxFromWb.events, ['sword-in-stone']);
+  assert.deepEqual(idxFromWb.openingPlans, ['camelot-dawn']);
+  assert.deepEqual(idxFromWb.worldlines, ['main']);
+  assert.deepEqual(idxFromWb.nameOwners.Pendragon, ['arthur']);
+
+  // 2. 冲突拦截：项目根同时存在 worldbook/ 与 世界书/
+  const dupRoot = path.join(tmpRoot, 'dup-root');
+  await fs.mkdir(path.join(dupRoot, 'worldbook'), {recursive: true});
+  await fs.mkdir(path.join(dupRoot, '世界书'), {recursive: true});
+  await assert.rejects(() => scanWorldbookIndex(dupRoot), /双语冲突/u);
+
+  // 3. 冲突拦截：worldbook 内同时存在 characters/ 与 角色/
+  const dupSlot = path.join(tmpRoot, 'dup-slot');
+  await fs.mkdir(path.join(dupSlot, 'characters'), {recursive: true});
+  await fs.mkdir(path.join(dupSlot, '角色'), {recursive: true});
+  await assert.rejects(() => scanWorldbookIndex(dupSlot), /双语冲突/u);
+
+  // 4. 冲突拦截：角色目录内同时存在 group.yaml 与 角色组.yaml
+  const dupGroupFile = path.join(tmpRoot, 'dup-group-file');
+  await fs.mkdir(path.join(dupGroupFile, 'characters', 'g1'), {recursive: true});
+  await fs.writeFile(path.join(dupGroupFile, 'characters', 'g1', 'group.yaml'), 'display_name: A\n');
+  await fs.writeFile(path.join(dupGroupFile, 'characters', 'g1', '角色组.yaml'), '显示名: B\n');
+  await assert.rejects(() => scanWorldbookIndex(dupGroupFile), /双语冲突/u);
+
+  // 5. 冲突拦截：同 group.yaml 内混写 display_name 与 显示名
+  const dupGroupKey = path.join(tmpRoot, 'dup-group-key');
+  await fs.mkdir(path.join(dupGroupKey, 'characters', 'g1'), {recursive: true});
+  await fs.writeFile(
+    path.join(dupGroupKey, 'characters', 'g1', 'group.yaml'),
+    'display_name: A\n显示名: B\n',
+  );
+  await assert.rejects(() => scanWorldbookIndex(dupGroupKey), /双语键冲突/u);
+
+  // 6. 冲突拦截：history 内同时存在 events/ 与 事件/
+  const dupHistory = path.join(tmpRoot, 'dup-history');
+  await fs.mkdir(path.join(dupHistory, 'history', 'events'), {recursive: true});
+  await fs.mkdir(path.join(dupHistory, 'history', '事件'), {recursive: true});
+  await assert.rejects(() => scanWorldbookIndex(dupHistory), /双语冲突/u);
+});

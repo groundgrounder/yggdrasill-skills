@@ -181,3 +181,100 @@ test('theme-tool.mjs：通过真实符号链接路径直接调用 CLI 正常触�
   assert.equal(valViaDir.code, 0, valViaDir.stderr);
   assert.equal(JSON.parse(valViaDir.stdout).ok, true);
 });
+
+test('theme-tool.mjs：支持权威英文 appearance/theme.yaml、英文 layout 键与 css_file，并拦截双语冲突', async t => {
+  const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ygg-theme-en-'));
+  t.after(() => fs.rm(tmpRoot, {recursive: true, force: true}));
+
+  // 1. 纯英文 appearance/ + theme.yaml + theme.css + 英文 layout 键
+  const enProj = path.join(tmpRoot, 'en-proj');
+  await fs.mkdir(path.join(enProj, 'appearance'), {recursive: true});
+  await fs.writeFile(
+    path.join(enProj, 'appearance', 'theme.yaml'),
+    [
+      'id: camelot-parchment',
+      'name: Camelot Parchment',
+      'default: true',
+      'base: classic',
+      'layout:',
+      '  floor_variant: card',
+      '  prose_enhance: true',
+      '  dialogue_highlight: true',
+      '  first_line_indent: false',
+      'tokens:',
+      '  --ygg-accent: "#8f3b2e"',
+    ].join('\n'),
+  );
+  await fs.writeFile(
+    path.join(enProj, 'appearance', 'theme.css'),
+    '.ygg-prose-host[data-ygg-theme="camelot-parchment"] blockquote { border-left-width: 3px; }\n',
+  );
+
+  const enRes = await validateThemesDir(enProj);
+  assert.equal(enRes.ok, true, enRes.errors.join('\n'));
+  assert.equal(enRes.summary.length, 1);
+  assert.equal(enRes.summary[0].yamlFile, 'appearance/theme.yaml');
+  assert.equal(enRes.summary[0].cssFile, 'appearance/theme.css');
+  assert.equal(enRes.themes[0].layout.每楼形态, 'card');
+  assert.equal(enRes.themes[0].layout.首行缩进, false);
+  assert.deepEqual(enRes.warnings, []);
+
+  // 2. 显式 css_file 键支持
+  const cssFileProj = path.join(tmpRoot, 'cssfile-proj');
+  await fs.mkdir(path.join(cssFileProj, 'appearance'), {recursive: true});
+  await fs.writeFile(
+    path.join(cssFileProj, 'appearance', 'theme.yaml'),
+    'id: custom-css-file\nname: Custom CSS\ncss_file: custom.css\n',
+  );
+  await fs.writeFile(
+    path.join(cssFileProj, 'appearance', 'custom.css'),
+    '.ygg-panel[data-ygg-theme="custom-css-file"] { border-radius: 6px; }\n',
+  );
+  const cssFileRes = await validateThemesDir(cssFileProj);
+  assert.equal(cssFileRes.ok, true, cssFileRes.errors.join('\n'));
+  assert.equal(cssFileRes.summary[0].cssFile, 'appearance/custom.css');
+
+  // 3. 冲突拦截：同时存在 appearance/ 与 外观/
+  const dupDirProj = path.join(tmpRoot, 'dup-dir');
+  await fs.mkdir(path.join(dupDirProj, 'appearance'), {recursive: true});
+  await fs.mkdir(path.join(dupDirProj, '外观'), {recursive: true});
+  const dupDirRes = await validateThemesDir(dupDirProj);
+  assert.equal(dupDirRes.ok, false);
+  assert.match(dupDirRes.errors.join('\n'), /双语冲突/u);
+
+  // 4. 冲突拦截：同目录下同时存在 theme.yaml 与 主题.yaml
+  const dupYamlProj = path.join(tmpRoot, 'dup-yaml');
+  await fs.mkdir(path.join(dupYamlProj, 'appearance'), {recursive: true});
+  await fs.writeFile(path.join(dupYamlProj, 'appearance', 'theme.yaml'), 'id: one\nname: One\n');
+  await fs.writeFile(path.join(dupYamlProj, 'appearance', '主题.yaml'), 'id: two\nname: Two\n');
+  const dupYamlRes = await validateThemesDir(dupYamlProj);
+  assert.equal(dupYamlRes.ok, false);
+  assert.match(dupYamlRes.errors.join('\n'), /双语冲突/u);
+
+  // 5. 冲突拦截：同目录下同时存在 theme.css 与 样式.css
+  const dupCssProj = path.join(tmpRoot, 'dup-css');
+  await fs.mkdir(path.join(dupCssProj, 'appearance'), {recursive: true});
+  await fs.writeFile(path.join(dupCssProj, 'appearance', 'theme.yaml'), 'id: one-css\nname: One CSS\n');
+  await fs.writeFile(path.join(dupCssProj, 'appearance', 'theme.css'), '.ygg-panel { color: red; }\n');
+  await fs.writeFile(path.join(dupCssProj, 'appearance', '样式.css'), '.ygg-panel { color: blue; }\n');
+  const dupCssRes = await validateThemesDir(dupCssProj);
+  assert.equal(dupCssRes.ok, false);
+  assert.match(dupCssRes.errors.join('\n'), /双语冲突/u);
+
+  // 6. 冲突拦截：layout 内混写中英文键
+  assert.throws(
+    () => validateThemeEntry({id: 'mix-layout', name: 'Mix', layout: {floor_variant: 'card', 每楼形态: 'bar'}}),
+    /双语键冲突/u,
+  );
+
+  // 7. 冲突拦截：同时设置 css_file 与 样式文件
+  const dupCssKeyProj = path.join(tmpRoot, 'dup-css-key');
+  await fs.mkdir(path.join(dupCssKeyProj, 'appearance'), {recursive: true});
+  await fs.writeFile(
+    path.join(dupCssKeyProj, 'appearance', 'theme.yaml'),
+    'id: mix-css-key\nname: Mix\ncss_file: a.css\n样式文件: b.css\n',
+  );
+  const dupCssKeyRes = await validateThemesDir(dupCssKeyProj);
+  assert.equal(dupCssKeyRes.ok, false);
+  assert.match(dupCssKeyRes.errors.join('\n'), /键冲突/u);
+});

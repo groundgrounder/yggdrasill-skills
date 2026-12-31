@@ -7,13 +7,15 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const DEBUT_PREFIX = '初次登场·';
+const DEBUT_PREFIX_EN = 'first_appearance:';
+const isDebutEventId = id => id.startsWith(DEBUT_PREFIX) || id.startsWith(DEBUT_PREFIX_EN);
 const CLEAN_TAGS_RE = /<(\/?)(think|thinking|thought|reasoning|comment|命令|style|script)(?=[\s>])[^>]*>/giu;
 const HEX64_RE = /^[0-9a-f]{64}$/u;
 
 const USAGE = `用法：node extract-chat.mjs <chat.jsonl> [选项]
 
 选项：
-  --worldbook <世界书目录>    扫描已有世界书索引，检查撞 ID / 别名冲突并输出旧存档兼容预告
+  --worldbook <世界书目录>    扫描已有世界书索引（支持英文 worldbook/ 与旧中文 世界书/），检查撞 ID / 别名冲突并输出旧存档兼容预告
   --from <N>                 起始轮次号（含，默认 0）
   --to <N>                   结束轮次号（含，默认至末轮）
   --allow-plain              经作者明确确认后，允许将非世界树普通聊天记录降级为纯文本抽取
@@ -22,7 +24,7 @@ const USAGE = `用法：node extract-chat.mjs <chat.jsonl> [选项]
   -h, --help                 显示本帮助信息
 
 示例：
-  node extract-chat.mjs ./chat.jsonl --worldbook ./世界书 --json
+  node extract-chat.mjs ./chat.jsonl --worldbook ./worldbook --json
   node extract-chat.mjs ./chat.jsonl --from 1 --to 20 --json
   node extract-chat.mjs ./plain-chat.jsonl --allow-plain --json --out ./extracted.json
 `;
@@ -80,10 +82,12 @@ function stripYamlScalar(raw) {
   return trimmed;
 }
 
-function parseGroupYamlMeta(yamlText) {
+function parseGroupYamlMeta(yamlText, relLabel = 'group.yaml') {
   const lines = yamlText.split(/\r?\n/u);
   let displayName = '';
+  let displayNameKey = null;
   const aliases = [];
+  let aliasKey = null;
   let inAliasBlock = false;
   let aliasIndent = 0;
 
@@ -100,16 +104,26 @@ function parseGroupYamlMeta(yamlText) {
       if (indent <= aliasIndent) inAliasBlock = false;
     }
 
-    const displayMatch = line.match(/^\s*显示名\s*:\s*(.*)$/u);
+    const displayMatch = line.match(/^\s*(display_name|显示名)\s*:\s*(.*)$/u);
     if (displayMatch && indent === 0) {
-      const val = stripYamlScalar(displayMatch[1]);
+      const matchedKey = displayMatch[1];
+      if (displayNameKey && displayNameKey !== matchedKey) {
+        throw new Error(`角色组配置双语键冲突（${relLabel}）：同时存在 ${displayNameKey} 与 ${matchedKey}`);
+      }
+      displayNameKey = matchedKey;
+      const val = stripYamlScalar(displayMatch[2]);
       if (val) displayName = val;
       continue;
     }
 
-    const aliasMatch = line.match(/^(\s*)别名\s*:\s*(.*)$/u);
+    const aliasMatch = line.match(/^(\s*)(aliases|别名)\s*:\s*(.*)$/u);
     if (aliasMatch) {
-      const rest = aliasMatch[2].trim();
+      const matchedKey = aliasMatch[2];
+      if (aliasKey && aliasKey !== matchedKey) {
+        throw new Error(`角色组配置双语键冲突（${relLabel}）：同时存在 ${aliasKey} 与 ${matchedKey}`);
+      }
+      aliasKey = matchedKey;
+      const rest = aliasMatch[3].trim();
       if (rest.startsWith('[') && rest.endsWith(']')) {
         const inner = rest.slice(1, -1);
         for (const part of inner.split(/[,，]/u)) {
@@ -137,26 +151,101 @@ async function safeReaddir(dirPath) {
   }
 }
 
+async function pathExists(target) {
+  try {
+    await fs.lstat(target);
+    return true;
+  } catch (error) {
+    if (error.code === 'ENOENT') return false;
+    throw error;
+  }
+}
+
+async function isDir(target) {
+  try {
+    return (await fs.stat(target)).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+const WORLDBOOK_SLOT_PAIRS = [
+  ['characters', '角色'],
+  ['history', '历史'],
+  ['settings', '设定'],
+];
+
+async function resolveDualSlotDir(parentDir, enName, zhName, contextLabel) {
+  const enPath = path.join(parentDir, enName);
+  const zhPath = path.join(parentDir, zhName);
+  const hasEn = await pathExists(enPath);
+  const hasZh = await pathExists(zhPath);
+  if (hasEn && hasZh) {
+    throw new Error(`目录双语冲突（${contextLabel}）：同时存在 ${enName}/ 与 ${zhName}/，请仅保留其一`);
+  }
+  if (hasEn) return (await isDir(enPath)) ? {dir: enPath, name: enName, lang: 'en'} : null;
+  if (hasZh) return (await isDir(zhPath)) ? {dir: zhPath, name: zhName, lang: 'zh'} : null;
+  return null;
+}
+
+async function resolveDualSlotFile(parentDir, enName, zhName, contextLabel) {
+  const enPath = path.join(parentDir, enName);
+  const zhPath = path.join(parentDir, zhName);
+  const hasEn = await pathExists(enPath);
+  const hasZh = await pathExists(zhPath);
+  if (hasEn && hasZh) {
+    throw new Error(`文件双语冲突（${contextLabel}）：同时存在 ${enName} 与 ${zhName}，请仅保留其一`);
+  }
+  if (hasEn) return enPath;
+  if (hasZh) return zhPath;
+  return null;
+}
+
 async function resolveWorldbookRoot(dirPath) {
   const abs = path.resolve(dirPath);
   const stat = await fs.stat(abs);
   if (!stat.isDirectory()) throw new Error('世界书路径不是有效目录');
+
   const direct = await safeReaddir(abs);
   const names = new Set(direct.map(entry => entry.name));
-  if (names.has('角色') || names.has('历史') || names.has('设定')) return abs;
-  const nested = path.join(abs, '世界书');
-  try {
-    if ((await fs.stat(nested)).isDirectory()) return nested;
-  } catch {}
+
+  // Direct worldbook root check: detect bilingual slot collisions immediately
+  for (const [enSlot, zhSlot] of WORLDBOOK_SLOT_PAIRS) {
+    if (names.has(enSlot) && names.has(zhSlot)) {
+      throw new Error(`世界书目录双语冲突：同时存在 ${enSlot}/ 与 ${zhSlot}/，请仅保留其一`);
+    }
+  }
+  const hasDirectSlot = WORLDBOOK_SLOT_PAIRS.some(([enSlot, zhSlot]) => names.has(enSlot) || names.has(zhSlot));
+  if (hasDirectSlot) return abs;
+
+  const hasEnRoot = await pathExists(path.join(abs, 'worldbook'));
+  const hasZhRoot = await pathExists(path.join(abs, '世界书'));
+  if (hasEnRoot && hasZhRoot) {
+    throw new Error('世界书目录双语冲突：同时存在 worldbook/ 与 世界书/，请仅保留其一');
+  }
+  if (hasEnRoot && await isDir(path.join(abs, 'worldbook'))) {
+    return path.join(abs, 'worldbook');
+  }
+  if (hasZhRoot && await isDir(path.join(abs, '世界书'))) {
+    return path.join(abs, '世界书');
+  }
   return abs;
 }
 
 export async function scanWorldbookIndex(worldbookDir) {
   const root = await resolveWorldbookRoot(worldbookDir);
-  const groupEntries = (await safeReaddir(path.join(root, '角色')))
-    .filter(entry => entry.isDirectory())
-    .map(entry => entry.name)
-    .sort(compareCodePoint);
+  // Check top-level bilingual slot conflicts (including settings/ vs 设定/)
+  for (const [enSlot, zhSlot] of WORLDBOOK_SLOT_PAIRS) {
+    await resolveDualSlotDir(root, enSlot, zhSlot, 'worldbook');
+  }
+
+  const charactersSlot = await resolveDualSlotDir(root, 'characters', '角色', 'worldbook');
+  const groupEntries = charactersSlot
+    ? (await safeReaddir(charactersSlot.dir))
+        .filter(entry => entry.isDirectory())
+        .map(entry => entry.name)
+        .sort(compareCodePoint)
+    : [];
 
   const groupDetails = [];
   const nameOwners = new Map();
@@ -169,21 +258,27 @@ export async function scanWorldbookIndex(worldbookDir) {
 
   for (const id of groupEntries) {
     addOwner(id, id);
+    const groupDir = path.join(charactersSlot.dir, id);
+    const groupRel = `${charactersSlot.name}/${id}`;
     let meta = {显示名: id, 别名: []};
-    try {
-      const raw = await fs.readFile(path.join(root, '角色', id, '角色组.yaml'), 'utf8');
-      const parsed = parseGroupYamlMeta(raw);
+    const groupYamlPath = await resolveDualSlotFile(groupDir, 'group.yaml', '角色组.yaml', groupRel);
+    if (groupYamlPath) {
+      const raw = await fs.readFile(groupYamlPath, 'utf8');
+      const parsed = parseGroupYamlMeta(raw, `${groupRel}/${path.basename(groupYamlPath)}`);
       meta = {
         显示名: parsed.显示名 || id,
         别名: parsed.别名,
       };
-    } catch {}
+    }
     addOwner(meta.显示名, id);
     for (const alias of meta.别名) addOwner(alias, id);
-    const profiles = (await safeReaddir(path.join(root, '角色', id, '档案')))
-      .filter(entry => entry.isDirectory())
-      .map(entry => entry.name)
-      .sort(compareCodePoint);
+    const profilesSlot = await resolveDualSlotDir(groupDir, 'profiles', '档案', groupRel);
+    const profiles = profilesSlot
+      ? (await safeReaddir(profilesSlot.dir))
+          .filter(entry => entry.isDirectory())
+          .map(entry => entry.name)
+          .sort(compareCodePoint)
+      : [];
     groupDetails.push({
       角色组ID: id,
       显示名: meta.显示名,
@@ -192,20 +287,35 @@ export async function scanWorldbookIndex(worldbookDir) {
     });
   }
 
-  const events = (await safeReaddir(path.join(root, '历史', '事件')))
-    .filter(entry => entry.isDirectory())
-    .map(entry => entry.name)
-    .sort(compareCodePoint);
+  const historySlot = await resolveDualSlotDir(root, 'history', '历史', 'worldbook');
+  let events = [];
+  let openingPlans = [];
+  let worldlines = [];
+  if (historySlot) {
+    const eventsSlot = await resolveDualSlotDir(historySlot.dir, 'events', '事件', historySlot.name);
+    events = eventsSlot
+      ? (await safeReaddir(eventsSlot.dir))
+          .filter(entry => entry.isDirectory())
+          .map(entry => entry.name)
+          .sort(compareCodePoint)
+      : [];
 
-  const openingPlans = (await safeReaddir(path.join(root, '历史', '开局方案')))
-    .filter(entry => entry.isFile() && entry.name.endsWith('.yaml'))
-    .map(entry => entry.name.slice(0, -'.yaml'.length))
-    .sort(compareCodePoint);
+    const plansSlot = await resolveDualSlotDir(historySlot.dir, 'opening-plans', '开局方案', historySlot.name);
+    openingPlans = plansSlot
+      ? (await safeReaddir(plansSlot.dir))
+          .filter(entry => entry.isFile() && entry.name.endsWith('.yaml'))
+          .map(entry => entry.name.slice(0, -'.yaml'.length))
+          .sort(compareCodePoint)
+      : [];
 
-  const worldlines = (await safeReaddir(path.join(root, '历史', '世界线')))
-    .filter(entry => entry.isFile() && entry.name.endsWith('.yaml'))
-    .map(entry => entry.name.slice(0, -'.yaml'.length))
-    .sort(compareCodePoint);
+    const worldlinesSlot = await resolveDualSlotDir(historySlot.dir, 'worldlines', '世界线', historySlot.name);
+    worldlines = worldlinesSlot
+      ? (await safeReaddir(worldlinesSlot.dir))
+          .filter(entry => entry.isFile() && entry.name.endsWith('.yaml'))
+          .map(entry => entry.name.slice(0, -'.yaml'.length))
+          .sort(compareCodePoint)
+      : [];
+  }
 
   return {
     groups: groupEntries,
@@ -225,7 +335,7 @@ function summarizeRecord(record, worldbookIndex) {
   const dynamicEvents = [];
 
   for (const [id, item] of Object.entries(state.事件 ?? {})) {
-    if (!isMap(item) || item.状态 !== 1 || id.startsWith(DEBUT_PREFIX)) continue;
+    if (!isMap(item) || item.状态 !== 1 || isDebutEventId(id)) continue;
     const isDynamic = isText(item.摘要) || (eventSet !== null && !eventSet.has(id));
     if (isDynamic) {
       dynamicEvents.push({
@@ -314,7 +424,7 @@ function analyzeWorldbookCompat(stateSummary, worldbookIndex) {
     conflicts.push({
       类型: 'missing_worldline',
       世界线: stateSummary.世界线,
-      说明: `聊天记录的世界线「${stateSummary.世界线}」未在当前世界书 历史/世界线/ 中找到`,
+      说明: `聊天记录的世界线「${stateSummary.世界线}」未在当前世界书 history/worldlines/（或 历史/世界线/）中找到`,
     });
   }
 
@@ -403,7 +513,7 @@ export function extractChatJsonl(jsonlText, options = {}) {
 
     const text = cleanText(raw);
     const summary = Object.entries(record?.本局.事件 ?? {}).reverse()
-      .find(([id, event]) => !id.startsWith(DEBUT_PREFIX) && isText(event?.摘要))?.[1].摘要 ?? '';
+      .find(([id, event]) => !isDebutEventId(id) && isText(event?.摘要))?.[1].摘要 ?? '';
     if (text) {
       turns.push({
         floor,
